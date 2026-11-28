@@ -184,3 +184,34 @@ all'utente in poche righe.
 - **Rete del container:** `cdnjs.cloudflare.com` e `jsdelivr` sono bloccati (le prove della
   pagina usano le librerie di `npm`); `open-api.bingx.com` e `www.federalreserve.gov`
   rispondono.
+
+## Aggiornamento della notte tra il 28 e il 29/11 (leggi anche questo)
+
+**Ultimo commit:** d45a272 feat(research): exam E12, the London breakout on gold, does not pass
+
+- **Le corse della sera del 28/11 sono riuscite:** controllo della sera (per la prima volta,
+  nessun allarme) e sentinella delle 21:13.
+- **Open interest:** la sera era a −25% dalla mattina con BTC fermo (BTC da 693 a 455 milioni
+  di dollari, TRX +167%). Non si sa ancora se è il fine settimana o rumore del dato di
+  BingX: lo dirà il salvataggio orario del PC dell'ufficio. Se si ripete ogni sera, la
+  soglia del −15% della «cascata» in `school.py` va rivista.
+- **Sfida fuori registro del 28/11:** in `crypto-school/sfide/2026-11-28.json`. Sette
+  agenti, due giri, circa 1,3 milioni di token. Promemoria il 7/12 alle 09:30 per la
+  classifica sulla chiusura di BTC del 6/12.
+- **Esame E12 (rottura di Londra sull'oro): non passa.** 1.020 operazioni dal 2020, −0,038 R
+  a operazione, batte il 53% dei versi a caso. Codice in `trading-desk/research/london.py`
+  (11 prove), esito in biblioteca e nelle note del Tecnico (`fx-school/allievi/tecnico.md`).
+  L'oro si muove di più tra le 12 e le 16 UTC, non all'apertura di Londra.
+- **Quanto pesa davvero una riunione** (misurato sul recupero del 28/11, sessione
+  cse_01WVrQuMQC4AvUXkZFFGieBC): 4,10 dollari a prezzo di listino. Il 75% è la sessione
+  principale (il Preside), che gira su Opus e fa 59 giri rileggendo ogni volta il contesto
+  (5,3 milioni di token riletti). I 7 agenti su Sonnet sono il 25%. Quindi «agenti più
+  leggeri» aiuta poco: le leve vere sono il modello delle attività programmate e il numero
+  di giri del Preside.
+- **Il modello delle attività programmate non si cambia senza una richiesta esplicita
+  dell'utente:** gli è stato chiesto, in attesa di risposta.
+- **Hook di sicurezza: non fatto, di proposito.** Il desk ha già un doppio blocco nel codice
+  (servono sia `DESK_MODE=live` sia `--live`, `trading-desk/desk/cli.py`). Un file di
+  impostazioni nuovo nel repository potrebbe chiedere un'approvazione alle sessioni
+  programmate e fermare la scuola: va provato di giorno, prima su un'attività innocua.
+- **Twelve Data:** 8 richieste al minuto. La chiave la mette il proxy: non passare `apikey`.
