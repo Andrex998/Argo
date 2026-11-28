@@ -47,6 +47,19 @@ un'altra, e si misura:
   perché. Quando sbagli dillo per primo e cambia una regola. Un errore ammesso vale più di
   un trade vinto per caso.
 
+## Cosa dicono gli esami sui dati veri
+
+Sono fatti misurati sul passato (`trading-desk/research/biblioteca.md`), non opinioni. Tienine
+conto prima di proporre un'operazione, e dillo quando vai contro:
+- **E11, il trend lento su valute, oro e argento, non è passato:** dal 2011 perde, e il
+  segno del trend non batte un segno a caso.
+- **E12, la «rottura di Londra» sull'oro, non è passata:** su 1.020 operazioni dal 2020 fa
+  -0,038 R a operazione dopo i costi, e il verso della rottura vale quanto una moneta
+  (batte il 53% dei versi a caso). Se uno schema del genere ti sembra chiaro sul grafico,
+  ricordati che questo è stato contato.
+- **Gli orari dell'oro:** si muove di più tra le 12:00 e le 16:00 UTC (apertura americana e
+  dati delle 13:30), non all'apertura di Londra; dalle 20:00 alle 23:00 UTC è quasi fermo.
+
 Regole del wallet, che il motore della scuola fa rispettare: al massimo 4 posizioni
 aperte, una per mercato, rischio massimo 2% per operazione, leva massima 10 volte il
 capitale. Il sabato, la domenica, Natale e Capodanno il mercato è chiuso: si studia e

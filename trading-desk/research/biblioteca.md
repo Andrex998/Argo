@@ -433,6 +433,30 @@ Basta un criterio mancato per non passare.
 
 **Ruolo atteso.** Ipotesi di lavoro del Tecnico, in soldi finti. Mai una regola per soldi veri senza un secondo esame su un altro periodo.
 
+**Esito (29/11/2026, `research/london.py`).** **Non passa: manca tre criteri su quattro.**
+Dal 24/1/2020 al 28/11/2026, su 174.508 candele a 15 minuti, la regola fa 1.020 operazioni:
+400 chiuse allo stop, 119 al target, 501 a fine giornata.
+- **Il rendimento:** in media -0,038 R a operazione dopo i costi, -38,7 R in tutto, con
+  un fattore di profitto di 0,92. Nel periodo di studio -0,064 R (612 operazioni); nel
+  periodo mai visto +0,001 R (408), con un fattore di profitto di 1,00 contro almeno 1,10.
+- **Il placebo:** batte il 53% delle 1.000 serie con il verso a caso, contro almeno il 95%.
+  Il verso della rottura vale quanto una moneta.
+- **I due versi:** i long perdono, -0,083 R su 548 operazioni, anche se in questi anni
+  l'oro è salito molto. Gli short fanno +0,014 R su 472.
+- **Abbastanza casi:** sì, 1.020.
+- **Anno per anno:** positivi il 2022, il 2024 e il 2026 (fino a novembre), negativi il
+  2020, il 2021, il 2023 e il 2025.
+- **I costi:** lo spread vale in media 0,035 R a operazione, cioè quasi tutta la perdita:
+  prima dei costi la regola fa circa zero.
+
+È la smentita prevista dalla scheda: non batte i versi a caso.
+
+**Gli orari dell'oro** (stessi dati, ampiezza media di una candela a 15 minuti in % del
+prezzo, per ora UTC): le ore più mosse sono le 13 e le 14 (0,25%), poi le 12 e le 15
+(0,20%); le 7 e le 8, l'apertura di Londra, stanno a 0,15%, poco sopra la notte (0,09-0,17%).
+Le ore più ferme sono dalle 20 alle 23 (0,07-0,10%). L'oro si muove soprattutto all'apertura
+americana e con i dati delle 13:30, non all'apertura di Londra.
+
 I limiti:
 - niente interessi del rollover;
 - SLV al posto dell'argento;
