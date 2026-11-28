@@ -398,6 +398,41 @@ una volatilità del 4,5% e un calo massimo del 26,5%.
 È la smentita prevista dalla scheda: guadagna solo prima del 2010 e non batte i segni a
 caso.
 
+### E12 · Rottura di Londra sull'oro (intervallo della notte asiatica)
+
+Famiglia: Rottura di intervallo infragiornaliera. Forza delle prove: **D, solo voci di mercato: nessuno studio indipendente che conosciamo**.
+
+Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprietario. La regola viene da uno schema molto diffuso sui social («London breakout»), che la presenta con dati dichiarati sintetici. Qui si prova sui dati veri. Se passa, entra nel quaderno del Tecnico come ipotesi da allenare con soldi finti. Se non passa, lo si scrive qui e il Tecnico lo sa.
+
+L'idea: di notte, nelle ore asiatiche, l'oro si muove poco; all'apertura di Londra arrivano gli ordini grossi e il prezzo esce dall'intervallo della notte. Chi segue l'uscita guadagna se l'uscita continua. Il dubbio: le false rotture sono frequenti, e dal 2024 l'oro è salito molto, quindi qualunque regola che compra sembra brava.
+
+**Regole esatte.**
+
+- **Il mercato.** XAU/USD, candele a 15 minuti di Twelve Data, la stessa fonte della scuola forex, in ora UTC. Solo dal lunedì al venerdì. Tutta la storia che la fonte dà.
+- **L'intervallo.** Il massimo e il minimo delle candele che aprono tra le 00:00 e le 06:45 UTC. Servono almeno 20 candele su 28, altrimenti quel giorno non si opera.
+- **L'entrata.** La prima candela che apre tra le 07:00 e le 09:45 UTC e chiude fuori dall'intervallo: long sopra il massimo, short sotto il minimo. Si entra alla chiusura di quella candela. Al massimo un'operazione al giorno.
+- **Lo stop.** L'altro lato dell'intervallo. Se lo stop è più vicino del minimo della scuola (5 $) il giorno si salta. R è la distanza tra l'entrata e lo stop.
+- **L'uscita.** Allo stop, oppure al target di 2R, oppure alla chiusura della candela delle 19:45 UTC. Se una candela tocca sia lo stop sia il target, vale lo stop.
+- **I costi.** Lo spread della scuola forex per l'oro (0,40 $, `MARKETS` in `fx-school/school.py`): metà all'entrata e metà all'uscita.
+- **La dimensione.** Rischio fisso dell'1% del capitale a operazione. I risultati si leggono in R.
+- **Le notizie.** Nessun filtro: i dati americani escono alle 13:30 UTC e la Fed alle 19:00, fuori dalla finestra d'entrata. È un limite dichiarato: le posizioni restano aperte durante le notizie.
+
+**Il placebo.** 1.000 serie con le stesse entrate, gli stessi stop in distanza e le stesse uscite, ma con il verso (long o short) estratto a caso a ogni operazione.
+
+**I due periodi.** Le operazioni in ordine di data: il primo 60% è il periodo di studio, l'ultimo 40% il periodo mai visto. La regola non ha parametri scelti sui dati, quindi i due periodi servono a vedere se il risultato è stabile.
+
+**Superato se:**
+1. **Il rendimento.** Dopo i costi, il risultato medio per operazione è sopra 0 R in tutti e due i periodi, e il fattore di profitto del periodo mai visto è almeno 1,10.
+2. **Il placebo.** Il risultato medio batte il 95° percentile del placebo.
+3. **I due versi.** Long e short hanno tutti e due un risultato medio sopra 0 R: se guadagnano solo i long, è la salita dell'oro e non la regola.
+4. **Abbastanza casi.** Almeno 100 operazioni in tutto.
+
+Basta un criterio mancato per non passare.
+
+**Cosa la smentirebbe.** Ognuno dei criteri mancati. In particolare: un guadagno che viene solo dai long, o che non batte i versi a caso, dice che la rottura di Londra qui non porta informazione.
+
+**Ruolo atteso.** Ipotesi di lavoro del Tecnico, in soldi finti. Mai una regola per soldi veri senza un secondo esame su un altro periodo.
+
 I limiti:
 - niente interessi del rollover;
 - SLV al posto dell'argento;
