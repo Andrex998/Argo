@@ -969,6 +969,52 @@ spot di Binance non serve: resterebbe solo la misura sui dati di Bybit, dal PC.
 **Cosa decide.** Se (b) passa, il passo dopo è far leggere al desk dell'ufficio i volumi
 dello spot di Binance, in paper, con le sue prove. Se non passa, il desk non si tocca.
 
+**Esito (29/11/2026, `research/dal_vivo.py`).** **Passano tutte e tre le prove.** Una corsa
+dal 1/1/2021 al 31/10/2026, 10.000 USDT.
+
+| Prova | Finale | Mai visto (2021 - 9/2023) | Già usato (10/2023 - 10/2026) | Operazioni | Esito |
+| --- | --- | --- | --- | --- | --- |
+| (R) perpetui, riferimento | 45.493 | +66,7%, calo 14,7% | +172,9%, calo 13,8% | 794 | — |
+| (a) tutto spot | 44.252 | +43,3%, calo 25,3% | +208,8%, calo 18,1% | 913 | **passa** |
+| (b) prezzi dei perpetui, volumi dello spot | 48.447 | +39,4%, calo 24,6% | +247,4%, calo 17,5% | 870 | **passa** |
+
+Anno per anno: (a) -1%, +27%, +39%, +30%, +7%, +84%; (b) -8%, +20%, +53%, +36%, +11%, +90%.
+In tutte e due il 2021 è l'unico anno negativo: 5 su 6, il minimo chiesto.
+
+La finestra di BingX (28/11/2024 - 31/10/2026):
+
+| Dati | Finale | Nov 2024 - ott 2025 | Nov 2025 - ott 2026 | Calo massimo |
+| --- | --- | --- | --- | --- |
+| (c) prezzi di BingX, volumi dello spot di Binance | 19.152 | +6,1% | +80,6% | 19,0% |
+| BingX da solo (i suoi volumi) | 10.461 | -5,4% | +10,6% | 22,3% |
+| Perpetui di Binance da soli | 20.120 | +13,9% | +76,6% | 13,8% |
+
+Cosa dice:
+- **Conta da dove si leggono i volumi, non dove si esegue.** Con i prezzi di BingX e i
+  volumi dello spot di Binance la regola fa quasi quanto sui perpetui di Binance (19.152
+  contro 20.120). Con i volumi di BingX fa 10.461. Lo spot di Binance è una fonte buona
+  quanto i suoi perpetui.
+- **Il Falco della scuola di oggi (a) è la regola promossa,** non un'altra cosa.
+- **Le operazioni non sono le stesse.** Solo 162 entrate di (a) e di (b) coincidono con
+  quelle del riferimento per moneta, verso e giorno, su circa 800-900. Il risultato è
+  simile con operazioni in gran parte diverse: il vantaggio non sta in poche entrate
+  precise.
+
+I limiti, da tenere presenti:
+- negli anni mai visti le due prove nuove rendono meno del riferimento (+43% e +39% contro
+  +67%) e calano di più: 25%, vicino al tetto del 30%;
+- il 2021 è in perdita, -1% e -8%;
+- molto del finale viene dal 2026 (+84% e +90% in dieci mesi). Un anno così non va preso
+  come la norma;
+- «BingX da solo» qui fa 10.461, in E15 era 10.608: una differenza piccola che non ho
+  chiarito;
+- per Bybit, l'exchange del desk, non abbiamo prezzi da qui. La prova (b) usa i prezzi dei
+  perpetui di Binance come sostituto: la (c) dice che cambiare l'exchange dei prezzi sposta
+  poco, ma su Bybit non è misurato.
+
+**Conseguenza.** Il passo dopo è far leggere al desk dell'ufficio i volumi dello spot di
+Binance, in paper, come opzione spenta finché il proprietario non la accende.
+
 ## Il protocollo d'esame
 
 PROTOCOLLO D'ESAME. Vale per tutti, compreso il sistema attuale.
