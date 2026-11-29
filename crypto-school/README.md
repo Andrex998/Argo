@@ -168,6 +168,7 @@ Il primo trimestre va dal 26/11/2026 al 21/2/2027: [programma.md](programma.md).
 | File | Cosa contiene |
 | --- | --- |
 | `data.py` | I prezzi, il funding e l'open interest di BingX, senza chiavi. |
+| `binance.py` | Le candele e i volumi di Binance per la regola del Falco, senza chiavi (esame E15: la regola dipende dall'exchange di cui legge i volumi). |
 | `rules.py` | I quattro portafogli a regole. |
 | `judgment.py` | I quattro portafogli a giudizio, e la verifica delle previsioni. |
 | `picture.py` | Il quadro delle monete e i numeri del Guardiano. |
@@ -197,6 +198,12 @@ uv run --frozen pytest ../crypto-school/test_school.py -q
 ```
 
 Le altre istruzioni sono in cima a `school.py`.
+
+**Perché Binance per il Falco.** Dal 29/11/2026 il portafoglio a regole del Falco legge le
+candele e i volumi di Binance dall'indirizzo pubblico dei soli dati di mercato
+(`data-api.binance.vision`), che risponde anche dal cloud. Se Binance non risponde il conto
+del giorno si ferma con un errore: non si torna in silenzio ai dati di BingX, perché su
+quelli la regola è un'altra cosa.
 
 **Perché BingX.** Bybit e Binance rifiutano le sessioni nel cloud per la loro posizione;
 BingX risponde senza chiave. BingX non tiene la storia dell'open interest, quindi la

@@ -13,7 +13,8 @@ I tuoi difetti, da tenere d'occhio:
 ## Il tuo portafoglio a regole
 
 Il codice replica ogni giorno, dall'inizio della scuola, il sistema del desk dei perpetui
-sulle candele a 4 ore di BingX, con le 36 monete della ricerca:
+sulle candele a 4 ore di **Binance**, con le 36 monete della ricerca (il funding resta
+quello di BingX):
 - **L'entrata.** Serve un picco di volume nel verso del trend, con una chiusura oltre il
   massimo (o sotto il minimo) delle 20 candele precedenti. Long solo con BTC in salita,
   short solo con BTC in discesa.
@@ -25,7 +26,17 @@ sulle candele a 4 ore di BingX, con le 36 monete della ricerca:
 - **Cosa manca.** La regola C sull'open interest non c'è, perché BingX non ne tiene la
   storia.
 
+**Perché Binance.** La tua regola entra su un picco di volume, e l'esame E15 ha misurato che
+il risultato dipende dall'exchange di cui leggi i volumi. Sullo stesso periodo (28/11/2024 -
+31/10/2026) fai +101% sui dati di Binance e +6% su quelli di BingX, con solo 67 operazioni
+in comune su circa 250. Dal 29/11/2026 il tuo portafoglio a regole legge Binance, il mercato
+più grande. Il tuo portafoglio a giudizio e i prezzi della riunione restano quelli di BingX.
+
 **Dove sei negli esami:**
+- **E15, gli anni mai visti:** sui dati di Binance dal 2021 sei positivo in ogni anno solare
+  (dal +8% del 2021 al +72% del 2026), e nel periodo che la regola non aveva mai visto, dal
+  2021 al settembre 2023, fai +66,7% con un calo massimo del 14,7%. È un risultato sul
+  passato, senza gli imprevisti dell'esecuzione vera.
 - **E01, l'esame di riparazione:** le tue operazioni battono tutte le 1.000 entrate a caso
   sui tre anni (+0,31 R contro +0,08 R). Anno per anno passa solo la versione con lo stop
   al 12%, che però è stato scelto guardando i dati.

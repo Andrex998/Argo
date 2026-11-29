@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from desk.models import Candle  # noqa: E402
 
+import binance  # noqa: E402
 import data  # noqa: E402
 import gara  # noqa: E402
 import gym  # noqa: E402
@@ -337,12 +338,18 @@ def fake_bingx(monkeypatch):
             for s, cs in daily.items()}  # fmt: skip
     hourly = {s: [Candle(c.ts + k * H, c.open, c.high, c.low, c.close, c.volume / 4) for c in cs for k in range(4)]
               for s, cs in four.items()}  # fmt: skip
-    calls = {"oi": 0}
+    calls = {"oi": 0, "binance": set()}
 
     def klines(coin, interval, start_ms, end_ms):
-        src = {"1d": daily, "4h": four, "1h": hourly}[interval][data.pair(coin)]
+        # the 4-hour candles are the Falco's, and the Falco reads Binance: BingX has none here
+        src = {"1d": daily, "1h": hourly}[interval][data.pair(coin)]
         step = data.STEP_MS[interval]
         return [c for c in src if start_ms <= c.ts and c.ts + step <= end_ms]
+
+    def binance_klines(coin, interval, start_ms, end_ms):
+        calls["binance"].add(interval)
+        step = data.STEP_MS[interval]
+        return [c for c in {"4h": four}[interval][data.pair(coin)] if start_ms <= c.ts and c.ts + step <= end_ms]
 
     def open_interest(coin):
         calls["oi"] += 1
@@ -350,6 +357,7 @@ def fake_bingx(monkeypatch):
 
     last = {c: daily[data.pair(c)][-1].close for c in data.COINS}
     monkeypatch.setattr(data, "klines", klines)
+    monkeypatch.setattr(binance, "klines", binance_klines)
     monkeypatch.setattr(
         data, "funding", lambda coin, a, b: {t: r for t, r in rates[data.pair(coin)].items() if a <= t < b}
     )
@@ -370,6 +378,8 @@ def test_a_morning_of_commands(tmp_path, fake_bingx):
     assert fake_bingx["calls"]["oi"] == 36  # once a day
     summary = school.day(state, oi, str(tmp_path / "oggi"), now)
     assert set(summary["regole"]) == set(judgment.AGENTS)
+    assert fake_bingx["calls"]["binance"] == {"4h"}  # the Falco's candles come from Binance
+    assert "Binance" in school._load(str(tmp_path / "oggi" / "regole.json"))["fonte_falco"]
     regole = school._load(str(tmp_path / "oggi" / "regole.json"))
     assert regole["inizio"] == start and len(regole["portafogli"]["tartaruga"]["curve"]) >= 29
     assert school._load(state)["market"]["day"] == now.date().isoformat()

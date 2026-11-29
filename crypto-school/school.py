@@ -50,6 +50,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+import binance
 import data
 import gara
 import gym
@@ -61,6 +62,8 @@ import trust
 DAY_MS = rules.DAY_MS
 HOUR_MS = 3_600_000
 OI_DAYS = 400  # days of open interest kept in the record
+FALCO_WARMUP_DAYS = 40  # 4-hour candles before the start, for the rule's averages
+FALCO_SOURCE = "Binance, candele e volumi a 4 ore (esame E15)"
 TRADES_KEPT = 40  # each rules wallet's last trades, in its report
 
 
@@ -133,18 +136,24 @@ def _readable(name: str, result: dict) -> dict:
     return out
 
 
+def falco_candles(start: int, end: int) -> tuple[dict, list[str]]:
+    """The Falco's 4-hour candles, from Binance (exam E15: its rule was measured on Binance's
+    volumes and is much weaker on BingX's), and the coins Binance does not have."""
+    return binance.book("4h", start - FALCO_WARMUP_DAYS * DAY_MS, end)
+
+
 def day(state_path: str, oi_path: str, out_dir: str, now: datetime) -> dict:
     state, record = _load(state_path), _load(oi_path, {})
     end, today = _now_ms(now), now.date().isoformat()
     start_day = state["school"]["start"]
     start = rules.ms_of(start_day)
     first_rate = min(start - 10 * DAY_MS, rules.ms_of(today) - 200 * DAY_MS)
-    k4h, k1d, rates = {}, {}, {}
+    k1d, rates = {}, {}
     for coin in data.COINS:
         s = data.pair(coin)
-        k4h[s] = data.klines(coin, "4h", start - 40 * DAY_MS, end)
         k1d[s] = data.klines(coin, "1d", min(start, end) - 400 * DAY_MS, end)
         rates[s] = data.funding(coin, first_rate, end)
+    k4h, not_on_binance = falco_candles(start, end)
     # Replayed even before the first day: the signals then say what each rule will do at the start.
     results = {
         "falco": rules.falco(k4h, rates, k1d["BTC/USDT"], start, max(end, start + DAY_MS)),
@@ -159,7 +168,8 @@ def day(state_path: str, oi_path: str, out_dir: str, now: datetime) -> dict:
     state["market"] = {"day": today, "panic": m["panico"], "fragile": m["fragile"], "caldo_pct": m["caldo_pct"]}
     folder = Path(out_dir)
     folder.mkdir(parents=True, exist_ok=True)
-    _save(str(folder / "regole.json"), {"giorno": today, "inizio": start_day, "portafogli": results})
+    _save(str(folder / "regole.json"), {"giorno": today, "inizio": start_day, "portafogli": results,
+                                         "fonte_falco": FALCO_SOURCE, "falco_senza": not_on_binance})  # fmt: skip
     _save(str(folder / "quadro.json"), pic)
     _save(str(folder / "rischio.json"), numbers)
     light = traffic_lights(state, results, k1d["BTC/USDT"], start_day, today, _load(str(folder / "semaforo.json"), {}))
@@ -342,12 +352,12 @@ def audit(folder: str, now: datetime) -> dict:
     checks.append({"controllo": "le uscite su stop e target del mese, contro le candele orarie",
                    "esito": "ok" if not found else "problema", "dettagli": found})  # fmt: skip
     start_day, start = state["school"]["start"], rules.ms_of(state["school"]["start"])
-    k4h, k1d, rates = {}, {}, {}
+    k1d, rates = {}, {}
     for coin in data.COINS:
         s = data.pair(coin)
-        k4h[s] = data.klines(coin, "4h", start - 40 * DAY_MS, end)
         k1d[s] = data.klines(coin, "1d", start - 400 * DAY_MS, end)
         rates[s] = data.funding(coin, start - 10 * DAY_MS, end)
+    k4h, _ = falco_candles(start, end)
     again = {"falco": rules.falco(k4h, rates, k1d["BTC/USDT"], start, max(end, start + DAY_MS)),
              "tartaruga": rules.tartaruga(k1d, rates, start_day), "spazzino": rules.spazzino(k1d, rates, start_day),
              "ragioniere": rules.ragioniere(k1d, rates, start_day)}  # fmt: skip

@@ -8,6 +8,8 @@ funding paid or earned at every settlement.
 - Falco: the perpetuals desk's breakout (research/perps.replay), long and short, stops up
   to 12%, 1% risk times the volatility target with the panic halving (exam E03, V2, which
   passed). Rule C on the open interest is left out: BingX keeps no history of it.
+  Its 4-hour candles come from Binance (binance.py): exam E15 found the rule depends on the
+  exchange whose volumes it reads.
 - Tartaruga: the slow trend, the sign of 7-112 day returns, long only (research/trend.py).
   It failed exam E02, so it trains at a quarter of the standard risk (5% volatility).
 - Spazzino: RSI(2) in the trend's direction (the rules of exam E10), daily, on BTC, ETH and
