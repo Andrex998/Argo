@@ -574,6 +574,46 @@ Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprieta
 
 **Ruolo atteso.** Decide su quale regola continuare a lavorare, e quali restano solo un allenamento.
 
+**Esito (29/11/2026, `research/unseen.py`).** Una corsa dal 1/1/2021 al 31/10/2026 sui
+perpetui di Binance, 10.000 USDT a testa.
+
+| Regola | Finale | Mai visto (2021 - 9/2023) | Già usato (10/2023 - 10/2026) | Esito |
+| --- | --- | --- | --- | --- |
+| Falco | 45.493 | +66,7%, calo 14,7% | +172,9%, calo 13,8% | **passa** |
+| Tartaruga | 10.826 | +4,2%, calo 1,7% | +3,9%, calo 2,7% | passa, ma rende quasi niente |
+| Spazzino (E10) | 9.643 | -2,3% | -1,3% | **non passa** |
+| Ragioniere (E08) | 17.031 | +55,4%, calo 25,2% | +9,6%, calo 26,7% | **non passa** |
+
+- **Falco.** Positivo in ogni anno solare: +8,0% nel 2021, +13,5% nel 2022, +51,8% nel 2023,
+  +24,8% nel 2024, +14,0% nel 2025, +71,9% nel 2026 fino a ottobre. 794 operazioni. Gli anni
+  mai visti rendono meno di quelli già usati, ma rendono: il risultato non dipendeva solo
+  dalle scelte fatte sui dati del 2023-2026.
+- **Tartaruga.** Passa il criterio scritto, ma con il rischio a un quarto fa +8,3% in quasi
+  sei anni: è un allenamento, non un candidato.
+- **Spazzino.** 649 operazioni: +234 USDT dal prezzo, -53 di funding, -539 di costi. Togliendo
+  le 2 operazioni migliori va a -471. Il ritorno alla media di pochi giorni, su queste
+  monete, non paga i costi: la regola va tra i miti, come prevedeva la scheda di E10.
+- **Ragioniere.** Con la storia completa del funding il carry è vero: 4.581 USDT di funding
+  su 11.530 di guadagno lordo, il 40%, e regge anche con i costi doppi (15.108). Ma manca il
+  criterio dei periodi: da novembre 2024 a ottobre 2025 fa -10,7%. Anno per anno: +58,6% nel
+  2021, poi -1,6%, -8,6%, +10,8%, -1,0%, +8,8%. Quasi tutto il guadagno è del 2021: il
+  premio si è ristretto, come dicevano le fonti di E08.
+
+**Un limite grave, scoperto facendo l'esame: il Falco dipende dall'exchange dei dati.**
+La stessa regola, sullo stesso periodo (28/11/2024 - 31/10/2026) e partendo da 10.000:
+- sui dati di Binance arriva a 20.120 (+18,3% il primo anno, +70,1% il secondo), 273 operazioni;
+- sui dati di BingX, quelli della scuola, arriva a 10.608 (-5,9% e +12,7%), 245 operazioni.
+
+Solo 67 operazioni coincidono per moneta, verso e giorno. La regola entra su un picco di
+volume, e i volumi dei due exchange sono diversi: su BingX i segnali sono altri, e rendono
+molto meno. Quindi:
+- il vantaggio del Falco misurato qui e in E01 vale per i segnali letti da Binance;
+- il portafoglio a regole del Falco nella scuola, che legge BingX, non è la stessa cosa;
+- il desk dei perpetui sul PC legge Bybit: su quei dati la regola non è mai stata misurata.
+
+Prima di qualunque passo verso soldi veri va deciso da dove si leggono i segnali, e va
+rifatto l'esame con i segnali di Binance e i prezzi dell'exchange dove si eseguirebbe.
+
 I limiti:
 - niente interessi del rollover;
 - SLV al posto dell'argento;

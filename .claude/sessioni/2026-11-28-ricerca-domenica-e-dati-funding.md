@@ -231,3 +231,23 @@ all'utente in poche righe.
   risponde 403 dal container: serve una fonte delle date, o il permesso di rete.
 - **Le candele dell'oro a 15 minuti** si riscaricano in circa 25 minuti (8 richieste al
   minuto): `uv run --frozen python research/london.py out.json cache.json`.
+
+## Aggiornamento delle 02:15 del 29/11: esame E15, i quattro portafogli sugli anni mai visti
+
+- **Codice:** `trading-desk/research/unseen.py` (4 prove). Dati: perpetui di Binance dal sito
+  pubblico `data.binance.vision`, 2020-2026, funding completo. Si riscarica in 2 minuti.
+- **Falco: passa.** 10.000 -> 45.493 dal 2021 a ottobre 2026; periodo mai visto (2021 -
+  9/2023) +66,7% con calo massimo 14,7%; positivo in ogni anno solare.
+- **Spazzino (E10): non passa. Ragioniere (E08): non passa** (il carry è vero, 40% del lordo
+  viene dal funding, ma quasi tutto il guadagno è del 2021). **Tartaruga:** passa il criterio
+  ma rende +8% in sei anni.
+- **ATTENZIONE, punto più importante della notte:** il Falco dipende dall'exchange dei dati.
+  Stesso periodo (28/11/2024 - 31/10/2026): su Binance +101%, su BingX +6%; solo 67
+  operazioni su circa 250 coincidono. La regola usa i picchi di volume, e i volumi sono
+  diversi. La scuola legge BingX; il desk dei perpetui sul PC legge Bybit, mai misurato.
+- **Reti dal container:** `fapi.binance.com` non raggiungibile, `api.bybit.com` 403;
+  `data.binance.vision` sì (file giornalieri con circa un giorno di ritardo).
+- **Prossimo passo proposto all'utente, non ancora deciso:** far leggere i segnali del Falco
+  da Binance (serve aprire `fapi.binance.com` nell'ambiente, oppure usare i file giornalieri
+  con un giorno di ritardo) e misurare la regola sui dati di Bybit dal PC dell'ufficio.
+  Tocca i segnali di un portafoglio a regole: va spiegato all'utente prima di cambiare.
