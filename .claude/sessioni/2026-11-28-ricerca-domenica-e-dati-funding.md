@@ -295,3 +295,26 @@ all'utente in poche righe.
 - **Persone cercate su richiesta:** Gianluigi Ventre (solo articoli promozionali, nessun
   rendiconto indipendente) e Harry Gunter (nessun risultato). Proposto all'utente di esportare
   il canale Telegram per contare i segnali.
+
+## Aggiornamento delle 17:10 del 29/11: resoconto della domenica
+
+- **Riunione del 29/11:** riuscita, 43 giri contro i 59 del 28/11 e 2,1 milioni di token
+  riletti contro 5,3: raggruppare le operazioni ha funzionato. Ma è costata 5,70 dollari
+  contro 4,10, perché le attività programmate ora girano con il modello Fable 5.2 (prima
+  Opus 5.5), che costa di più a token. Cambiare il modello delle attività richiede una
+  richiesta esplicita dell'utente.
+- **Prima ricerca della domenica:** completa in circa 4 minuti, 3,64 dollari. Limite serio:
+  molte pagine non si aprono dalla rete dell'ambiente, quindi quattro agenti su sei hanno
+  letto solo i riassunti dei risultati di ricerca. Lo Scettico ha dato «non verificabile»
+  al numero del Ragioniere.
+- **Palestra del 29/11: fallita alle 11:13 per colpa della correzione sul funding** (il
+  lettore severo si fermava su un buco di tre mesi nella storia vecchia di BingX). Corretto
+  nel commit 1200799: la palestra tiene il tratto completo più recente di ogni moneta.
+  Rilanciata a mano alle 17:03 (sessione cse_01WVrQuKNssnaPQVVeSiNoVF): da verificare.
+- **Gara a leva del proprietario:** accettata, aperta fino al 6/12 alle 20:00 UTC. Tutti e
+  quattro gli agenti hanno scelto di NON entrare (+10,3% per raddoppiare contro −9,5% per
+  essere liquidati).
+- **Prime 2 previsioni verificate, 2 giuste** (Spazzino al 72%, Cronista al 75%).
+- **Prova personale sull'oro:** aperta alle 16:00 del 29/11 su richiesta dell'utente, a
+  3.658,62 (prezzo indicativo: il mercato vero riapre a mezzanotte). Stop-out a 3.627,31.
+- **Il promemoria delle 17:30 è stato cancellato:** il resoconto è stato fatto alle 17:10.
