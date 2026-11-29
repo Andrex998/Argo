@@ -517,6 +517,28 @@ Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprieta
 
 **Ruolo atteso.** Ipotesi di lavoro del Tecnico, in soldi finti.
 
+**Esito (29/11/2026, `research/continuation.py`).** **Non passa: manca tre criteri su
+quattro.** Dal 24/1/2020 al 28/11/2026 la regola fa 550 operazioni: 366 chiuse allo stop,
+180 al target, 4 a tempo. La durata mediana è 32 candele, cioè 8 ore.
+- **Il rendimento:** in media -0,060 R a operazione dopo i costi, -32,8 R in tutto, con un
+  fattore di profitto di 0,92. Nel periodo di studio -0,066 R (330 operazioni); nel periodo
+  mai visto -0,050 R (220), con un fattore di profitto di 0,93.
+- **Il placebo:** batte il 37% delle 1.000 serie con il verso a caso, contro almeno il 95%.
+  Qui seguire la struttura è andato peggio che tirare una moneta.
+- **I due versi:** perdono tutti e due, i long -0,044 R (264) e gli short -0,074 R (286),
+  anche se in questi anni l'oro è salito molto.
+- **Abbastanza casi:** sì, 550.
+- **Anno per anno:** positivo solo il 2022.
+- **I costi:** lo spread pesa 0,044 R a operazione; anche prima dei costi la regola perde.
+
+È la smentita prevista dalla scheda.
+
+**Cosa dicono insieme E12, E13 e E14.** I tre schemi della stessa fonte, provati su quasi
+sette anni di candele vere a 15 minuti e su 3.188 operazioni in tutto, non battono il verso
+a caso (53%, 49% e 37%) e perdono dopo lo spread. Sull'oro, a questi orizzonti, la figura
+sul grafico non ha portato informazione sulla direzione. Non vuol dire che nessuna regola
+infragiornaliera funzioni: vuol dire che queste tre, scritte così, no.
+
 I limiti:
 - niente interessi del rollover;
 - SLV al posto dell'argento;
