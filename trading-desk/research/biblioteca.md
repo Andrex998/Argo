@@ -723,6 +723,33 @@ per una banca ma non per un conto al dettaglio.
 
 **Ruolo atteso.** Portafoglio a regole di un allievo dell'ala forex (il Macro).
 
+**Esito (29/11/2026, `research/valute.py`).** **Non passa: manca 6 criteri su 8.** Dal
+28/6/2002 al 20/11/2026, dopo costi, interessi e ricarico, 10.000 $ diventano 10.932 $
+(+9,4%, cioè +0,4% l'anno), con una volatilità dell'8,4% e un calo massimo del 39,3%.
+- **Il rendimento:** Sharpe 0,09, contro almeno 0,3. Anni positivi: 11 su 23 (2003-2025),
+  contro almeno 14. Dal 2003 al 2007 guadagna ogni anno (+17,3%, +5,6%, +8,1%, +2,4%,
+  +3,1%), nel 2008 perde il 23,3%, nel 2009 fa +19,2%. Dal 2010 al 2025 gli anni positivi
+  sono 5 su 16.
+- **Il placebo:** batte il 99,9% delle 1.000 serie a caso (il loro 95° percentile è uno
+  Sharpe di -0,08). L'asticella qui è bassa: le serie a caso pagano il ricarico senza
+  avere la differenza dei tassi. Dice che ordinare per tasso vale qualcosa, non che basti.
+- **Senza la valuta migliore** (il dollaro australiano, +2.395 $): -9,2%.
+- **Dopo i libri:** dal 1/1/2011 perde il 16,8%. Negli ultimi 5 anni fa +4,6%.
+- **Il calo:** 39,3%, contro al massimo 25%.
+- **I vicini:** 2 contro 2 fa +72,5% (Sharpe 0,27, calo 38,4%, dal 2011 +2,1%); con
+  ricarico al 2% e costi doppi perde il 29,3%.
+- **Quanto costa il broker:** senza ricarico (variante c) lo stesso portafoglio fa +67,8%,
+  Sharpe 0,31, calo 30,4%, dal 2011 +9,4%. Gli interessi incassati scendono da 10.564 $ a
+  3.756 $: il ricarico dell'1% l'anno si mangia due terzi del carry. I costi di spread
+  sono 88 $ in 24 anni: non contano.
+
+È la smentita prevista dalla scheda: il guadagno sta quasi tutto prima del 2008 e sparisce
+con il ricarico del broker. Anche per una banca, senza ricarico, il calo del 30% non passa.
+
+I limiti: i tassi sono interbancari a 3 mesi, non lo swap vero di un broker; il ricarico
+dell'1% è una stima, e la variante (c) e la (d) ne danno i due estremi; il prezzo è quello
+di mezzogiorno a New York, non la chiusura.
+
 ### E17 · Contro gli speculatori quando sono tutti dalla stessa parte (dati CFTC)
 
 Famiglia: Posizionamento. Forza delle prove: **C, molto citata dai trader, prove
