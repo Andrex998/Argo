@@ -347,6 +347,29 @@ Il batch può essere rifiutato perché un documento è cambiato nel frattempo. I
 rileggi quel documento e rifai solo la sua scrittura: non sovrascrivere mai alla cieca lo
 stato del motore.
 
+## 8 bis. Il terminale
+
+Il proprietario segue la sfida anche nel **Terminale Mini Scuola Forex**, una dashboard in
+stile MetaTrader 5: https://claude.ai/artifact/PjmsDNtCGKFRLuk6Bu6oVb. Dopo il batch del
+punto 8 aggiornala così, senza scriverci altro:
+
+1. Lancia
+   `python3 fx-school/terminale.py LAVORO/stato.json LAVORO/scuola-stato.json LAVORO/diario.json > LAVORO/terminale.json`.
+2. Carica il file nella dashboard con lo strumento Artifact: `url` della dashboard,
+   `file_path` il file `LAVORO/terminale.json`, `asset: true`. Il risultato dà il nuovo
+   indirizzo `/_blob/<id>` e l'`id`.
+3. Leggi con ArtifactData i sei documenti `datasets/conti`, `datasets/posizioni`,
+   `datasets/storico`, `datasets/equity`, `datasets/quotazioni` e `datasets/giornate` della
+   dashboard, e annota di ognuno la `version` e il vecchio `source.url`.
+4. Con un solo `batch`, fai `update` dei sei documenti, ognuno con la sua `if_version`:
+   - `source` = `{"url": "<il nuovo indirizzo>"}`;
+   - `updated` = `{"at": "<ora UTC in ISO 8601>", "by": "Mini Scuola Forex"}`.
+5. Cancella il file vecchio con Artifact `action: "delete"`, `url` della dashboard e `path`
+   il vecchio id (le 32 cifre dopo `/_blob/`), solo se tutti e sei i documenti ora nominano
+   quello nuovo.
+
+Se qualcosa non riesce, la giornata resta valida: dillo nel messaggio finale e vai avanti.
+
 ## 9. L'ultimo giorno
 
 Dopo aver salvato il diploma, spegni l'attività programmata con `update_trigger`. Usa l'id
