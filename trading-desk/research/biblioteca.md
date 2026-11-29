@@ -457,6 +457,50 @@ prezzo, per ora UTC): le ore più mosse sono le 13 e le 14 (0,25%), poi le 12 e 
 Le ore più ferme sono dalle 20 alle 23 (0,07-0,10%). L'oro si muove soprattutto all'apertura
 americana e con i dati delle 13:30, non all'apertura di Londra.
 
+### E13 · Inversione dopo la spazzata di un livello, sull'oro
+
+Famiglia: Ritorno dopo una falsa rottura. Forza delle prove: **D, solo voci di mercato**.
+
+Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprietario. È il secondo schema della stessa fonte di E12 («liquidity sweep reversal»). L'idea: sotto i minimi evidenti (il minimo di ieri, il minimo della notte) stanno gli stop di molti; il prezzo scende a prenderli e poi torna su. Chi compra il ritorno guadagna se la discesa era solo una caccia agli stop. Il dubbio: una rottura vera comincia allo stesso modo.
+
+**Regole esatte.**
+
+- **Il mercato e i dati.** Come E12: XAU/USD, candele a 15 minuti di Twelve Data, ora UTC, dal lunedì al venerdì.
+- **I livelli.** Quattro al giorno: il massimo e il minimo del giorno di mercato precedente, e il massimo e il minimo della notte (candele che aprono tra le 00:00 e le 06:45 UTC, almeno 20 su 28).
+- **La spazzata.** Una candela che apre tra le 07:00 e le 15:45 UTC, scende sotto un minimo (di ieri o della notte) e chiude di nuovo sopra quel minimo: long alla chiusura. Al contrario, sale sopra un massimo e chiude di nuovo sotto: short alla chiusura. Conta la prima candela del giorno che lo fa; se spazza sia un minimo sia un massimo, quel giorno non si opera. Al massimo un'operazione al giorno.
+- **Lo stop.** L'estremo della candela della spazzata (il suo minimo per un long, il suo massimo per uno short), ma mai più vicino di 5 $ all'entrata, il minimo della scuola. R è la distanza tra l'entrata e lo stop.
+- **L'uscita.** Allo stop, oppure al target di 2R, oppure alla chiusura della candela delle 19:45 UTC. Se una candela tocca sia lo stop sia il target, vale lo stop.
+- **I costi, la dimensione, il placebo, i due periodi.** Come E12: spread di 0,40 $, rischio fisso dell'1%, 1.000 serie con il verso a caso, primo 60% delle operazioni di studio e ultimo 40% mai visto.
+
+**Superato se** valgono tutti e quattro i criteri di E12: rendimento sopra zero nei due periodi con fattore di profitto di almeno 1,10 nel periodo mai visto; meglio del 95° percentile del placebo; long e short tutti e due sopra zero; almeno 100 operazioni.
+
+**Cosa la smentirebbe.** Ognuno dei criteri mancati. In particolare, se non batte i versi a caso, la spazzata non distingue una caccia agli stop da una rottura vera.
+
+**Ruolo atteso.** Ipotesi di lavoro del Tecnico, in soldi finti.
+
+### E14 · Continuazione del trend dopo un ritracciamento, sull'oro
+
+Famiglia: Trend con entrata sul ritracciamento. Forza delle prove: **C per il trend in generale, D per questa forma**.
+
+Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprietario. È il terzo schema della stessa fonte («trend continuation»): con la struttura a 4 ore in salita (massimi e minimi crescenti) si aspetta un ritracciamento nella metà bassa dell'ultimo movimento e si compra quando le candele a 15 minuti tornano a salire. La fonte lascia aperti molti dettagli: qui sono fissati nel modo più semplice, prima di guardare i dati.
+
+**Regole esatte.**
+
+- **Il mercato e i dati.** Come E12. Le candele a 4 ore si costruiscono da quelle a 15 minuti (blocchi che cominciano alle 00, 04, 08, 12, 16 e 20 UTC).
+- **I perni.** Un massimo di perno è una candela il cui massimo supera quello della candela prima e di quella dopo; un minimo di perno, al contrario. Un perno esiste solo quando la candela dopo è chiusa: prima non lo si conosce.
+- **La struttura.** In salita quando, a 4 ore, l'ultimo massimo di perno è sopra il precedente e l'ultimo minimo di perno è sopra il precedente. In discesa quando sono tutti e due sotto. Altrimenti non si opera.
+- **La zona.** Chiamiamo B l'ultimo minimo di perno a 4 ore e A l'ultimo massimo. In salita la zona è la metà bassa tra B e A; in discesa la metà alta.
+- **L'entrata.** In salita: una candela a 15 minuti che chiude sopra l'ultimo massimo di perno a 15 minuti, con la chiusura dentro la zona. Long alla chiusura. In discesa, al contrario. Una sola posizione alla volta, e una sola operazione per ogni coppia di perni A e B.
+- **Lo stop.** B per un long, A per uno short. Se è più vicino di 5 $ l'operazione si salta.
+- **L'uscita.** Allo stop, oppure al target di 2R, oppure dopo 480 candele a 15 minuti (cinque giorni di mercato). Se una candela apre oltre lo stop, si esce al prezzo d'apertura; se tocca sia lo stop sia il target, vale lo stop.
+- **I costi, la dimensione, il placebo, i due periodi.** Come E12.
+
+**Superato se** valgono tutti e quattro i criteri di E12.
+
+**Cosa la smentirebbe.** Ognuno dei criteri mancati. In particolare: se guadagnano solo i long, è la salita dell'oro di questi anni e non la regola.
+
+**Ruolo atteso.** Ipotesi di lavoro del Tecnico, in soldi finti.
+
 I limiti:
 - niente interessi del rollover;
 - SLV al posto dell'argento;
