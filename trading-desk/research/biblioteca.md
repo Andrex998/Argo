@@ -660,6 +660,177 @@ I limiti:
   perché la regola conta i giorni di borsa. Toccano pochi giorni o l'ora del prezzo:
   difficile che cambino un risultato così lontano dalle soglie.
 
+### E16 · Carry sui tassi tra le 8 valute della scuola forex
+
+Famiglia: Carry (premio per il rischio). Forza delle prove: **A forte in letteratura fino
+al 2009-2011, incerta dopo**.
+
+Scritto il 29/11/2026, prima di guardare un solo rendimento. Il proprietario ha chiesto di
+esaminare tattiche diverse da quelle cripto per l'ala forex della scuola unica (fusione del
+5/1/2027). Dei dati ho controllato solo che si scarichino e da che data partono.
+
+**L'ipotesi.** Le valute con il tasso alto pagano la differenza di interesse e non si
+svalutano abbastanza da cancellarla (Lustig, Roussanov e Verdelhan 2011; Menkhoff e altri
+2012). **Chi paga:** chi si finanzia nelle valute a tasso basso per stare al sicuro. Il
+premio compensa i crolli improvvisi (2008).
+
+**Regole esatte.**
+
+- **Le valute.** Le 8 della scuola: USD, EUR, GBP, AUD, NZD, JPY, CHF, CAD, trattate con le
+  7 coppie della scuola contro il dollaro.
+- **I prezzi.** I cambi giornalieri della Federal Reserve (H.10, serie FRED `DEXUSEU`,
+  `DEXUSUK`, `DEXUSAL`, `DEXUSNZ`, `DEXJPUS`, `DEXSZUS`, `DEXCAUS`): un prezzo al giorno, a
+  mezzogiorno di New York, dal 1999. Scelti al posto delle candele di Twelve Data per i
+  difetti scritti in E11 (chiusure uguali alle aperture, date scambiate) e perché partono
+  prima. I giorni senza prezzo (feste americane) si saltano.
+- **I tassi.** Interbancario a 3 mesi, mensile (OCSE, serie FRED `IR3TIB01xxM156N`). Nel
+  mese M si usa il valore del mese M-2, perché il dato esce in ritardo. Se manca, l'ultimo
+  valore precedente, fino a 12 mesi indietro; oltre, quella valuta resta fuori.
+- **Quando si decide.** L'ultimo giorno con prezzo di ogni mese, e si esegue a quel prezzo.
+- **Il portafoglio.** Si ordinano le 8 valute per tasso. Long le 3 più alte, short le 3 più
+  basse, ognuna per 1/3 del capitale (1 volta il capitale long e 1 volta short). Il dollaro,
+  se cade in una delle due terne, lascia vuoto il suo posto: è la valuta del conto. Ogni
+  mese i pesi tornano a 1/3.
+- **Gli interessi.** Ogni giorno di calendario una posizione incassa o paga la differenza
+  tra i due tassi (quelli noti alla decisione), divisa per 360, **meno 1% l'anno** sul suo
+  valore: è il ricarico che un broker al dettaglio mette sullo swap.
+- **I costi.** Su ogni cambio, lo spread della scuola forex più uno slittamento uguale,
+  come in E11.
+- **Il periodo.** Dalla prima fine mese in cui tutte le 8 valute hanno il tasso (metà
+  2002) all'ultimo prezzo disponibile. Capitale 10.000 $.
+
+**Varianti dichiarate (4).** Il voto è sulla prima. (a) 3 contro 3, ricarico 1%; (b) 2
+contro 2, stesso ricarico: è il vicino, e deve avere lo stesso segno; (c) ricarico 0%, cioè
+un conto istituzionale: solo per sapere quanto costa il broker; (d) ricarico 2% e costi di
+spread doppi: la prova dei costi.
+
+**Il placebo.** 1.000 serie: a ogni fine mese 3 valute long e 3 short estratte a caso tra
+le 8, con gli stessi costi e gli interessi veri delle valute estratte.
+
+**Superato se** (tutti):
+1. **Il rendimento.** Dopo costi, interessi e ricarico, su tutto il periodo lo Sharpe è
+   almeno 0,3 ed è positivo almeno il 60% degli anni solari completi.
+2. **Il placebo.** Lo Sharpe batte il 95° percentile del placebo.
+3. **Senza la valuta migliore.** Il rendimento resta positivo (3 contro 3 tra le altre 7).
+4. **Dopo i libri.** Il rendimento è positivo dal 1/1/2011, il periodo che gli studi non
+   coprono, e anche negli ultimi 5 anni.
+5. **Il calo.** Il calo massimo non supera il 25%.
+6. **I vicini.** Le varianti (b) e (d) restano positive.
+
+**Cosa la smentirebbe.** Ognuno dei criteri mancati. In particolare: un guadagno che sta
+tutto prima del 2008, o che sparisce con il ricarico del broker, dice che il carry esiste
+per una banca ma non per un conto al dettaglio.
+
+**Ruolo atteso.** Portafoglio a regole di un allievo dell'ala forex (il Macro).
+
+### E17 · Contro gli speculatori quando sono tutti dalla stessa parte (dati CFTC)
+
+Famiglia: Posizionamento. Forza delle prove: **C, molto citata dai trader, prove
+accademiche deboli e miste**. Per questo la soglia è più severa (t almeno 2).
+
+Scritto il 29/11/2026, prima di guardare un solo rendimento.
+
+**L'ipotesi.** Quando i grandi speculatori sui future sono al massimo da una parte, chi
+doveva comprare ha già comprato e il prezzo tende a tornare indietro. **Chi paga:** chi
+entra per ultimo in un'operazione affollata.
+
+**Regole esatte.**
+
+- **I mercati.** 8: i future CME di EUR, JPY, GBP, AUD, CAD, CHF, NZD e l'oro del COMEX. Si
+  opera sulle coppie della scuola (per JPY, CAD e CHF il verso è rovesciato) e su XAU/USD.
+- **I dati.** Il rapporto settimanale della CFTC, solo future, formato storico (file
+  `deacot`): posizioni del martedì, pubblicate il venerdì. L'indice di un mercato è
+  (long - short dei non commerciali) / open interest.
+- **Il segnale.** Ogni settimana si guarda dove sta l'indice tra i suoi ultimi 156 valori
+  (3 anni, compreso l'ultimo; ne servono 156 per cominciare). Nel 10% più alto: short, contro
+  gli speculatori. Nel 10% più basso: long. In mezzo: niente.
+- **Quando si opera.** Al prezzo del lunedì dopo la pubblicazione (6 giorni dopo il martedì
+  del rapporto; se il lunedì non ha prezzo, il primo giorno dopo). La posizione dura fino
+  al lunedì seguente, quando si decide di nuovo.
+- **I rapporti in ritardo.** Durante i blocchi del governo americano la CFTC ha pubblicato
+  settimane dopo. I rapporti con data dal 24/9/2013 al 5/11/2013, dal 18/12/2018 al
+  5/3/2019 e dal 23/9/2025 al 27/1/2026 non si usano: in quelle settimane non si opera.
+- **I pesi.** Come in E11: segno × (0,10 / 8) / vol60, al massimo 0,5 volte il capitale su
+  un mercato. vol60 è la volatilità annua degli ultimi 60 rendimenti giornalieri.
+- **I prezzi.** Valute: i cambi H.10 della Federal Reserve, come in E16. Oro: le candele
+  giornaliere di Twelve Data, dal lunedì al venerdì (dal 2007).
+- **I costi.** Spread della scuola più uno slittamento uguale, su ogni cambio. Gli
+  interessi del rollover sono esclusi: le posizioni durano poco. È un limite dichiarato.
+- **Il periodo.** Dal primo lunedì in cui almeno un mercato ha 156 settimane di rapporti e
+  60 giorni di prezzi, non prima del 2002, all'ultimo prezzo disponibile.
+
+**Varianti dichiarate (4).** Il voto è sulla prima. (a) soglie 10% e 90%, 156 settimane;
+(b) soglie 20% e 80%; (c) 104 settimane; (d) 208 settimane. I vicini devono avere lo stesso
+segno. La versione rovesciata («con gli speculatori») è lo specchio della (a) e si riporta.
+
+**Il placebo.** 1.000 serie con gli stessi episodi (stesse settimane, stessi mercati,
+stessi pesi in valore assoluto) e il lato di ogni episodio deciso da una moneta. Un
+episodio è una fila di settimane consecutive con lo stesso segnale su un mercato.
+
+**Superato se** (tutti):
+1. **Il rendimento.** Dopo i costi lo Sharpe è almeno 0,3, positivo almeno il 60% degli
+   anni solari completi, e il t dei rendimenti settimanali è almeno 2.
+2. **Il placebo.** Lo Sharpe batte il 95° percentile del placebo.
+3. **Senza il mercato migliore.** Il rendimento resta positivo.
+4. **Gli ultimi 5 anni.** Il rendimento resta positivo.
+5. **Ritardo e costi.** Resta positivo con una settimana di ritardo in più e con i costi
+   doppi.
+6. **I vicini.** Le varianti (b), (c) e (d) hanno lo stesso segno della (a).
+7. **Il campione.** Almeno 30 episodi.
+
+**Cosa la smentirebbe.** Ognuno dei criteri mancati. In particolare: se la versione
+rovesciata guadagna quanto questa perde, il segnale è solo trend sotto un altro nome.
+
+**Ruolo atteso.** Un filtro o un portafoglio a regole per il Tecnico.
+
+### E18 · Trend a 12 mesi su valute, oro e argento (seconda prova della famiglia, dopo E11)
+
+Famiglia: Trend lento (momentum nel tempo). Forza delle prove: **A in letteratura; già
+bocciato sui nostri dati con orizzonti corti (E11)**.
+
+Scritto il 29/11/2026, prima di guardare un solo rendimento. **È la seconda prova nella
+stessa famiglia**, e va contata: E11 ha usato orizzonti da 1 a 16 settimane con decisione
+settimanale, ed è stato bocciato. L'ipotesi nuova è che su questi mercati il trend, se
+c'è, stia sull'orizzonte lungo degli studi (12 mesi, Moskowitz, Ooi e Pedersen 2012), dove
+i costi pesano molto meno. Essendo la seconda prova, la soglia del placebo sale dal 95° al
+97,5° percentile.
+
+**Regole esatte.**
+
+- **I mercati.** I 9 della scuola, come in E11.
+- **I prezzi.** Valute: i cambi H.10 della Federal Reserve, come in E16. Oro e SLV: le
+  candele giornaliere di Twelve Data, dal lunedì al venerdì (dal 2007).
+- **Il segnale.** A ogni fine mese, il segno del rendimento degli ultimi 252 giorni con
+  prezzo di quel mercato. Long e short.
+- **I pesi.** Come in E11: segno × (0,10 / N) / vol60, al massimo 0,5 volte il capitale su
+  un mercato e 3 volte in tutto. N è il numero di mercati con 252 giorni di storia. Un peso
+  cambia solo se il nuovo dista più del 25% da quello tenuto.
+- **Quando si decide.** L'ultimo giorno con prezzo di ogni mese, e si esegue a quel prezzo.
+- **Gli interessi.** Contati, a differenza di E11, perché qui una posizione dura mesi. Per
+  le valute come in E16 (differenza dei tassi meno 1% l'anno). Per oro e SLV: chi è long
+  paga il tasso del dollaro più 1% l'anno; chi è short incassa il tasso del dollaro meno
+  1%.
+- **I costi.** Spread della scuola più uno slittamento uguale, su ogni cambio.
+- **Il periodo.** Dalla prima fine mese con almeno un mercato pronto e i tassi disponibili
+  (metà 2002 per le valute; oro e SLV entrano nel 2008) all'ultimo prezzo disponibile.
+
+**Varianti dichiarate (3).** Il voto è sulla prima. (a) 252 giorni; (b) 189 giorni (9
+mesi); (c) 126 giorni (6 mesi). I vicini devono avere lo stesso segno.
+
+**Il placebo.** 1.000 serie con gli stessi pesi in valore assoluto e il segno estratto a
+caso a ogni fine mese, per ogni mercato.
+
+**Superato se** (tutti): gli stessi quattro criteri di E11 (Sharpe almeno 0,3 e 60% di
+anni positivi; placebo, qui al 97,5°; positivo senza il mercato migliore; positivo negli
+ultimi 5 anni), più: positivo dal 1/1/2011, e i vicini (b) e (c) con lo stesso segno.
+
+Si riporta anche l'oro da solo, senza voto: è un'osservazione, non una strategia.
+
+**Cosa la smentirebbe.** Ognuno dei criteri mancati. Una terza prova sul trend di questi
+mercati non si fa: se anche questa non passa, la famiglia è chiusa per le valute.
+
+**Ruolo atteso.** Portafoglio a regole del Tecnico nell'ala forex.
+
 ## Il protocollo d'esame
 
 PROTOCOLLO D'ESAME. Vale per tutti, compreso il sistema attuale.
