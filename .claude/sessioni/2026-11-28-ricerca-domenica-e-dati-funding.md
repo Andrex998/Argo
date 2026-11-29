@@ -368,3 +368,21 @@ Il proprietario ha scritto «rifalla». Com'è andata:
 
 Da fare: dopo il 6/12 guardare il costo della ricerca; se Tartaruga e Spazzino restano
 senza pagine lette, far riaprire i siti segnati in `siti_chiusi`.
+
+## Aggiornamento delle 19:35 del 29/11: paginetta dell'oro a portata di mano
+
+Il proprietario vuole la sua prova sull'oro sempre a portata di mano («secondo me l'oro
+schizza a 3800»). Fatta una pagina a parte, piccola, stile terminale di trading:
+
+- Pagina: https://claude.ai/artifact/BEG2ykr9cKmzfmS4CRdQhK («Prova sull'Oro», privata,
+  fissata nella barra laterale). Sorgente: `fx-school/pagina-oro/prova-oro.html`.
+  Database suo, documento `prova/oro`, uguale a quello della pagina della scuola più il
+  campo `obiettivo: 3800`.
+- L'attività «Prova personale sull'oro · aggiornamento» (trig_01GrjP7UXMoAxrMBi99D5922)
+  ora aggiorna `prova/oro` in tutte e due le pagine e non tocca `storico` e `obiettivo`.
+- L'operazione resta di 2 lotti (il proprietario ha scritto «lotto 1»: gli ho detto che
+  sono 2 e non ho cambiato niente). Alle 19:27: prezzo 3.659,68, profitto +132,45 $.
+  A 3.800 sarebbero +28.196 $; chiusura forzata a 3.627,31 (perdita circa 6.341 $).
+- Nel ramo c'è anche il «terminale forex» fatto da un'altra chat
+  (https://claude.ai/artifact/PjmsDNtCGKFRLuk6Bu6oVb, `fx-school/terminale*`): unito, non
+  toccato. La proposta A/B di quella chat sul rischio del forex è ancora aperta.
