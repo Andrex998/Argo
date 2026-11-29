@@ -551,6 +551,29 @@ qui è la media di due sole coppie, EUR/USD rovesciato e USD/JPY: è un limite d
   non lo anticipa. Serve per capire e per il rischio (oro e dollaro insieme sono in parte la
   stessa scommessa), non per decidere quando entrare.
 
+### E15 · I quattro portafogli a regole sugli anni mai visti (2021-2026)
+
+Famiglia: Verifica fuori campione. Forza delle prove: **è la prova stessa**.
+
+Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprietario («mettiamo sotto severità tutti»). Gli esami E01, E02 e E03 hanno usato i tre anni dall'ottobre 2023 all'ottobre 2026, e alcune scelte sono state fatte guardando quei dati (lo stop al 12% del Falco). Qui le stesse regole, senza cambiare niente, girano anche su quasi tre anni che non hanno mai visto: dal 1/1/2021 al 30/9/2023. Per il Ragioniere e lo Spazzino sono anche gli esami E08 e E10, mai fatti: la storia del funding di BingX è incompleta, quella di Binance no.
+
+**Regole esatte.**
+
+- **Il codice.** Quello dei portafogli a regole della scuola (`crypto-school/rules.py`), così com'è: `falco`, `tartaruga`, `spazzino`, `ragioniere`. Stessi costi (0,055% di commissione e 0,1% di slittamento a lato) e funding a ogni regolamento.
+- **I dati.** I contratti perpetui di Binance dal sito pubblico dei dati: candele a 4 ore e giornaliere e storia del funding delle 36 monete della scuola, dal gennaio 2020 all'ottobre 2026. Una moneta entra quando ha abbastanza storia. È un altro exchange rispetto alla scuola: è un limite dichiarato.
+- **I periodi.** Una sola corsa dal 1/1/2021 al 31/10/2026. Il periodo mai visto va dal 1/1/2021 al 30/9/2023; il periodo già usato dal 1/10/2023 in poi.
+- **I costi doppi.** Una seconda corsa con commissione e slittamento raddoppiati.
+
+**Superato, regola per regola:**
+- **Falco.** Nel periodo mai visto il rendimento dopo i costi è sopra zero e il calo massimo non supera il 30%.
+- **Tartaruga.** Come il Falco. Ha già fallito E02: qui si vede solo se gli anni mai visti dicono lo stesso.
+- **Spazzino (E10).** Il rendimento dopo i costi è sopra zero sia nel periodo mai visto sia in quello già usato, e resta sopra zero su tutta la corsa anche togliendo le 2 operazioni migliori.
+- **Ragioniere (E08).** Tutte e tre: il rendimento dopo i costi è sopra zero sia nel periodo mai visto sia in ognuno degli ultimi due anni (da novembre 2024 a ottobre 2025, e da novembre 2025 a ottobre 2026); resta sopra zero con i costi doppi; il funding vale almeno un quarto del guadagno lordo (prezzo più funding).
+
+**Cosa la smentirebbe.** Per il Falco, un periodo mai visto in perdita: vorrebbe dire che il risultato del 2023-2026 dipendeva dalle scelte fatte su quei dati. Per gli altri, ognuno dei criteri mancati.
+
+**Ruolo atteso.** Decide su quale regola continuare a lavorare, e quali restano solo un allenamento.
+
 I limiti:
 - niente interessi del rollover;
 - SLV al posto dell'argento;
