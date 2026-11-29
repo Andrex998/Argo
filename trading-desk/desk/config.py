@@ -112,6 +112,10 @@ class Settings(BaseSettings):
     # research/perps.py's "full size". The risk per trade stays risk_per_trade_pct at the
     # stop; leverage only lets a position reach that size with less margin tied up.
     perps_exchange: str = PERPS_EXCHANGE  # ccxt id of the venue whose perpetuals are read
+    # Where the Scout reads the volume of each candle. "exchange": the venue itself, as
+    # always. "binance_spot": Binance's spot market, on which the rule was examined
+    # (research/biblioteca.md, E19); prices, funding and exits stay the venue's.
+    perps_volume_source: Literal["exchange", "binance_spot"] = "exchange"
     perps_fee_rate: float = 0.00055  # taker fee on the whole notional (Bybit 0.055%)
     perps_cap_position_pct: float = 33.0  # notional of one position, % of equity
     perps_cap_total_pct: float = 150.0  # notional of all positions together, % of equity

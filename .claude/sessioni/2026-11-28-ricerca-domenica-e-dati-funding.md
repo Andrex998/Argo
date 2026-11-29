@@ -439,3 +439,24 @@ futuro... decidi tu». Fatto:
 - Prima previsione sugli eventi attesa dal 6/12 (Fed del 9/12). Da controllare quel
   giorno che il verbale abbia il campo `agenda` e le previsioni il campo `evento`.
 - Quando `da_aggiornare` diventa vero (a metà febbraio) l'agenda va riletta alle fonti.
+
+## Aggiornamento delle 23:45 del 29/11: il desk può leggere i volumi dallo spot di Binance
+
+Il proprietario ha scritto «ok desk» dopo la spiegazione. Fatto, con le prove scritte prima:
+- `desk/market.py`: `binance_spot_klines` (solo il sito dei dati, data-api.binance.vision)
+  e `SpotVolumePerps`, il mercato dei perpetui con il volume di ogni candela preso dallo
+  spot di Binance. Cambia solo `candles`, quindi il picco di volume dello Scout. Prezzi,
+  funding, open interest, uscite, dimensione, leva, stop e controlli di rischio: uguali.
+- `desk/config.py`: `perps_volume_source`, `exchange` (di partenza) oppure `binance_spot`.
+  Nel `.env` è `DESK_PERPS_VOLUME_SOURCE`. Un valore sbagliato ferma il desk all'avvio.
+- Sicurezze: se a Binance manca l'ultima candela chiusa o non risponde, il desk aspetta
+  e non apre; un volume impossibile ferma quella moneta; una moneta senza spot su Binance
+  non dà segnali.
+- `tests/test_spot_volume.py` (32 prove). Tutta la suite passa. Dal cloud il sito dei
+  dati risponde e ha tutte le 34 monete del desk provate (HYPE, XMR, TAO, QNT, ENA, TON).
+- **Non verificato:** se dal PC dell'ufficio quel sito si apre (il README dice «dal PC
+  Binance non risponde», ma parlava dell'API normale e dei future). Il proprietario deve
+  provare l'indirizzo del ping nel browser, aggiornare il codice e mettere la riga nel
+  `.env`. Il desk resta in paper.
+- Limiti: le 34 monete del desk non sono le 36 della scuola su cui è stato fatto E19; su
+  Bybit la regola non è misurata.

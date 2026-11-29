@@ -2,12 +2,20 @@
 
 `PerpsMarket` reads USDT perpetual futures the same way (Bybit by default), for the
 perpetuals desk: candles and prices, plus the funding rate and the open interest.
+`SpotVolumePerps` is the same market with each candle's volume taken from Binance's spot
+market: an option of the perpetuals desk, off unless the owner turns it on.
 """
 
 from __future__ import annotations
 
+import json
+import math
 import re
+import urllib.error
+import urllib.request
 from collections import Counter
+from collections.abc import Callable
+from dataclasses import replace
 from typing import Protocol
 
 import ccxt
@@ -308,7 +316,104 @@ class PerpsMarket(CcxtMarket):
         return latest / earlier[-1] - 1
 
 
+# Binance's host for market data only: no key, no account, nothing that can place an order.
+BINANCE_SPOT_KLINES = "https://data-api.binance.vision/api/v3/klines"
+BINANCE_UNKNOWN_SYMBOL = -1121  # its code for a market it does not have
+BINANCE_BASE = re.compile(r"[A-Z0-9]{1,15}")  # what a coin's ticker may look like in a request
+BINANCE_PAGE = 1000  # the most candles one request gives
+BINANCE_TIMEOUT = 20  # seconds
+BINANCE_WAIT = frozenset({403, 418, 429, 451})  # refused from here, or asked too often
+SPOT_EXTRA = 2  # candles asked beyond the contract's, so the newest closed one is among them
+
+
+def binance_spot_klines(base: str, timeframe: str, limit: int) -> list[list] | None:
+    """The latest candles of the coin's USDT spot market on Binance, as it gives them, or
+    None when Binance has no such market."""
+    if not BINANCE_BASE.fullmatch(base):
+        raise MarketError(f"volumi di Binance: {base!r} non è il nome di una moneta")
+    what = f"volumi di Binance per {base}"
+    url = f"{BINANCE_SPOT_KLINES}?symbol={base}USDT&interval={timeframe}&limit={limit}"
+    try:
+        with urllib.request.urlopen(url, timeout=BINANCE_TIMEOUT) as response:
+            rows = json.load(response)
+    except urllib.error.HTTPError as e:
+        detail = e.read()[:300].decode(errors="replace")
+        if e.code == 400 and str(BINANCE_UNKNOWN_SYMBOL) in detail:
+            return None
+        if e.code in BINANCE_WAIT or e.code >= 500:
+            raise MarketUnavailable(
+                f"{what}: Binance rifiuta o non regge le richieste da questa rete (codice {e.code})"
+            ) from e
+        raise MarketError(f"{what}: codice {e.code} ({detail})") from e
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise MarketUnavailable(
+            f"{what}: connessione assente o Binance non raggiungibile ({e})"
+        ) from e
+    except ValueError as e:
+        raise MarketError(f"{what}: risposta illeggibile ({e})") from e
+    if not isinstance(rows, list):
+        raise MarketError(f"{what}: risposta inattesa ({str(rows)[:120]})")
+    return rows
+
+
+class SpotVolumePerps(PerpsMarket):
+    """The perpetuals' own prices with the volume of Binance's spot market, candle by candle.
+
+    The breakout rule enters on a volume surge, and its result depends on where the volume
+    is read (research/biblioteca.md, E15 and E19): it held on Binance's volumes, spot or
+    perpetual, with the prices of another exchange, and was much weaker on BingX's own
+    volumes. Prices, funding, open interest and every exit stay the exchange's; only
+    `candles` changes, and so the Scout's surge.
+    """
+
+    def __init__(
+        self,
+        exchange: ccxt.Exchange,
+        cfg: Settings,
+        klines: Callable[[str, str, int], list[list] | None] = binance_spot_klines,
+    ):
+        super().__init__(exchange, cfg)
+        self.klines = klines
+
+    def candles(self, symbol: str, limit: int = 200) -> list[Candle]:
+        own = super().candles(symbol, limit)
+        if not own:
+            return own
+        volumes = self.spot_volumes(symbol, limit)
+        if volumes is None:  # no spot market on Binance: this coin gives no signal
+            return []
+        if own[-1].ts not in volumes:
+            # a signal read on an older candle as if it were the last would be a stale one
+            raise MarketUnavailable(
+                f"{symbol}: Binance non ha ancora il volume dell'ultima candela chiusa"
+            )
+        return [replace(c, volume=volumes[c.ts]) for c in own if c.ts in volumes]
+
+    def spot_volumes(self, symbol: str, limit: int) -> dict[int, float] | None:
+        """Volume by candle opening time, or None when Binance does not list the coin."""
+        base = symbol.split("/")[0]
+        rows = self.klines(base, self.cfg.timeframe, min(limit + SPOT_EXTRA, BINANCE_PAGE))
+        if rows is None:
+            return None
+        out: dict[int, float] = {}
+        for row in rows:
+            try:
+                ts, volume = int(row[0]), float(row[5])
+            except (TypeError, ValueError, IndexError) as e:
+                raise MarketError(
+                    f"{symbol}: candela di Binance illeggibile ({str(row)[:80]})"
+                ) from e
+            if not math.isfinite(volume) or volume < 0:
+                raise MarketError(f"{symbol}: volume impossibile da Binance ({row[5]!r})")
+            out[ts] = volume
+        return out
+
+
 def open_market(cfg: Settings, exchange: ccxt.Exchange | None = None) -> CcxtMarket:
     """The desk's market data: spot pairs, or USDT perpetuals."""
     exchange = exchange or make_exchange(cfg)
-    return PerpsMarket(exchange, cfg) if cfg.market == "perps" else CcxtMarket(exchange, cfg)
+    if cfg.market != "perps":
+        return CcxtMarket(exchange, cfg)
+    if cfg.perps_volume_source == "binance_spot":
+        return SpotVolumePerps(exchange, cfg)
+    return PerpsMarket(exchange, cfg)

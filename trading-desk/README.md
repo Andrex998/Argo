@@ -688,6 +688,18 @@ Da sapere:
   fatta sui dati di Binance. I prezzi delle grandi monete sono quasi uguali sui diversi
   exchange, ma i volumi e le posizioni aperte no: il paper trading dirà se i segnali
   reggono anche su Bybit.
+- **I volumi dallo spot di Binance (opzione, spenta di partenza).** Con
+  `DESK_PERPS_VOLUME_SOURCE=binance_spot` nel file `.env`, lo Scout legge il volume di
+  ogni candela dallo spot di Binance; prezzi, funding, posizioni aperte e uscite restano
+  di Bybit. È la combinazione misurata nell'esame E19 (`research/biblioteca.md`): la
+  regola regge sui volumi di Binance, spot o perpetui, anche con i prezzi di un altro
+  exchange, e molto meno sui volumi di un exchange piccolo. Su Bybit non è misurata.
+  - Serve che dal PC si apra `https://data-api.binance.vision/api/v3/ping` (risponde
+    `{}`). È il sito dei soli dati di Binance: senza chiavi e senza ordini.
+  - Se Binance non risponde, il desk non apre posizioni nuove e lo scrive nel diario; le
+    posizioni già aperte continuano a essere seguite sui prezzi di Bybit.
+  - Una moneta che Binance non ha nello spot non dà segnali.
+  - `desk scan --market perps` dice in fondo se i volumi sono quelli di Binance.
 - La pagina live riceve i dati dei perpetui come documenti a parte: `perps_account`,
   `perps_feed`, `perps_curve`, `perps_book`.
 

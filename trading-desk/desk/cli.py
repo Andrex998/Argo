@@ -188,9 +188,14 @@ def scan_perps(cfg: Settings, market) -> None:
     allowed = {1: "si aprirebbe solo long", -1: "si aprirebbe solo short"}.get(
         side, "nessuna entrata: BTC non ha una direzione"
     )
+    volumes = (
+        " I volumi sono quelli dello spot di Binance."
+        if cfg.perps_volume_source == "binance_spot"
+        else ""
+    )
     print(
         f"{result.scanned} perpetui {cfg.quote} analizzati su {cfg.exchange} ({cfg.timeframe}), "
-        f"{len(result.candidates)} con volume anomalo. Con il trend di BTC {allowed}."
+        f"{len(result.candidates)} con volume anomalo. Con il trend di BTC {allowed}.{volumes}"
     )
     for candidate in result.candidates:
         plan = perps.plan(candidate, result.candles[candidate.symbol], cfg)
