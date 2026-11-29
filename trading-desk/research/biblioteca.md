@@ -1015,6 +1015,53 @@ I limiti, da tenere presenti:
 **Conseguenza.** Il passo dopo è far leggere al desk dell'ufficio i volumi dello spot di
 Binance, in paper, come opzione spenta finché il proprietario non la accende.
 
+### E20 · Il Falco sui dati di Bybit, l'exchange del desk dell'ufficio
+
+Famiglia: Verifica della messa in opera. Forza delle prove: **è la prova stessa**.
+
+Scritto il 29/11/2026, prima di guardare i risultati. E19 ha detto che la regola regge
+quando legge i volumi di Binance. Ma dal PC dell'ufficio Binance non si apre affatto
+(provato il 29/11: nemmeno il sito dei soli dati), quindi l'opzione preparata per il desk
+lì non si può accendere. Il desk legge Bybit, e su Bybit la regola non è mai stata
+misurata. Bybit dal cloud non risponde: l'esame gira sul PC.
+
+**Regole esatte.**
+
+- **Il codice.** `rules.falco` della scuola, così com'è, come in E15 e E19: stessi costi,
+  stesse 36 monete, stessi periodi.
+- **I dati nuovi.** I perpetui in USDT di Bybit, dai suoi indirizzi pubblici (ccxt, lo
+  stesso modo in cui li legge il desk): candele a 4 ore e funding delle 36 monete, e le
+  candele giornaliere di BTC, dal gennaio 2020 all'ottobre 2026. Una moneta che Bybit non
+  ha resta fuori e si elenca. Le monete rinominate (MATIC, FTM, RNDR) si leggono con il
+  nome vecchio e con quello nuovo; dove Bybit non dà più la storia vecchia, partono dal
+  nome nuovo.
+- **Due prove:**
+  - **(y) tutto Bybit:** prezzi, volumi e funding di Bybit. È il desk dell'ufficio com'è
+    oggi.
+  - **(z) prezzi e funding di Bybit, volumi dello spot di Binance:** quello che il desk
+    farebbe se i volumi di Binance gli arrivassero per un'altra strada. I volumi sono
+    quelli già scaricati per E19, salvati in un file nel repository.
+- **I periodi.** Quelli di E15: una corsa dal 1/1/2021 al 31/10/2026; mai visto fino al
+  30/9/2023, già usato dopo.
+
+**Superato, per ognuna delle due prove,** con gli stessi criteri di E19: nel periodo mai
+visto il rendimento è sopra zero e il calo massimo non supera il 30%; il rendimento è sopra
+zero anche nel periodo già usato; almeno 5 anni solari su 6 sono positivi.
+
+Si riportano, senza voto: il finale accanto a quello dei perpetui di Binance (45.493) e
+le monete rimaste fuori.
+
+**Cosa decide.**
+- Se **(y) passa**, il desk dell'ufficio com'è oggi legge una fonte su cui la regola
+  regge: sul PC non si cambia niente.
+- Se **(y) non passa e (z) passa**, servono i volumi di Binance: vanno portati al PC per
+  un'altra strada, da decidere con il proprietario.
+- Se **non passa nessuna delle due**, la regola non vale per un desk su Bybit: il desk
+  resta in paper e si ripensa l'exchange.
+
+**Cosa la smentirebbe.** Una (y) in perdita negli anni mai visti: vorrebbe dire che il
+paper trading del desk sta provando una regola diversa da quella promossa.
+
 ## Il protocollo d'esame
 
 PROTOCOLLO D'ESAME. Vale per tutti, compreso il sistema attuale.
