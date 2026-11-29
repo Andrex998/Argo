@@ -203,6 +203,17 @@ Le regole del quaderno:
    - il punteggio di Brier: 0 è perfetto, 0,25 vale dire sempre 50%.
 
    Le previsioni verificate oggi vanno nel verbale come `previsioni_verificate`.
+10. **L'agenda.** Da `trading-desk/` lancia
+    `uv run --frozen python ../crypto-school/agenda.py > LAVORO/agenda.json`. Stampa gli
+    eventi con una data ufficiale dei prossimi 7 giorni (`prossimi`, con `tra_giorni`) e
+    quelli degli ultimi 2 (`appena_passati`): riunioni delle banche centrali e dati
+    americani. Il proprietario la vuole perché la scuola impari da quello che deve ancora
+    succedere, non solo dal passato.
+    - Se stampa `{"error": ...}`, oggi si lavora senza agenda e l'`avviso` lo dice.
+    - Se `da_aggiornare` è `true`, il calendario sta per finire: scrivilo nell'`avviso`,
+      così il proprietario lo fa aggiornare.
+    - Le date dell'inflazione americana (CPI) e dei dati sul lavoro non ci sono: le cerca
+      il Cronista, vedi il punto 4.
 
 ## 3 bis. Le proposte del proprietario e le gare aperte
 
@@ -271,10 +282,22 @@ messaggio metti:
 4. **Cosa legge.**
    - il suo quaderno, `LAVORO/quaderno-cronista.json`;
    - lo stato del mercato in `LAVORO/quadro.json`, alla voce `mercato`;
-   - la lezione forex di ieri, `LAVORO/forex-ieri.json`, se c'è.
+   - la lezione forex di ieri, `LAVORO/forex-ieri.json`, se c'è;
+   - l'agenda, `LAVORO/agenda.json`.
 
    Nel `testo` del briefing mette un paragrafo «Dalla scuola forex»: in 2-4 frasi, cosa
    conta per le cripto di quello che hanno detto su dollaro, tassi e oro.
+
+   **L'agenda nel briefing.** Il Cronista:
+   - copia nel `calendario` gli eventi di `prossimi`, e ci aggiunge, se cadono nei
+     prossimi 7 giorni, l'inflazione americana (CPI) e i dati sul lavoro, con la data
+     trovata sul web e la fonte. Una data che non trova scritta in una fonte non la mette;
+   - per ogni evento di peso `alto` entro 3 giorni scrive nel `testo` un paragrafo «Prima
+     dell'evento»: cosa si aspetta il mercato (il numero o la decisione attesa, con la
+     fonte), e due scenari, ognuno con cosa farebbe BTC;
+   - per ogni evento in `appena_passati` scrive un paragrafo «Dopo l'evento»: cosa è
+     uscito, cosa ci si aspettava, cosa ha fatto il prezzo. Sono fatti con la fonte, non
+     spiegazioni a posteriori.
 5. **I limiti.** Al massimo 5 ricerche sul web e 3 pagine lette; nessun file va modificato.
 6. **Il formato della risposta**, qui sotto.
 
@@ -325,6 +348,7 @@ insieme e nessuno legge gli altri. Nel messaggio di ciascuno metti:
    - il suo contesto, `LAVORO/contesto-<chi>.json`;
    - il quadro delle monete, `LAVORO/quadro.json`;
    - il briefing del Cronista, `LAVORO/briefing.json`;
+   - l'agenda, `LAVORO/agenda.json`;
    - il suo quaderno, `LAVORO/quaderno-<chi>.json`, da rileggere prima di decidere:
      regole, errori che ripete, calibrazione, previsioni ancora aperte e quelle verificate
      oggi, autovoti accanto ai voti del Preside.
@@ -370,6 +394,19 @@ Le regole per tutti:
 - **Le previsioni:** da 1 a 2 al giorno (le scrive anche il Guardiano), con la scadenza da
   1 a 30 giorni. La probabilità va da 0,5 a 0,99, sul lato che l'agente ritiene più
   probabile. La prima previsione è la principale: è la sicurezza della sua posizione.
+- **Le previsioni prima di un evento.** Quando in `LAVORO/agenda.json` c'è un evento di
+  peso `alto` con `tra_giorni` da 0 a 3, una delle previsioni di oggi (anche del Cronista
+  e del Guardiano) è su quell'evento:
+  - ha in più il campo `"evento"`, con l'`id` dell'evento copiato dall'agenda;
+  - la `scadenza` è il giorno dopo l'evento (la chiusura giornaliera dopo l'annuncio);
+  - il `perche` dice lo scenario: cosa l'agente si aspetta che esca e perché il prezzo
+    andrebbe da quella parte.
+
+  Si scrive **prima** dell'evento: una previsione con `evento` fatta il giorno dopo non
+  vale, e il Preside la toglie. Il motore tiene il conto a parte: nella `calibrazione` di
+  ogni quaderno c'è `eventi` (quante, punteggio di Brier, successi) accanto a
+  `senza_evento`. È la misura di chi legge il futuro meglio di una moneta: sotto 0,25 di
+  Brier con almeno 20 previsioni è un segnale, prima è solo un inizio.
 - **Le monete:** solo le 36 della scuola (BTC, ETH, SOL, ...), scritte così.
 - **L'autovoto** si dà prima di conoscere il voto del Preside.
 - **Gli ordini a giudizio:**
@@ -559,6 +596,7 @@ Scrivi `LAVORO/verbale.json` così:
   "posizioni": {"falco": {}, "tartaruga": {}, "spazzino": {}, "ragioniere": {}, "guardiano": {}},
   "scettico": {"domande": [{"a": "falco", "testo": "...", "risposta": "..."}], "contrario": "..."},
   "eventi_notte": [], "eventi_ordini": [], "previsioni_verificate": [],
+  "agenda": {},
   "regole": {}, "rischio": {}, "quadro": {},
   "chiusura": {"righe": ["", "", "", "", ""], "voti": {"falco": {"ragionamento": 7, "disciplina": 8}},
                "consapevolezza": ""},
@@ -574,6 +612,7 @@ Come si riempiono i campi:
   `scettico` è la risposta dello Scettico, con le risposte alle domande.
 - **Gli eventi.** `eventi_notte` sono gli `events` di `mark`, `eventi_ordini` quelli di
   `execute`.
+- **L'agenda.** `agenda` è il contenuto di `LAVORO/agenda.json` (vuoto se oggi non c'era).
 - **I numeri del motore.** `regole` è il campo `regole` di `LAVORO/giorno.json`. `rischio` è
   il contenuto di `LAVORO/rischio.json`, `quadro` quello di `LAVORO/quadro.json`, `semaforo`
   quello di `LAVORO/semaforo.json`.
@@ -587,6 +626,9 @@ Prima di salvarle, aggiungi a ogni previsione (di tutti):
 - `id`, cioè `<chi>-<data>-<n>`;
 - `fatta`, la data di oggi;
 - `stato: "aperta"`.
+
+Il campo `evento` resta solo se il suo `id` è tra i `prossimi` dell'agenda di oggi con
+peso `alto`: altrimenti toglilo, e la previsione vale come le altre.
 
 **I quaderni.** Aggiorna gli otto quaderni:
 - `lezioni`: in fondo, la lezione di oggi;

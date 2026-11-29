@@ -410,3 +410,32 @@ Dati: cambi H.10 e tassi a 3 mesi da FRED, rapporti CFTC `deacot`, oro e SLV da 
 Data. I file scaricati stanno in `trading-desk/research/data/valute/` (non in git).
 Seconda ondata possibile, solo se il proprietario la chiede: valore (cambio reale),
 giorni delle banche centrali, effetti d'orario sui dati a 15 minuti.
+
+## Aggiornamento delle 23:00 del 29/11: il Falco regge sullo spot di Binance; nasce l'agenda
+
+**E19 (passa in tutte e tre le prove).** Scheda scritta prima (commit 9e346ba), codice
+`trading-desk/research/dal_vivo.py`. Il Falco, senza cambiare la regola, dal 2021 a
+ottobre 2026: perpetui di Binance 45.493 (riferimento E15); tutto spot 44.252; prezzi dei
+perpetui con volumi dello spot 48.447; prezzi di BingX con volumi dello spot di Binance
+19.152 contro 10.461 con i volumi di BingX. Conta da dove si leggono i volumi. Limiti: negli
+anni mai visti calo del 25% (tetto 30%), 2021 negativo, molto del finale viene dal 2026.
+- Il Falco della scuola (legge lo spot di Binance) è quindi la regola promossa.
+- **Passo dopo, non ancora fatto:** far leggere al desk dell'ufficio i volumi dello spot di
+  Binance, in paper, come opzione spenta finché il proprietario non la accende. Tocca i
+  segnali del desk: va spiegato al proprietario prima del commit, con le prove.
+- Cache (possono sparire): `binance-spot.pkl`, `binance.pkl`, `storia.json.pkl` nella
+  cartella di lavoro della sessione.
+
+**L'agenda.** Il proprietario: «più che guardare il passato dobbiamo apprendere dal
+futuro... decidi tu». Fatto:
+- `crypto-school/agenda.json`: riunioni di Fed (9/12, 27/1, 17/3), BCE (17/12, 4/2, 18/3),
+  Banca d'Inghilterra (17/12, 4/2, 18/3), Banca del Giappone (18/12, 22/1) e PIL/PCE
+  americani del 23/12, lette il 29/11 dalle pagine ufficiali. Mancano CPI e lavoro
+  (www.bls.gov rifiuta i lettori automatici): le cerca il Cronista.
+- `crypto-school/agenda.py` e `test_agenda.py`; `judgment.calibration` tiene a parte le
+  previsioni con il campo `evento` (`eventi` e `senza_evento`).
+- `PROCEDURA.md`: punto 3.10 (l'agenda), il Cronista scrive «Prima dell'evento» e «Dopo
+  l'evento», ogni agente fa una previsione sull'evento di peso alto entro 3 giorni.
+- Prima previsione sugli eventi attesa dal 6/12 (Fed del 9/12). Da controllare quel
+  giorno che il verbale abbia il campo `agenda` e le previsioni il campo `evento`.
+- Quando `da_aggiornare` diventa vero (a metà febbraio) l'agenda va riletta alle fonti.

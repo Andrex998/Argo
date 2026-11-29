@@ -312,7 +312,8 @@ def calibration(predictions: list[dict]) -> dict:
     scored = [p for p in predictions if p.get("stato") == "verificata"]
     if not scored:
         return {"n": 0, "brier": None, "sicurezza_media": None, "successi": None,
-                "eccesso_di_sicurezza": None, "fasce": []}  # fmt: skip
+                "eccesso_di_sicurezza": None, "fasce": [], "eventi": _score([]),
+                "senza_evento": _score([])}  # fmt: skip
     bands = []
     for lo, hi in BUCKETS:
         inside = [
@@ -325,4 +326,15 @@ def calibration(predictions: list[dict]) -> dict:
     sure, right = fmean(float(p["probabilita"]) for p in scored), fmean(p["esito"] for p in scored)
     return {"n": len(scored), "brier": round(fmean(p["brier"] for p in scored), 4),
             "sicurezza_media": round(sure, 3), "successi": round(right, 3),
-            "eccesso_di_sicurezza": round(sure - right, 3), "fasce": bands}  # fmt: skip
+            "eccesso_di_sicurezza": round(sure - right, 3), "fasce": bands,
+            "eventi": _score([p for p in scored if p.get("evento")]),
+            "senza_evento": _score([p for p in scored if not p.get("evento")])}  # fmt: skip
+
+
+def _score(scored: list[dict]) -> dict:
+    """Brier and hit rate of a group of scored predictions: the ones made before a dated
+    event of the agenda are kept apart, to see who reads the future and who the chart."""
+    if not scored:
+        return {"n": 0, "brier": None, "successi": None}
+    return {"n": len(scored), "brier": round(fmean(p["brier"] for p in scored), 4),
+            "successi": round(fmean(p["esito"] for p in scored), 3)}  # fmt: skip
