@@ -486,6 +486,13 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
     </div>
   </section>
 
+  <section id="oro-section" aria-labelledby="t-oro" hidden>
+    <div class="wrap">
+      <div class="section-head"><h2 id="t-oro">La tua prova sull'oro</h2><p class="muted" id="oro-at"></p></div>
+      <div id="oro"></div>
+    </div>
+  </section>
+
   <section class="cp-section" id="campus-section" aria-labelledby="t-campus">
     <div class="wrap">
       <div class="section-head"><h2 id="t-campus">Il campus</h2><p class="cp-live" id="campus-live" data-slot="live">Carico il campus…</p></div>
@@ -666,7 +673,7 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
   const RIGHE = ["Cosa abbiamo imparato", "Le previsioni nel registro", "Le ipotesi per la lista d'esame", "La richiesta al Guardiano", "La domanda per domani"];
   const SERA_RIGHE = ["Cosa è successo", "Cosa si è deciso", "Cosa guardare domattina"];
 
-  const S = { programma: null, classe: null, giudizio: null, regole: null, live: null, sera: null, memoria: {}, verbali: {}, palestre: {}, gymSel: null, ricerche: {}, resSel: null, gare: {}, got: {}, errors: {},
+  const S = { programma: null, classe: null, giudizio: null, regole: null, live: null, sera: null, memoria: {}, verbali: {}, palestre: {}, gymSel: null, ricerche: {}, resSel: null, gare: {}, oro: null, got: {}, errors: {},
               revisioni: {}, chain: { state: "loading" },
               selected: null, picked: false, slow: false, unavailable: false, coinSort: { key: "rank", dir: 1 } };
   let db = null;
@@ -1806,6 +1813,64 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
     </div>`;
   }
 
+  // ---- the owner's personal paper trade on gold (fx-school/prova.py writes the document) -----------
+  const GOLD_STATE = { "in attesa": "In attesa della riapertura del mercato", aperta: "Aperta", "chiusa dal broker": "Chiusa dal broker (stop-out)", rifiutata: "Rifiutata: il margine non basta" };
+  let goldWatched = false;
+  function watchGold() {
+    if (!db || goldWatched) return;
+    goldWatched = true;
+    const got = (v) => { S.oro = v; soon(); };
+    db.doc("prova/oro").onSnapshot((snap) => got(snap.exists ? snap.data() : null), () => got(null));
+  }
+  // the same sums as fx-school/prova.py, for the price the owner types in
+  function goldAt(G, px) {
+    const O = obj(G.ordine) || {}, P = obj(G.piano) || {}, entry = toNum(G.entrata) ?? toNum(G.prezzo);
+    if (entry === null || !isNum(P.once) || !isNum(px)) return null;
+    const sgn = O.lato === "short" ? -1 : 1, profit = sgn * (px - entry) * P.once - (toNum(P.costo_spread) || 0);
+    return { profit, equity: (toNum(O.conto) || 0) + profit, out: isNum(P.prezzo_stop_out) && sgn * (px - P.prezzo_stop_out) <= 0 };
+  }
+  function renderGold() {
+    const box = $("oro-section"), el = $("oro"), atEl = $("oro-at"), G = obj(S.oro);
+    if (S.unavailable || !G || !obj(G.ordine) || !obj(G.piano)) { box.hidden = true; return; }
+    const O = G.ordine, P = G.piano, open = G.stato === "aperta", waiting = G.stato === "in attesa";
+    const px = toNum(G.prezzo), entry = toNum(G.entrata), ref = entry ?? px;
+    const toOut = px !== null && isNum(P.prezzo_stop_out) ? (px - P.prezzo_stop_out) / px * 100 * (O.lato === "short" ? -1 : 1) : null;
+    const typed = el.querySelector("#oro-prezzo"), keep = typed ? typed.value : "";
+    const B = obj(G.storico);
+    box.hidden = false;
+    atEl.textContent = G.aggiornata_utc ? `Aggiornata il ${romeTime(G.aggiornata_utc)}` : "";
+    el.innerHTML = `<div class="sheet">
+      <p class="theme"><b>${esc(GOLD_STATE[G.stato] || G.stato || "")}.</b> Conto finto da <span class="num">${fmt(O.conto, 0)}</span> $, ${esc(O.lato === "short" ? "vendita" : "acquisto")} di <span class="num">${fmt(O.lotti, 1)}</span> lotti di oro (XAU/USD), leva del conto 1:${esc(O.leva)}. Nessun ordine vero.</p>
+      <div class="risk-top" style="margin-bottom:0">
+        <div class="stat"><h4>Profitto</h4><div class="v ${tone(G.profitto)}">${waiting ? "—" : fmt(G.profitto, 2, true)} <small>$</small></div><p>${waiting ? `Si apre alla riapertura, ${esc(romeTime(O.apre_dal_utc))}` : `Capitale <b class="num">${fmt(G.capitale, 2)}</b> $`}</p></div>
+        <div class="stat"><h4>Prezzo dell'oro</h4><div class="v">${price(px)}</div><p>${entry !== null ? `Entrata a <b class="num">${price(entry)}</b>` : "Ultimo prezzo prima dell'apertura"}${G.prezzo_utc ? ` · ${esc(romeTime(G.prezzo_utc))}` : ""}</p></div>
+        <div class="stat"><h4>Chiusura forzata</h4><div class="v ${toOut !== null && toOut < 0.3 ? "down" : ""}">${price(P.prezzo_stop_out)}</div><p>${G.stato === "chiusa dal broker" ? `Toccata il ${esc(romeTime(G.chiusa_utc))}` : toOut !== null ? `Manca il <b class="num">${fmt(Math.max(0, toOut), 2)}%</b>: sotto questo prezzo il broker chiude tutto` : ""}</p></div>
+      </div>
+      <div class="facts">
+        <span>Ogni dollaro di movimento vale <b>${fmt(P.dollari_per_dollaro, 0)} $</b></span>
+        <span>Valore della posizione <b>${fmt(P.valore, 0)} $</b>, cioè <b>${fmt(P.leva_sul_conto, 0)}</b> volte il conto</span>
+        <span>Margine impegnato <b>${fmt(P.margine, 0)} $</b></span>
+        <span>Costo dello spread <b>${fmt(P.costo_spread, 0)} $</b></span>
+        ${isNum(G.massimo) ? `<span>Dall'apertura: massimo <b>${price(G.massimo)}</b>, minimo <b>${price(G.minimo)}</b></span>` : ""}
+      </div>
+      ${open || waiting ? `<div class="block"><h4>Prova un prezzo</h4><p style="font-size:.9rem"><label>Se l'oro fosse a <input id="oro-prezzo" inputmode="decimal" value="${esc(keep)}" placeholder="${esc(ref !== null ? Math.round(ref) : "")}" style="width:7.5em;font:inherit;padding:2px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink)"></label> <span id="oro-esito" class="num"></span></p></div>` : ""}
+      ${B ? `<p class="muted" style="font-size:.84rem">Sul passato (${esc(B.periodo || "")}, ${esc(small(B.giorni))} giorni provati): una posizione così è stata chiusa dal broker entro 1 giorno nel ${esc(small(B.entro_1_pct))}% dei casi, entro 5 giorni nel ${esc(small(B.entro_5_pct))}%. Dopo 5 giorni era ancora aperta e in guadagno nel ${esc(small(B.in_guadagno_5_pct))}%.</p>` : ""}
+      <p class="muted" style="font-size:.84rem">Non è in tempo reale: i conti si rifanno tre volte al giorno sulle candele orarie. Gli interessi della notte (swap) non sono contati.</p>
+    </div>`;
+    const inp = el.querySelector("#oro-prezzo");
+    if (inp) {
+      const show = () => {
+        // 3700 | 3.700 | 3700,5 | 3654.5: a dot is a thousands mark only before exactly three digits
+        const raw = inp.value.trim(), txt = raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(raw) ? raw.replace(/\./g, "") : raw;
+        const v = toNum(txt), r = v === null ? null : goldAt(G, v), out = el.querySelector("#oro-esito");
+        out.className = "num " + (r ? tone(r.profit) : "");
+        out.textContent = !r ? "" : r.out ? "il broker avrebbe già chiuso tutto" : `${fmt(r.profit, 2, true)} $ · capitale ${fmt(r.equity, 2)} $`;
+      };
+      inp.addEventListener("input", show);
+      show();
+    }
+  }
+
   // ---- the Sunday research: one question each, chosen by the agent, checked by the Scettico --------
   const RESEARCHERS = ["falco", "tartaruga", "spazzino", "ragioniere", "guardiano", "cronista"];
   const RESEARCH_TIME = "16:23";
@@ -2242,9 +2307,10 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
     }
     watchGyms();
     watchResearch();
+    watchGold();
     watchAudits();
     ensureChain();
-    for (const f of [renderStatus, renderTrust, renderRace, renderRegister, renderWallets, renderSemaforo, renderRisk, renderMinds, renderGym, renderResearch, renderVerbale, renderCoins]) {
+    for (const f of [renderStatus, renderTrust, renderRace, renderGold, renderRegister, renderWallets, renderSemaforo, renderRisk, renderMinds, renderGym, renderResearch, renderVerbale, renderCoins]) {
       try { f(); } catch (e) { console.warn("Scuola Cripto:", f.name, e); }
     }
     cp((C) => { C.setData("selected", S.selected); C.setData("picked", S.picked); });
