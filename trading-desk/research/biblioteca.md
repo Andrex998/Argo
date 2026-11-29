@@ -810,6 +810,33 @@ rovesciata guadagna quanto questa perde, il segnale è solo trend sotto un altro
 
 **Ruolo atteso.** Un filtro o un portafoglio a regole per il Tecnico.
 
+**Esito (29/11/2026, `research/valute.py`).** **Non passa: manca 6 criteri su 9.** Dal
+3/1/2002 al 27/11/2026, dopo i costi, 10.000 $ diventano 8.895 $ (-11,1%, cioè -0,5%
+l'anno), con una volatilità del 2,5% e un calo massimo del 21,8%. Gli episodi sono 565.
+- **Il rendimento:** Sharpe -0,18, contro almeno 0,3. Anni positivi: 12 su 23, contro
+  almeno 14. Il t dei rendimenti settimanali è -0,83, contro almeno 2.
+- **Il placebo:** batte solo il 34,7% delle 1.000 serie con il lato di ogni episodio
+  deciso da una moneta (il loro 95° percentile è uno Sharpe di +0,26, la mediana -0,08).
+  Andare contro gli speculatori qui vale meno di una moneta.
+- **Senza il mercato migliore** (USD/CHF, +155 $): -12,7%.
+- **Gli ultimi 5 anni:** +8,8%. È l'unico criterio di rendimento superato; dal 2011 fa
+  +10,3%, mentre fino al 2010 perde ogni anno tranne uno (nel 2008 -8,8%).
+- **Ritardo e costi:** con una settimana di ritardo in più -12,6%; con i costi doppi
+  -14,9%.
+- **I vicini:** stesso segno, tutti negativi. Soglie 20% e 80%: -8,0%; 104 settimane:
+  -19,5%; 208 settimane: -12,5%.
+- **La versione rovesciata** (con gli speculatori): +1,1% in 24 anni, Sharpe 0,03. Non
+  guadagna nemmeno lei: il segnale non dice niente in nessuno dei due versi.
+- **Per mercato:** l'oro perde 214 $, EUR/USD 848 $; nessun mercato guadagna più di 155 $.
+- **I costi:** 379 $ in 24 anni, 5,8 volte il capitale l'anno.
+
+È una bocciatura piena: non batte il caso, e nemmeno il suo contrario guadagna. L'estremo
+delle posizioni degli speculatori, da solo, non serve né come regola né come filtro.
+
+I limiti: l'oro entra solo dal 2008 (i prezzi di Twelve Data partono dal 2007); gli
+interessi del rollover sono esclusi; le finestre dei rapporti in ritardo sono larghe di
+proposito, quindi in quelle settimane il portafoglio resta fermo anche più del necessario.
+
 ### E18 · Trend a 12 mesi su valute, oro e argento (seconda prova della famiglia, dopo E11)
 
 Famiglia: Trend lento (momentum nel tempo). Forza delle prove: **A in letteratura; già
