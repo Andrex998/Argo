@@ -269,3 +269,29 @@ all'utente in poche righe.
   tenere la migliore è il modo più sicuro di ingannarsi; da noi le varianti servono solo a
   controllare che i vicini di una regola già scelta reggano. Il resto (analisi all'IA,
   il grilletto all'uomo; un computer sempre acceso) lo facciamo già.
+
+## Aggiornamento delle 07:45 del 29/11
+
+- **La riunione del 29/11 è riuscita** (06:47-06:58), la prima con il Falco su Binance.
+- **Esame E07-A (forza relativa come filtro sul Falco): non passa, per poco.** Su tutto il
+  periodo batte il 96,9% degli scarti a caso, ma nel periodo mai visto l'89,1%. Le operazioni
+  scartate fanno comunque +0,10 R: come filtro secco toglie guadagno. Ipotesi rimasta: usare
+  la classifica per la dimensione. Codice `trading-desk/research/relative.py`, 6 prove.
+- **I vicini dello stop del Falco:** 10% -> 47.520, 12% -> 45.493, 14% -> 41.708; tutti
+  positivi in ogni anno. Il risultato non dipende dal valore esatto.
+- **Proposta dell'Esaminatore** in `crypto-school/ESAMINATORE.md`: non attiva, da decidere.
+- **Ricerca sul web** di regole con prove pubblicate: `trading-desk/research/ricerca-2026-11-29.md`.
+- **Sfida del proprietario** scritta in `proposte/p-20261129-053000-gara` (gara, leva fino a
+  10, scade il 6/12 alle 20:00 UTC, 1.000 punti a chi raddoppia). Il motore accetta UNA
+  sola operazione per agente e i portafogli della gara sono da 10.000.
+- **Pagina, versione 8:** sezioni nuove «La sfida» (la gara in corso) e «La tua prova
+  sull'oro». La procedura ora rifà ogni mattina i conti delle gare aperte.
+- **Prova personale sull'oro:** 2 lotti long XAU/USD su 10.000 finti, leva 1:100 ipotizzata;
+  `fx-school/prova.py` (6 prove), documento `prova/oro`, attività «Prova personale sull'oro ·
+  aggiornamento» (trig_01GrjP7UXMoAxrMBi99D5922) alle 08:37, 14:37 e 21:37 dal lunedì al
+  sabato; si spegne da sola alla chiusura o dopo il 13/12. Si apre alla riapertura del
+  mercato (29/11 alle 23:00 UTC). Sul passato dal 2023: chiusa dal broker entro 1 giorno nel
+  33% dei casi, entro 5 nel 63%.
+- **Persone cercate su richiesta:** Gianluigi Ventre (solo articoli promozionali, nessun
+  rendiconto indipendente) e Harry Gunter (nessun risultato). Proposto all'utente di esportare
+  il canale Telegram per contare i segnali.

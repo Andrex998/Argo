@@ -280,6 +280,25 @@ Si prova col ribilanciamento in ciascuno dei 7 giorni e si riporta la media. Rig
 
 **Ruolo atteso.** Filtro (A); diversificazione solo se passa (B)
 
+**Esito della parte A (29/11/2026, `research/relative.py`).** **Non passa, per poco: regge
+su tutto il periodo ma non sugli anni mai visti.** Le operazioni sono le 786 del Falco sui
+perpetui di Binance dal 2021 (esame E15) che hanno una classifica il giorno d'entrata.
+- **A 21 giorni:** il filtro tiene 307 operazioni su 786 (39%). Rendono in media +0,299 R
+  contro +0,177 R di tutte, e battono il 96,9% dei 1.000 scarti a caso. Ma nel periodo mai
+  visto (fino al 30/9/2023) battono l'89,1%, sotto il 95%; nel periodo già usato il 92,8%.
+- **I vicini:** a 14 giorni il 93,0% su tutto il periodo, a 28 giorni il 97,5%. La direzione
+  è la stessa in ogni periodo e con ogni durata: le operazioni tenute rendono sempre più
+  della media.
+- **Il limite del filtro:** le 479 operazioni scartate non perdono, fanno in media +0,10 R.
+  Tenendo solo le altre, il totale scende da +139,4 R a +91,9 R. Come filtro secco quindi
+  toglie guadagno; l'indizio dice piuttosto dove mettere più peso.
+- **Cosa non misura:** le operazioni vengono da una corsa senza filtro. Scartarne alcune
+  libererebbe spazio per altre, e questo qui non è contato.
+
+La regola del Falco non cambia. Resta un'ipotesi da riprovare: usare la classifica per la
+dimensione dell'operazione, non per scartarla. La parte B (motore autonomo) non si prova,
+perché A non è passata.
+
 ### E08 · Carry trasversale da funding (neutrale al mercato)
 
 Famiglia: Carry da funding. Forza delle prove: **C debole**.
@@ -613,6 +632,19 @@ molto meno. Quindi:
 
 Prima di qualunque passo verso soldi veri va deciso da dove si leggono i segnali, e va
 rifatto l'esame con i segnali di Binance e i prezzi dell'exchange dove si eseguirebbe.
+
+**I vicini dello stop del Falco (29/11/2026, `research/relative.py`).** Lo stop massimo al
+12% era stato scelto guardando i dati del 2023-2026. Stessa corsa 2021-2026 su Binance con i
+valori vicini:
+
+| Stop massimo | Finale | Mai visto (2021 - 9/2023) | Già usato | Operazioni |
+| --- | --- | --- | --- | --- |
+| 10% | 47.520 | +67,4%, calo 15,3% | +183,9%, calo 16,3% | 673 |
+| 12% | 45.493 | +66,7%, calo 14,7% | +172,9%, calo 13,8% | 794 |
+| 14% | 41.708 | +74,9%, calo 15,0% | +138,5%, calo 14,4% | 883 |
+
+Tutti e tre sono positivi in ogni anno solare. Il risultato non dipende dal valore esatto
+dello stop: è un altopiano, non una punta.
 
 I limiti:
 - niente interessi del rollover;
