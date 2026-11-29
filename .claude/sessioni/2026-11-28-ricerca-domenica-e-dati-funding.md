@@ -318,3 +318,29 @@ all'utente in poche righe.
 - **Prova personale sull'oro:** aperta alle 16:00 del 29/11 su richiesta dell'utente, a
   3.658,62 (prezzo indicativo: il mercato vero riapre a mezzanotte). Stop-out a 3.627,31.
 - **Il promemoria delle 17:30 è stato cancellato:** il resoconto è stato fatto alle 17:10.
+
+## Aggiornamento delle 19:00 del 29/11: la ricerca deve leggere le pagine
+
+Il proprietario ha visto che nella prima ricerca gli agenti avevano letto quasi solo i
+riassunti del motore di ricerca. Due cambi:
+
+- **Rete dell'ambiente «argo».** Aggiunti 20 siti (approvati dal proprietario):
+  quantpedia.com, www.ssrn.com, www.mdpi.com, www.cambridge.org, www.sciencedirect.com,
+  onlinelibrary.wiley.com, link.springer.com, www.tandfonline.com, academic.oup.com,
+  ideas.repec.org, www.cesifo.org, shura.shu.ac.uk, www.riksbank.se, acfr.aut.ac.nz,
+  www.theblock.co, www.coindesk.com, cointelegraph.com, blog.bitmex.com, k33.com,
+  en.wikipedia.org. Provati subito: rispondono quantpedia, cointelegraph, k33,
+  cambridge, springer, repec, cesifo, shura, riksbank, wikipedia (più arxiv e nber, già
+  aperti). Rifiutano i lettori automatici, anche con la rete aperta: ssrn, sciencedirect,
+  wiley, tandfonline, oup, mdpi, theblock, acfr; coindesk risponde 429. Non chiesti:
+  ssrn.com, www.bitmex.com, www.kaiko.com, research.birmingham.ac.uk.
+- **`crypto-school/RICERCA.md`.** Ogni agente apre almeno 2 fonti (una studio o dati),
+  ogni fonte ha `letta` e `prova` (una frase copiata dalla pagina), un numero preso da
+  un riassunto va dichiarato e non regge un'ipotesi; limite salito da 2 a 5 pagine a
+  testa, lo Scettico da 2 a 3 e deve aprire la pagina. La pagina mostra accanto a ogni
+  fonte «letta alla fonte» o «solo il riassunto».
+
+Vale dalla ricerca di domenica 6/12 (16:23). Costo stimato, non misurato: tra una volta
+e mezza e il doppio dei 3,64 dollari della prima. Da misurare dopo il 6/12.
+
+La palestra del 29/11, rilanciata a mano dopo la correzione del funding, è `completo`.

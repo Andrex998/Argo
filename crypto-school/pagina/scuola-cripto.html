@@ -1891,7 +1891,7 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
   function sourceLine(f) {
     if (!obj(f)) return "";
     const u = safeUrl(f.url), title = esc(f.titolo || f.url || "fonte"), kind = SOURCE_KIND[f.tipo];
-    return `<li>${kind ? `<span class="lab${kind === "opinione" ? " lab-interpretazione" : ""}">${kind}</span> ` : ""}${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}${f.data ? ` <span class="muted">· ${esc(f.data)}</span>` : ""}</li>`;
+    return `<li>${kind ? `<span class="lab${kind === "opinione" ? " lab-interpretazione" : ""}">${kind}</span> ` : ""}${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}${f.data ? ` <span class="muted">· ${esc(f.data)}</span>` : ""}${f.letta === true ? ` <span class="muted">· letta alla fonte</span>` : f.letta === false ? ` <span class="muted">· solo il riassunto</span>` : ""}${f.letta === true && f.prova ? `<br><span class="muted" style="font-size:.86rem">«${esc(f.prova)}»</span>` : ""}</li>`;
   }
   function researchCard(n, A) {
     const head = `<div class="who k-${n}"><i class="key" aria-hidden="true"></i><div><h3>${esc(NAMES[n])}</h3></div></div>`;

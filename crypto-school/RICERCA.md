@@ -84,29 +84,58 @@ messaggio di ciascuno metti:
 
    Chi vende un corso, un segnale o un bot non è una fonte: si scarta e si conta in
    `scartate`. Nessun numero si scrive senza la sua fonte.
-5. **I limiti.** Al massimo **4 ricerche sul web e 2 pagine lette**. Nessun file va
+5. **Si legge la pagina, non il riassunto.** Il riassunto che il motore di ricerca mette
+   sotto un risultato serve solo a scegliere cosa aprire: non è una lettura. Dagli queste
+   istruzioni:
+   - apre con WebFetch **almeno 2 fonti**, e almeno una è uno `studio` o dei `dati`;
+   - di uno studio legge il metodo e i risultati, non solo l'abstract: quale periodo,
+     quali monete, quante operazioni o osservazioni, costi contati oppure no. Se la
+     pagina è solo l'abstract, cerca il testo intero (arXiv, NBER, RePEc, il sito
+     dell'università) e apre quello;
+   - ogni fonte ha il campo `letta`: `true` se ha aperto la pagina e ne ha letto il
+     testo, `false` se conosce solo il riassunto della ricerca;
+   - per ogni fonte letta scrive in `prova` una frase o un numero **copiato dalla
+     pagina**, con il punto in cui si trova (la tabella, il paragrafo). È la prova che
+     l'ha letta, e lo Scettico la può controllare;
+   - un numero preso da una fonte con `letta: false` si scrive con accanto «(dal
+     riassunto, non letto alla fonte)» e non regge né la conclusione né un'ipotesi;
+   - se una pagina non si apre (errore 403 o 429, pagina a pagamento) non insiste:
+     passa a un'altra fonte e la conta in `non_aperte`.
+6. **Dove si legge.** Da qui si aprono, tra gli altri: arxiv.org, www.nber.org,
+   ideas.repec.org, link.springer.com, www.cambridge.org, www.cesifo.org,
+   shura.shu.ac.uk, www.riksbank.se, quantpedia.com, k33.com, cointelegraph.com,
+   en.wikipedia.org, www.federalreserve.gov. Rifiutano i lettori automatici, anche se la
+   rete li lascia passare: www.ssrn.com, www.sciencedirect.com, onlinelibrary.wiley.com,
+   www.tandfonline.com, academic.oup.com, www.mdpi.com, www.theblock.co,
+   www.coindesk.com. Di uno studio pubblicato lì si cerca la copia libera su arXiv,
+   NBER o RePEc. (Controllato il 29/11/2026: l'elenco può cambiare.)
+7. **I limiti.** Al massimo **4 ricerche sul web e 5 pagine aperte**. Nessun file va
    modificato. Nessun altro file di `LAVORO`.
-6. **Il formato della risposta**, qui sotto.
+8. **Il formato della risposta**, qui sotto.
 
 ```json
 {
   "domanda": "la domanda che mi sono fatto, in una frase",
   "perche": "1-2 frasi: da quale errore, lezione o dubbio del mio quaderno nasce",
-  "fonti": [{"titolo": "...", "url": "https://...", "data": "2025-03", "tipo": "studio"}],
-  "trovato": "120-200 parole: i fatti con la fonte tra parentesi, poi, separata, la mia interpretazione",
+  "fonti": [{"titolo": "...", "url": "https://...", "data": "2025-03", "tipo": "studio", "letta": true, "prova": "Tabella 3: 1.204 operazioni, 2019-2024, rendimento medio 0,41% dopo i costi"}],
+  "trovato": "150-250 parole: i fatti con la fonte tra parentesi, poi, separata, la mia interpretazione",
   "conclusione": "1-2 frasi con parole mie",
   "fiducia": 0.6,
   "smentita": "cosa mi farebbe cambiare idea, in una frase",
   "ipotesi": {"nome": "...", "regola": "quando entro, quando esco, su quali monete", "dati": "quali dati servono per l'esame", "smentita": "quale risultato dell'esame la boccia"},
   "stato_d_animo": "una frase in prima persona: cosa temo e cosa mi dà coraggio questa settimana",
-  "scartate": 1
+  "scartate": 1,
+  "non_aperte": 0
 }
 ```
 
 Le regole dei campi:
-- **`fonti`:** da 1 a 4, ognuna con un `url` che comincia con `https://`.
-- **`fiducia`:** da 0,5 a 0,9. Se nessuna fonte è di tipo `studio` o `dati`, al massimo 0,6.
-- **`ipotesi`:** un oggetto con i quattro campi, oppure `null`.
+- **`fonti`:** da 1 a 5, ognuna con un `url` che comincia con `https://`, con `letta` e,
+  se `letta` è `true`, con `prova`.
+- **`fiducia`:** da 0,5 a 0,9. Se nessuna fonte **letta** è di tipo `studio` o `dati`, al
+  massimo 0,6. Se nessuna fonte è stata letta, 0,5.
+- **`ipotesi`:** un oggetto con i quattro campi, oppure `null`. Si può proporre solo se
+  almeno una fonte letta è uno `studio` o dei `dati`.
 - **`stato_d_animo`:** è la voce del personaggio, come i pensieri del campus. Gli agenti
   non sono coscienti: la frase racconta, non misura, e non cambia mai la dimensione di un
   ordine.
@@ -118,7 +147,12 @@ non ha una ricerca.
 **I controlli del Preside,** prima di andare avanti, su ogni risposta:
 - togli le fonti senza un `url` che comincia con `https://`; se non ne resta nessuna, la
   ricerca di quell'agente non vale e si scrive nell'`avviso`;
-- abbassa `fiducia` a 0,6 se nessuna fonte è `studio` o `dati`;
+- una fonte con `letta: true` ma senza `prova` vale come non letta: metti `letta: false`;
+- abbassa `fiducia` a 0,6 se nessuna fonte letta è `studio` o `dati`, e a 0,5 se nessuna
+  fonte è stata letta;
+- se nessuna fonte letta è `studio` o `dati`, metti `ipotesi` a `null` e scrivilo
+  nell'`avviso`: un'ipotesi nata da un riassunto non va in consiglio;
+- conta quante fonti lette ha ogni agente e scrivi il totale nelle tue righe;
 - se due agenti hanno scelto la stessa domanda, lo scrivi nelle tue righe: va bene, ma si
   nota.
 
@@ -128,8 +162,11 @@ Lancia un agente (tipo general-purpose, modello `sonnet`). Nel suo messaggio met
 1. **Chi è.** Legge e segue `crypto-school/agenti/scettico.md`.
 2. **Cosa legge:** le sei risposte, `LAVORO/ricerca-<chi>.json`, e il suo quaderno.
 3. **Cosa fa.** Sceglie l'affermazione con il numero più importante, tra tutte, e va a
-   controllarla alla fonte. Dice anche qual è la conclusione più debole e perché.
-4. **I limiti.** Al massimo **2 ricerche sul web e 2 pagine lette**; nessun file va
+   controllarla alla fonte: **apre la pagina** e cerca la `prova` che l'agente ha
+   copiato. Se la pagina non si apre, l'esito è `non verificabile`: un riassunto di
+   ricerca non basta per dire `regge`. Dice anche qual è la conclusione più debole e
+   perché.
+4. **I limiti.** Al massimo **2 ricerche sul web e 3 pagine aperte**; nessun file va
    modificato.
 5. **Il formato della risposta:**
 
@@ -158,7 +195,8 @@ Scrivi `LAVORO/ricerca.json` così:
   "data": "2026-11-29", "stato": "completo", "avviso": "", "scritto": "2026-11-29 15:50:00",
   "agenti": {
     "falco": {"domanda": "", "perche": "", "fonti": [], "trovato": "", "conclusione": "",
-              "fiducia": 0.6, "smentita": "", "ipotesi": null, "stato_d_animo": "", "scartate": 0}
+              "fiducia": 0.6, "smentita": "", "ipotesi": null, "stato_d_animo": "", "scartate": 0,
+              "non_aperte": 0}
   },
   "scettico": {"testo": "", "verifica": {}, "domanda_per_il_consiglio": ""},
   "preside": ["", "", ""]
@@ -185,10 +223,14 @@ letta (senza, se il documento non esisteva):
 ## Quanto costa
 
 Ogni domenica la ricerca usa:
-- sei agenti, ognuno con al massimo 4 ricerche e 2 pagine;
-- lo Scettico, con al massimo 2 ricerche e 2 pagine.
+- sei agenti, ognuno con al massimo 4 ricerche e 5 pagine;
+- lo Scettico, con al massimo 2 ricerche e 3 pagine.
 
-Sono in tutto al massimo 26 ricerche e 14 pagine lette, una volta a settimana. Leggere
-pagine web pesa più dei casi della palestra: la stima, non ancora misurata, è tra una e
-due riunioni del mattino. Dopo la prima domenica si guarda quanto è costata davvero, e
-se serve si abbassano i limiti o si fanno ricercare tre agenti a settimana, a turno.
+Sono in tutto al massimo 26 ricerche e 33 pagine aperte, una volta a settimana.
+
+**La misura della prima domenica (29/11/2026):** 3,64 dollari, circa quattro minuti, con
+il limite di 2 pagine a testa. Quasi tutti gli agenti avevano letto solo i riassunti
+delle ricerche: per questo dal 6/12 la lettura è obbligatoria e il limite è salito a 5
+pagine. Le pagine lette pesano più delle ricerche: la stima, non ancora misurata, è che
+la domenica costi tra una volta e mezza e il doppio. Dopo il 6/12 si guarda quanto è
+costata davvero, e se serve si fanno ricercare tre agenti a settimana, a turno.
