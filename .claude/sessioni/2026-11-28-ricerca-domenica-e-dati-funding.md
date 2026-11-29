@@ -485,3 +485,21 @@ dell'orologio della macchina cloud, che è avanti di circa un'ora e mezza. L'ord
   volumi di Binance al PC per un'altra strada, da decidere con il proprietario.
 - Un promemoria programmato (trig_01SYf9KJJzjkzDroJ6SE5qHD, una volta sola) non si è
   potuto cancellare: quando arriva non c'è niente da fare.
+
+## Aggiornamento delle 22:05 del 29/11 (ora italiana): E20 passa, il PC resta com'è
+
+- **E20, lanciato dal PC** (sessione «Vai», cartella temporanea %TEMP%\argo-esame, commit
+  05ae632, programma non modificato): (y) tutto Bybit 31.191 (mai visto +2,5% calo 27,7%;
+  già usato +204,4%); (z) prezzi di Bybit con volumi dello spot di Binance 33.354 (mai
+  visto +17,5% calo 29,2%; già usato +184,0%). Passano tutte e due, negli anni mai visti
+  di misura. Esito scritto in `trading-desk/research/biblioteca.md`.
+- **Decisione secondo la scheda:** sul PC non si cambia niente; niente «ponte» per i
+  volumi di Binance. L'opzione resta nel codice, spenta.
+- I messaggi dalla sessione sul PC verso questa chat vengono rifiutati: l'esito l'ho letto
+  dai suoi eventi con list_events. La copia in %TEMP%\argo-esame si può cancellare.
+- Limiti dei dati Bybit: candele di ETH, SOL e UNI che partono nel 2021; MATIC, RNDR e FTM
+  solo dal nome nuovo (2024-2025).
+
+**Prossimi appuntamenti:** riunione di domattina 06:47 (prima con l'agenda); 6/12 prime
+previsioni sull'evento Fed del 9/12 e seconda ricerca della domenica con la lettura alla
+fonte; 7/12 verifica della sfida del 28/11; aggiornamenti dell'oro alle 8:37, 14:37, 21:37.

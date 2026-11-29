@@ -1062,6 +1062,46 @@ le monete rimaste fuori.
 **Cosa la smentirebbe.** Una (y) in perdita negli anni mai visti: vorrebbe dire che il
 paper trading del desk sta provando una regola diversa da quella promossa.
 
+**Esito (29/11/2026, `research/bybit_esame.py`, lanciato dal PC dell'ufficio sul commit
+05ae632, senza modifiche al programma).** **Passano tutte e due le prove, ma negli anni mai
+visti di misura.** Una corsa dal 1/1/2021 al 31/10/2026, 10.000 USDT. I numeri li ha
+riportati la sessione sul PC; da qui non si possono rifare, perché Bybit dal cloud non
+risponde.
+
+| Prova | Finale | Mai visto (2021 - 9/2023) | Già usato (10/2023 - 10/2026) | Operazioni | Esito |
+| --- | --- | --- | --- | --- | --- |
+| Perpetui di Binance (E15, riferimento) | 45.493 | +66,7%, calo 14,7% | +172,9%, calo 13,8% | 794 | — |
+| (y) tutto Bybit | 31.191 | +2,5%, calo 27,7% | +204,4%, calo 11,4% | 960 | **passa** |
+| (z) prezzi di Bybit, volumi dello spot di Binance | 33.354 | +17,5%, calo 29,2% | +184,0%, calo 19,0% | 855 | **passa** |
+
+Anno per anno: (y) -15%, +16%, +12%, +33%, +28%, +66%; (z) -18%, +24%, +40%, +23%, +5%,
++83%. In tutte e due il 2021 è l'unico anno negativo.
+
+Cosa dice:
+- **Il desk dell'ufficio com'è oggi legge una fonte su cui la regola regge.** Dal 2022 ogni
+  anno è positivo, e nel periodo già usato Bybit fa perfino meglio di Binance (+204% contro
+  +173%).
+- **Portare i volumi di Binance al PC non serve.** Con i prezzi di Bybit, i volumi di
+  Binance danno un finale simile (33.354 contro 31.191) e nel periodo già usato fanno
+  peggio. Non c'è motivo di costruire un'altra strada per farli arrivare.
+- **Gli anni mai visti passano per un soffio.** +2,5% con un calo del 27,7% (tetto 30%)
+  non è il +66,7% di Binance. Il criterio scritto è superato, ma su Bybit il 2021-2023 dice
+  poco: va letto come «non smentito», non come una conferma forte.
+
+I limiti dei dati di Bybit, trovati dalla sessione sul PC:
+- le candele di alcune monete cominciano tardi: BTC dal 25/3/2020, ETH dal 15/3/2021, SOL
+  dal 15/10/2021, UNI dal 30/11/2021, anche se il loro funding parte prima. Nel 2021 su
+  Bybit la regola aveva quindi meno monete e meno storia che su Binance: parte del
+  risultato debole di quell'anno può venire da qui;
+- le tre monete rinominate hanno solo la storia del nome nuovo: MATIC dal 5/9/2024, RNDR
+  dal 26/7/2024, FTM dal 15/1/2025;
+- tra la prima e l'ultima candela non manca niente, in nessuna delle 36 monete;
+- STX, IMX, ORDI e TIA hanno avuto periodi con il funding più frequente di ogni 8 ore.
+
+**Conseguenza.** Sul PC non si cambia niente: il desk resta su Bybit con i suoi volumi.
+L'opzione `DESK_PERPS_VOLUME_SOURCE` resta nel codice, spenta, per un PC da cui Binance si
+apre. La prova vera, da qui in avanti, è il paper trading del desk.
+
 ## Il protocollo d'esame
 
 PROTOCOLLO D'ESAME. Vale per tutti, compreso il sistema attuale.
