@@ -477,7 +477,10 @@ def gym_market(session_day: str, folder: str) -> gym.Market:
     else:
         end = rules.ms_of(session_day)
         daily = {data.pair(c): data.klines(c, "1d", rules.ms_of("2022-06-01"), end) for c in data.COINS}
-        rates = {data.pair(c): data.funding(c, end - 560 * DAY_MS, end) for c in data.COINS}
+        # BingX answers old funding history with holes: a coin keeps its complete stretch up to
+        # the session's day, and its cases older than that carry no funding number
+        rates = {data.pair(c): data.funding(c, end - 560 * DAY_MS, end, from_last_hole=True)
+                 for c in data.COINS}  # fmt: skip
         Path(folder).mkdir(parents=True, exist_ok=True)
         cache.write_bytes(pickle.dumps((daily, rates)))
     return gym.Market(daily, rates)

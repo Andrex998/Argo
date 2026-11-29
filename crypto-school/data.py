@@ -105,8 +105,13 @@ def _funding_holes(times: list[int], end_ms: int) -> list[tuple[int, int]]:
     return holes
 
 
-def funding(coin: str, start_ms: int, end_ms: int) -> dict[int, float]:
+def funding(coin: str, start_ms: int, end_ms: int, from_last_hole: bool = False) -> dict[int, float]:
     """Each funding settlement's rate, by its time in milliseconds.
+
+    With `from_last_hole`, a hole that stays in the old history does not stop the caller: the
+    rows before the last hole are dropped and the complete stretch up to the end is returned.
+    It is for the gym, which draws past cases and can do with a shorter history; the daily
+    numbers of the wallets never use it.
 
     BingX sometimes answers with rows missing, above all on old history, and says nothing. A hole
     is asked again; if it stays, this raises, because numbers on incomplete data would look right.
@@ -128,6 +133,8 @@ def funding(coin: str, start_ms: int, end_ms: int) -> dict[int, float]:
             _funding_pass(coin, a + 1, b, out)
         idle = idle + 1 if len(out) == before else 0
     holes = _funding_holes(sorted(out), end_ms)
+    if holes and from_last_hole and holes[-1][1] < end_ms:  # the last stretch reaches the end
+        return {t: r for t, r in sorted(out.items()) if t >= holes[-1][1]}
     if holes:
         first, last = (time.strftime("%Y-%m-%d", time.gmtime(ms / 1000)) for ms in holes[0])
         raise DataError(f"BingX: la storia del funding di {coin} ha {len(holes)} buchi (il primo dal {first} "

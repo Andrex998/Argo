@@ -85,3 +85,18 @@ def test_funding_di_una_moneta_senza_storia_e_vuoto(monkeypatch):
     _exchange(monkeypatch, lambda asked, n: [])
 
     assert data.funding("BTC", START, END) == {}
+
+
+def test_per_la_palestra_un_buco_vecchio_lascia_il_tratto_completo_fino_alla_fine(monkeypatch):
+    _exchange(monkeypatch, lambda asked, n: [t for t in asked if not 100 <= SETTLEMENTS.index(t) < 160])
+
+    got = data.funding("BTC", START, END, from_last_hole=True)
+
+    assert list(got) == SETTLEMENTS[160:]  # nothing from before the hole, nothing missing after
+
+
+def test_anche_per_la_palestra_gli_ultimi_giorni_mancanti_fermano_tutto(monkeypatch):
+    _exchange(monkeypatch, lambda asked, n: [t for t in asked if SETTLEMENTS.index(t) < 280])
+
+    with pytest.raises(data.DataError, match="funding di BTC"):
+        data.funding("BTC", START, END, from_last_hole=True)
