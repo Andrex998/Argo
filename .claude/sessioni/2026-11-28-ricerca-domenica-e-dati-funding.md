@@ -251,3 +251,21 @@ all'utente in poche righe.
   da Binance (serve aprire `fapi.binance.com` nell'ambiente, oppure usare i file giornalieri
   con un giorno di ritardo) e misurare la regola sui dati di Bybit dal PC dell'ufficio.
   Tocca i segnali di un portafoglio a regole: va spiegato all'utente prima di cambiare.
+
+## Aggiornamento delle 02:10 del 29/11: il Falco della scuola legge Binance
+
+- **Fatto, con il sì dell'utente:** dal commit 9ec41d3 il portafoglio a regole del Falco legge
+  candele e volumi a 4 ore da Binance (`crypto-school/binance.py`,
+  `data-api.binance.vision`, aggiunto agli indirizzi permessi dell'ambiente «argo»). Funding,
+  portafogli a giudizio e prezzi della riunione restano su BingX. Se Binance non risponde il
+  conto del giorno dà errore, senza tornare a BingX.
+- **Provato dal vero:** `mark` e `day` completi in una cartella di prova, 94 secondi, 36
+  monete, Falco a 10.000 con 0 operazioni dal 26/11 anche su Binance. 68 prove passano.
+- **Da verificare al controllo delle 17:30:** che la riunione del 29/11 abbia `regole.json`
+  con `fonte_falco` che cita Binance e nessun errore del motore.
+- **Il desk dei perpetui sul PC legge ancora Bybit:** va deciso con l'utente se passarlo a
+  Binance (`perps_exchange`, valore `binanceusdm`), e la regola va misurata sui dati di Bybit.
+- **Post «Claude Code + TradingView» inviato dall'utente:** provare migliaia di varianti e
+  tenere la migliore è il modo più sicuro di ingannarsi; da noi le varianti servono solo a
+  controllare che i vicini di una regola già scelta reggano. Il resto (analisi all'IA,
+  il grilletto all'uomo; un computer sempre acceso) lo facciamo già.
