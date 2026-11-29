@@ -15,7 +15,7 @@ results were looked at), implemented as written:
   at random for each trade.
 - The first 60% of the trades is the study period, the last 40% the unseen one.
 
-From trading-desk:  uv run --frozen python research/london.py out.json
+From trading-desk:  uv run --frozen python research/london.py out.json [candles-cache.json]
 Reads Twelve Data prices only; it writes nothing to the schools and places no orders.
 """
 
@@ -30,6 +30,7 @@ import urllib.parse
 import urllib.request
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from statistics import fmean
 from typing import NamedTuple
 
@@ -66,7 +67,7 @@ def _minute(ts: datetime) -> int:
     return ts.hour * 60 + ts.minute
 
 
-def _outcome(side: str, entry: float, risk: float, later: list[Bar]) -> tuple[float, str]:
+def outcome(side: str, entry: float, risk: float, later: list[Bar]) -> tuple[float, str]:
     """The result in R after the spread, and why the trade ended."""
     sign = 1 if side == "long" else -1
     stop, target = entry - sign * risk, entry + sign * TARGET_R * risk
@@ -102,11 +103,11 @@ def day_trade(bars: list[Bar]) -> dict | None:
         if risk < MIN_STOP:
             return None
         later = day[i + 1 :]
-        r, reason = _outcome(side, bar.close, risk, later)
+        r, reason = outcome(side, bar.close, risk, later)
         other = "short" if side == "long" else "long"
         return {"day": bar.ts.date().isoformat(), "side": side, "entry": bar.close, "stop": stop,
                 "risk": risk, "r": r, "reason": reason,
-                "r_other": _outcome(other, bar.close, risk, later)[0]}  # fmt: skip
+                "r_other": outcome(other, bar.close, risk, later)[0]}  # fmt: skip
     return None
 
 
@@ -215,8 +216,20 @@ def download() -> list[Bar]:
     return [bars[t] for t in sorted(bars) if t <= closed]
 
 
-def main(out_path: str) -> None:
+def cached(path: str | None) -> list[Bar]:
+    """The history saved in `path`, or downloaded and saved there: the other exams reuse it."""
+    if path and Path(path).exists():
+        with open(path, encoding="utf-8") as f:
+            return [Bar(datetime.fromisoformat(t), o, h, lo, c) for t, o, h, lo, c in json.load(f)]
     bars = download()
+    if path:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump([[b.ts.isoformat(), b.open, b.high, b.low, b.close] for b in bars], f)
+    return bars
+
+
+def main(out_path: str, cache_path: str | None = None) -> None:
+    bars = cached(cache_path)
     rows = trades(bars)
     report = {"dal": bars[0].ts.isoformat(), "al": bars[-1].ts.isoformat(), "candele": len(bars),
               "esame": verdict(rows), "ore_utc_pct": hourly(bars), "operazioni": rows}  # fmt: skip
@@ -227,4 +240,4 @@ def main(out_path: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:3])

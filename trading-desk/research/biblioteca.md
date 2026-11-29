@@ -478,6 +478,22 @@ Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprieta
 
 **Ruolo atteso.** Ipotesi di lavoro del Tecnico, in soldi finti.
 
+**Esito (29/11/2026, `research/sweep.py`).** **Non passa: manca tre criteri su quattro.**
+Dal 24/1/2020 al 28/11/2026 la regola fa 1.618 operazioni: 1.005 chiuse allo stop, 471 al
+target, 142 a fine giornata.
+- **Il rendimento:** in media -0,071 R a operazione dopo i costi, -115,6 R in tutto, con un
+  fattore di profitto di 0,89. Nel periodo di studio -0,042 R (970 operazioni); nel periodo
+  mai visto -0,115 R (648), con un fattore di profitto di 0,84.
+- **Il placebo:** batte il 49% delle 1.000 serie con il verso a caso, contro almeno il 95%.
+- **I due versi:** perdono tutti e due, i long -0,016 R (747) e gli short -0,119 R (871).
+- **Abbastanza casi:** sì, 1.618.
+- **Anno per anno:** positivo solo il 2021.
+- **I costi:** lo stop mediano è 5 $, il minimo della scuola, quindi lo spread pesa 0,074 R a
+  operazione: è tutta la perdita. Prima dei costi la regola fa circa zero.
+
+È la smentita prevista dalla scheda: la spazzata non distingue una caccia agli stop da una
+rottura vera. Con stop così vicini, poi, lo spread da solo basta a perdere.
+
 ### E14 · Continuazione del trend dopo un ritracciamento, sull'oro
 
 Famiglia: Trend con entrata sul ritracciamento. Forza delle prove: **C per il trend in generale, D per questa forma**.
