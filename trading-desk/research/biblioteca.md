@@ -885,6 +885,41 @@ mercati non si fa: se anche questa non passa, la famiglia è chiusa per le valut
 
 **Ruolo atteso.** Portafoglio a regole del Tecnico nell'ala forex.
 
+**Esito (29/11/2026, `research/valute.py`).** **Non passa: manca 6 criteri su 7.** Dal
+28/6/2002 al 27/11/2026, dopo costi e interessi, 10.000 $ diventano 9.862 $ (-1,3%), con
+una volatilità del 6,3% e un calo massimo del 35,2%.
+- **Il rendimento:** Sharpe 0,02, contro almeno 0,3. Anni positivi: 10 su 23, contro
+  almeno 14.
+- **Il placebo:** batte il 98,8% delle 1.000 serie con i segni a caso, sopra il 97,5%
+  chiesto. Anche qui l'asticella è bassa (la mediana delle serie a caso è uno Sharpe di
+  -0,41): i segni a caso girano più spesso e pagano interessi e ricarico senza un verso.
+- **Senza il mercato migliore** (USD/JPY, +1.252 $): -12,1%.
+- **Gli ultimi 5 anni:** -11,6%. **Dal 1/1/2011:** -26,6%.
+- **I vicini:** 189 giorni +1,3%, 126 giorni +9,1%: di segno opposto alla regola
+  principale, quindi il criterio manca. Tutti e tre perdono oltre il 20% dal 2011.
+- **Interessi e costi:** gli interessi netti sono -2.624 $ e i costi di spread 430 $. Il
+  ricarico del broker pesa più dello spread.
+- **L'oro da solo** (senza voto, dal 30/9/2008): +42,8%, Sharpe 0,28, calo massimo 32,7%,
+  anni positivi 9 su 17. Nello stesso periodo restare sempre long sull'oro con gli stessi
+  pesi fa +80,8% (Sharpe 0,45, calo 24,5%), e il prezzo dell'oro sale del 319%. La regola
+  del trend sull'oro fa peggio che tenerlo: le vendite allo scoperto hanno tolto guadagno.
+- **La storia lunga** (senza voto): facendo partire ogni coppia appena ha i suoi due tassi,
+  dal 1972, il portafoglio fa +82,8% in 55 anni (+1,1% l'anno, Sharpe 0,20, anni positivi
+  31 su 53). Il poco che c'era sta prima del 2005.
+
+Una correzione fatta in corsa: il primo lancio partiva dal 1972 invece che da metà 2002,
+il periodo scritto in questa scheda. L'ho rifatto sul periodo giusto prima di scrivere
+l'esito; il verdetto era lo stesso (dal 2011 e negli ultimi 5 anni i numeri non cambiano).
+
+È la smentita prevista. Come scritto sopra, **la famiglia del trend su questi mercati è
+chiusa**: una terza prova non si fa.
+
+**Il quadro dopo E16, E17 e E18.** Su valute e oro abbiamo ora sei esami (E11, E12, E13,
+E14 e questi tre) e nessuno passa. Le valute principali sono il mercato più grande e più
+studiato del mondo: con i costi di un conto al dettaglio non abbiamo trovato una regola
+meccanica che regga. L'ala forex entra nella scuola unica senza portafoglio a regole, come
+previsto dalla scheda di E11 per questo caso.
+
 ## Il protocollo d'esame
 
 PROTOCOLLO D'ESAME. Vale per tutti, compreso il sistema attuale.

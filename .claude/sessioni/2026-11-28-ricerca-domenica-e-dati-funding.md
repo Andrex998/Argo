@@ -386,3 +386,27 @@ schizza a 3800»). Fatta una pagina a parte, piccola, stile terminale di trading
 - Nel ramo c'è anche il «terminale forex» fatto da un'altra chat
   (https://claude.ai/artifact/PjmsDNtCGKFRLuk6Bu6oVb, `fx-school/terminale*`): unito, non
   toccato. La proposta A/B di quella chat sul rischio del forex è ancora aperta.
+
+## Aggiornamento delle 21:30 del 29/11: tre esami per l'ala forex, nessuno passa
+
+Il proprietario ha chiesto se fare una scuola forex con tattiche diverse e poi «parti
+approfonditamente». Schede scritte e salvate prima dei risultati (commit f5e0f4c), codice
+`trading-desk/research/valute.py`, prove `tests/test_research_valute.py` (35).
+
+- **E16 carry sui tassi** (8 valute, 2002-2026, ricarico del broker 1%): +9,4% in 24 anni,
+  Sharpe 0,09, calo 39,3%, dal 2011 -16,8%. Non passa (6 criteri su 8 mancati).
+- **E17 contro gli speculatori agli estremi** (CFTC, 7 valute e oro): -11,1%, batte il
+  34,7% del caso, anche il contrario fa +1,1%. Non passa.
+- **E18 trend a 12 mesi** (9 mercati; seconda e ultima prova della famiglia dopo E11):
+  -1,3%, dal 2011 -26,6%. Non passa. Famiglia chiusa.
+- Oro, senza voto: la regola del trend fa +42,8% dal 2008, restare sempre long con gli
+  stessi pesi +80,8%.
+
+Sei esami su valute e oro (E11-E14, E16-E18), nessuno promosso: l'ala forex entra il 5/1
+senza portafoglio a regole. Avevo proposto il «trend lento» senza ricordare che E11
+l'aveva già bocciato il 25/11: detto al proprietario.
+
+Dati: cambi H.10 e tassi a 3 mesi da FRED, rapporti CFTC `deacot`, oro e SLV da Twelve
+Data. I file scaricati stanno in `trading-desk/research/data/valute/` (non in git).
+Seconda ondata possibile, solo se il proprietario la chiede: valore (cambio reale),
+giorni delle banche centrali, effetti d'orario sui dati a 15 minuti.
