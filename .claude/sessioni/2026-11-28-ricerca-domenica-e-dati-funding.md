@@ -503,3 +503,13 @@ dell'orologio della macchina cloud, che è avanti di circa un'ora e mezza. L'ord
 **Prossimi appuntamenti:** riunione di domattina 06:47 (prima con l'agenda); 6/12 prime
 previsioni sull'evento Fed del 9/12 e seconda ricerca della domenica con la lettura alla
 fonte; 7/12 verifica della sfida del 28/11; aggiornamenti dell'oro alle 8:37, 14:37, 21:37.
+
+## Aggiornamento delle 22:30 del 29/11 (ora italiana): il patto per i soldi veri
+
+Il proprietario ha scelto «patto». File: `trading-desk/PATTO-SOLDI-VERI.md`. Le sue scelte:
+500 € di partenza; 3 mesi e 50 operazioni chiuse in paper (non prima del 27/2/2027); stop
+totale a -35% (325 €); Bybit, se il suo conto lo permette. Il patto elenca 7 condizioni
+per partire e cosa manca oggi: il controllo «desk contro regola», la verifica del conto e
+delle chiavi (la fa lui), l'esecuzione vera dei perpetui (oggi il desk sa solo simulare),
+il commercialista. Nessun codice toccato. Il passaggio al vero resta possibile solo su
+sua richiesta esplicita in chat, e il comando lo lancia lui.
