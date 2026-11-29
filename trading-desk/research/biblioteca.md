@@ -920,6 +920,55 @@ studiato del mondo: con i costi di un conto al dettaglio non abbiamo trovato una
 meccanica che regga. L'ala forex entra nella scuola unica senza portafoglio a regole, come
 previsto dalla scheda di E11 per questo caso.
 
+### E19 · Il Falco con i dati che si possono leggere dal vivo (lo spot di Binance)
+
+Famiglia: Verifica della messa in opera. Forza delle prove: **è la prova stessa**.
+
+Scritto il 29/11/2026, prima di guardare i risultati. E15 ha promosso il Falco sui
+**perpetui** di Binance. Ma dal vivo nessuno legge quei dati: l'indirizzo dei future di
+Binance è bloccato sia dal cloud sia dal PC dell'ufficio. Dal 29/11 il Falco della scuola
+legge le candele dello **spot** di Binance, e il desk dell'ufficio legge ancora Bybit.
+Spot e perpetui hanno prezzi quasi uguali ma volumi diversi, e la regola entra su un picco
+di volume. Prima di toccare il desk va misurato se la regola regge con i dati che si
+possono leggere davvero.
+
+**Regole esatte.**
+
+- **Il codice.** `rules.falco` della scuola, così com'è, come in E15: stessi costi, stesso
+  funding (quello dei perpetui di Binance), stesse 36 monete.
+- **I dati nuovi.** Le candele a 4 ore dello spot di Binance, dal sito pubblico dei dati
+  (file mensili), dal gennaio 2020 all'ottobre 2026.
+- **Tre prove,** più il riferimento:
+  - **(R) riferimento:** tutto sui perpetui di Binance, cioè E15 rifatto uguale.
+  - **(a) tutto spot:** prezzi e volumi dello spot. È quello che fa oggi il Falco della
+    scuola.
+  - **(b) prezzi dei perpetui, volumi dello spot:** ogni candela ha apertura, massimo,
+    minimo e chiusura del perpetuo e il volume dello spot alla stessa ora. È il caso del
+    desk: si opera su un perpetuo leggendo i volumi dallo spot di Binance. Una candela c'è
+    solo dove esistono tutte e due.
+  - **(c) prezzi di BingX, volumi dello spot di Binance:** come la (b) ma con i prezzi di
+    BingX, dal 28/11/2024 al 31/10/2026, il periodo in cui abbiamo la storia di BingX. È il
+    caso dell'esecuzione sull'exchange della scuola.
+- **I periodi.** Quelli di E15: una corsa dal 1/1/2021 al 31/10/2026; mai visto fino al
+  30/9/2023, già usato dopo.
+
+**Superato, prova per prova.**
+- **(a) e (b), ognuna:** nel periodo mai visto il rendimento è sopra zero e il calo massimo
+  non supera il 30% (il criterio di E15); il rendimento è sopra zero anche nel periodo già
+  usato; almeno 5 anni solari su 6 sono positivi.
+- **(c):** rendimento sopra zero in ognuno dei due anni (da novembre 2024 a ottobre 2025,
+  da novembre 2025 a ottobre 2026) e calo massimo entro il 30%.
+
+Si riportano, senza voto: il finale di ogni prova accanto al riferimento, e quante
+operazioni coincidono con il riferimento per moneta, verso e giorno d'entrata.
+
+**Cosa la smentirebbe.** Se (a) non passa, il portafoglio a regole del Falco nella scuola
+non è la regola promossa in E15, e va detto. Se (b) non passa, dare al desk i volumi dello
+spot di Binance non serve: resterebbe solo la misura sui dati di Bybit, dal PC.
+
+**Cosa decide.** Se (b) passa, il passo dopo è far leggere al desk dell'ufficio i volumi
+dello spot di Binance, in paper, con le sue prove. Se non passa, il desk non si tocca.
+
 ## Il protocollo d'esame
 
 PROTOCOLLO D'ESAME. Vale per tutti, compreso il sistema attuale.
