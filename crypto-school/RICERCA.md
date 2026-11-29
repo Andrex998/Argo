@@ -122,11 +122,17 @@ messaggio di ciascuno metti:
 6. **Dove si legge.** Da qui si aprono, tra gli altri: arxiv.org, www.nber.org,
    ideas.repec.org, link.springer.com, www.cambridge.org, www.cesifo.org,
    shura.shu.ac.uk, www.riksbank.se, quantpedia.com, k33.com, cointelegraph.com,
-   en.wikipedia.org, www.federalreserve.gov. Rifiutano i lettori automatici, anche se la
-   rete li lascia passare: www.ssrn.com, www.sciencedirect.com, onlinelibrary.wiley.com,
-   www.tandfonline.com, academic.oup.com, www.mdpi.com, www.theblock.co,
-   www.coindesk.com. Di uno studio pubblicato lì si cerca la copia libera su arXiv,
-   NBER o RePEc. (Controllato il 29/11/2026: l'elenco può cambiare.)
+   en.wikipedia.org, www.federalreserve.gov, www.abfer.org, www.schaeffersresearch.com.
+   Rifiutano i lettori automatici, anche se la rete li lascia passare: www.ssrn.com,
+   www.sciencedirect.com, onlinelibrary.wiley.com, www.tandfonline.com,
+   academic.oup.com, www.mdpi.com, www.theblock.co, www.coindesk.com,
+   www.fxstreet.com, cryptoslate.com, www.notebookcheck.net. Di uno studio pubblicato lì
+   si cerca la copia libera su arXiv, NBER o RePEc. Su arXiv si apre prima la versione
+   in pagina (`arxiv.org/html/<numero>`): il PDF a volte arriva illeggibile.
+   (Controllato il 29/11/2026: l'elenco può cambiare.)
+   Un sito fuori da questi elenchi può non aprirsi perché la rete della sessione non
+   lo conosce: l'agente scrive il nome del sito in `siti_chiusi`, e il Preside li
+   riporta nell'`avviso`, così il proprietario può farli aprire.
 7. **I limiti.** Al massimo **4 ricerche sul web e 5 pagine aperte**. Nessun file va
    modificato. Nessun altro file di `LAVORO`.
 8. **Il formato della risposta**, qui sotto.
@@ -143,7 +149,8 @@ messaggio di ciascuno metti:
   "ipotesi": {"nome": "...", "regola": "quando entro, quando esco, su quali monete", "dati": "quali dati servono per l'esame", "smentita": "quale risultato dell'esame la boccia"},
   "stato_d_animo": "una frase in prima persona: cosa temo e cosa mi dà coraggio questa settimana",
   "scartate": 1,
-  "non_aperte": 0
+  "non_aperte": 0,
+  "siti_chiusi": ["www.esempio.org"]
 }
 ```
 

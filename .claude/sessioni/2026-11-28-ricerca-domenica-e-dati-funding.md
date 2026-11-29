@@ -344,3 +344,27 @@ Vale dalla ricerca di domenica 6/12 (16:23). Costo stimato, non misurato: tra un
 e mezza e il doppio dei 3,64 dollari della prima. Da misurare dopo il 6/12.
 
 La palestra del 29/11, rilanciata a mano dopo la correzione del funding, è `completo`.
+
+## Aggiornamento delle 19:15 del 29/11: ricerca rifatta leggendo le pagine
+
+Il proprietario ha scritto «rifalla». Com'è andata:
+
+- **Primo lancio a vuoto (0,80 $).** Il lancio a mano con una nota allegata non ha
+  funzionato: la sessione si è fermata perché la ricerca era «completo» e non ha seguito
+  la nota. Per questo `RICERCA.md` ha ora «Quando la ricerca si rifà»: si rifà solo se
+  `ricerca/<oggi>` ha `rifare: true`, messo dalla chat del proprietario.
+- **Secondo lancio riuscito (4,79 $, circa 5 minuti).** `ricerca/2026-11-29` è alla
+  versione 3, `completo`, senza `rifare`. 9 fonti lette alla pagina con la prova: Falco 2,
+  Ragioniere 2, Guardiano 2, Cronista 2, Spazzino 1, Tartaruga 0. Scettico: la ricerca
+  del Ragioniere «regge» (fonti riaperte). Ipotesi rimaste: Guardiano («Normale a 7
+  giorni: frequenza reale delle soglie»), Ragioniere, Falco; il Cronista l'ha ritirata.
+- **Altri 6 siti aperti** dopo la ricerca (approvati): www.abfer.org,
+  www.schaeffersresearch.com, idp.springer.com, www.fxstreet.com, cryptoslate.com,
+  www.notebookcheck.net. Rispondono i primi due; fxstreet, cryptoslate e notebookcheck
+  rifiutano i lettori automatici. Gli agenti ora scrivono in `siti_chiusi` i siti che la
+  rete non lascia aprire.
+- Copia della ricerca del pomeriggio (può sparire):
+  /tmp/claude-0/-home-user-Argo/42b83bdd-6021-5dae-a5de-ca816b70bbda/scratchpad/rifatta/prima.json
+
+Da fare: dopo il 6/12 guardare il costo della ricerca; se Tartaruga e Spazzino restano
+senza pagine lette, far riaprire i siti segnati in `siti_chiusi`.
