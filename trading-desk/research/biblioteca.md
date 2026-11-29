@@ -280,6 +280,25 @@ Si prova col ribilanciamento in ciascuno dei 7 giorni e si riporta la media. Rig
 
 **Ruolo atteso.** Filtro (A); diversificazione solo se passa (B)
 
+**Esito della parte A (29/11/2026, `research/relative.py`).** **Non passa, per poco: regge
+su tutto il periodo ma non sugli anni mai visti.** Le operazioni sono le 786 del Falco sui
+perpetui di Binance dal 2021 (esame E15) che hanno una classifica il giorno d'entrata.
+- **A 21 giorni:** il filtro tiene 307 operazioni su 786 (39%). Rendono in media +0,299 R
+  contro +0,177 R di tutte, e battono il 96,9% dei 1.000 scarti a caso. Ma nel periodo mai
+  visto (fino al 30/9/2023) battono l'89,1%, sotto il 95%; nel periodo già usato il 92,8%.
+- **I vicini:** a 14 giorni il 93,0% su tutto il periodo, a 28 giorni il 97,5%. La direzione
+  è la stessa in ogni periodo e con ogni durata: le operazioni tenute rendono sempre più
+  della media.
+- **Il limite del filtro:** le 479 operazioni scartate non perdono, fanno in media +0,10 R.
+  Tenendo solo le altre, il totale scende da +139,4 R a +91,9 R. Come filtro secco quindi
+  toglie guadagno; l'indizio dice piuttosto dove mettere più peso.
+- **Cosa non misura:** le operazioni vengono da una corsa senza filtro. Scartarne alcune
+  libererebbe spazio per altre, e questo qui non è contato.
+
+La regola del Falco non cambia. Resta un'ipotesi da riprovare: usare la classifica per la
+dimensione dell'operazione, non per scartarla. La parte B (motore autonomo) non si prova,
+perché A non è passata.
+
 ### E08 · Carry trasversale da funding (neutrale al mercato)
 
 Famiglia: Carry da funding. Forza delle prove: **C debole**.
@@ -397,6 +416,235 @@ una volatilità del 4,5% e un calo massimo del 26,5%.
 
 È la smentita prevista dalla scheda: guadagna solo prima del 2010 e non batte i segni a
 caso.
+
+### E12 · Rottura di Londra sull'oro (intervallo della notte asiatica)
+
+Famiglia: Rottura di intervallo infragiornaliera. Forza delle prove: **D, solo voci di mercato: nessuno studio indipendente che conosciamo**.
+
+Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprietario. La regola viene da uno schema molto diffuso sui social («London breakout»), che la presenta con dati dichiarati sintetici. Qui si prova sui dati veri. Se passa, entra nel quaderno del Tecnico come ipotesi da allenare con soldi finti. Se non passa, lo si scrive qui e il Tecnico lo sa.
+
+L'idea: di notte, nelle ore asiatiche, l'oro si muove poco; all'apertura di Londra arrivano gli ordini grossi e il prezzo esce dall'intervallo della notte. Chi segue l'uscita guadagna se l'uscita continua. Il dubbio: le false rotture sono frequenti, e dal 2024 l'oro è salito molto, quindi qualunque regola che compra sembra brava.
+
+**Regole esatte.**
+
+- **Il mercato.** XAU/USD, candele a 15 minuti di Twelve Data, la stessa fonte della scuola forex, in ora UTC. Solo dal lunedì al venerdì. Tutta la storia che la fonte dà.
+- **L'intervallo.** Il massimo e il minimo delle candele che aprono tra le 00:00 e le 06:45 UTC. Servono almeno 20 candele su 28, altrimenti quel giorno non si opera.
+- **L'entrata.** La prima candela che apre tra le 07:00 e le 09:45 UTC e chiude fuori dall'intervallo: long sopra il massimo, short sotto il minimo. Si entra alla chiusura di quella candela. Al massimo un'operazione al giorno.
+- **Lo stop.** L'altro lato dell'intervallo. Se lo stop è più vicino del minimo della scuola (5 $) il giorno si salta. R è la distanza tra l'entrata e lo stop.
+- **L'uscita.** Allo stop, oppure al target di 2R, oppure alla chiusura della candela delle 19:45 UTC. Se una candela tocca sia lo stop sia il target, vale lo stop.
+- **I costi.** Lo spread della scuola forex per l'oro (0,40 $, `MARKETS` in `fx-school/school.py`): metà all'entrata e metà all'uscita.
+- **La dimensione.** Rischio fisso dell'1% del capitale a operazione. I risultati si leggono in R.
+- **Le notizie.** Nessun filtro: i dati americani escono alle 13:30 UTC e la Fed alle 19:00, fuori dalla finestra d'entrata. È un limite dichiarato: le posizioni restano aperte durante le notizie.
+
+**Il placebo.** 1.000 serie con le stesse entrate, gli stessi stop in distanza e le stesse uscite, ma con il verso (long o short) estratto a caso a ogni operazione.
+
+**I due periodi.** Le operazioni in ordine di data: il primo 60% è il periodo di studio, l'ultimo 40% il periodo mai visto. La regola non ha parametri scelti sui dati, quindi i due periodi servono a vedere se il risultato è stabile.
+
+**Superato se:**
+1. **Il rendimento.** Dopo i costi, il risultato medio per operazione è sopra 0 R in tutti e due i periodi, e il fattore di profitto del periodo mai visto è almeno 1,10.
+2. **Il placebo.** Il risultato medio batte il 95° percentile del placebo.
+3. **I due versi.** Long e short hanno tutti e due un risultato medio sopra 0 R: se guadagnano solo i long, è la salita dell'oro e non la regola.
+4. **Abbastanza casi.** Almeno 100 operazioni in tutto.
+
+Basta un criterio mancato per non passare.
+
+**Cosa la smentirebbe.** Ognuno dei criteri mancati. In particolare: un guadagno che viene solo dai long, o che non batte i versi a caso, dice che la rottura di Londra qui non porta informazione.
+
+**Ruolo atteso.** Ipotesi di lavoro del Tecnico, in soldi finti. Mai una regola per soldi veri senza un secondo esame su un altro periodo.
+
+**Esito (29/11/2026, `research/london.py`).** **Non passa: manca tre criteri su quattro.**
+Dal 24/1/2020 al 28/11/2026, su 174.508 candele a 15 minuti, la regola fa 1.020 operazioni:
+400 chiuse allo stop, 119 al target, 501 a fine giornata.
+- **Il rendimento:** in media -0,038 R a operazione dopo i costi, -38,7 R in tutto, con
+  un fattore di profitto di 0,92. Nel periodo di studio -0,064 R (612 operazioni); nel
+  periodo mai visto +0,001 R (408), con un fattore di profitto di 1,00 contro almeno 1,10.
+- **Il placebo:** batte il 53% delle 1.000 serie con il verso a caso, contro almeno il 95%.
+  Il verso della rottura vale quanto una moneta.
+- **I due versi:** i long perdono, -0,083 R su 548 operazioni, anche se in questi anni
+  l'oro è salito molto. Gli short fanno +0,014 R su 472.
+- **Abbastanza casi:** sì, 1.020.
+- **Anno per anno:** positivi il 2022, il 2024 e il 2026 (fino a novembre), negativi il
+  2020, il 2021, il 2023 e il 2025.
+- **I costi:** lo spread vale in media 0,035 R a operazione, cioè quasi tutta la perdita:
+  prima dei costi la regola fa circa zero.
+
+È la smentita prevista dalla scheda: non batte i versi a caso.
+
+**Gli orari dell'oro** (stessi dati, ampiezza media di una candela a 15 minuti in % del
+prezzo, per ora UTC): le ore più mosse sono le 13 e le 14 (0,25%), poi le 12 e le 15
+(0,20%); le 7 e le 8, l'apertura di Londra, stanno a 0,15%, poco sopra la notte (0,09-0,17%).
+Le ore più ferme sono dalle 20 alle 23 (0,07-0,10%). L'oro si muove soprattutto all'apertura
+americana e con i dati delle 13:30, non all'apertura di Londra.
+
+### E13 · Inversione dopo la spazzata di un livello, sull'oro
+
+Famiglia: Ritorno dopo una falsa rottura. Forza delle prove: **D, solo voci di mercato**.
+
+Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprietario. È il secondo schema della stessa fonte di E12 («liquidity sweep reversal»). L'idea: sotto i minimi evidenti (il minimo di ieri, il minimo della notte) stanno gli stop di molti; il prezzo scende a prenderli e poi torna su. Chi compra il ritorno guadagna se la discesa era solo una caccia agli stop. Il dubbio: una rottura vera comincia allo stesso modo.
+
+**Regole esatte.**
+
+- **Il mercato e i dati.** Come E12: XAU/USD, candele a 15 minuti di Twelve Data, ora UTC, dal lunedì al venerdì.
+- **I livelli.** Quattro al giorno: il massimo e il minimo del giorno di mercato precedente, e il massimo e il minimo della notte (candele che aprono tra le 00:00 e le 06:45 UTC, almeno 20 su 28).
+- **La spazzata.** Una candela che apre tra le 07:00 e le 15:45 UTC, scende sotto un minimo (di ieri o della notte) e chiude di nuovo sopra quel minimo: long alla chiusura. Al contrario, sale sopra un massimo e chiude di nuovo sotto: short alla chiusura. Conta la prima candela del giorno che lo fa; se spazza sia un minimo sia un massimo, quel giorno non si opera. Al massimo un'operazione al giorno.
+- **Lo stop.** L'estremo della candela della spazzata (il suo minimo per un long, il suo massimo per uno short), ma mai più vicino di 5 $ all'entrata, il minimo della scuola. R è la distanza tra l'entrata e lo stop.
+- **L'uscita.** Allo stop, oppure al target di 2R, oppure alla chiusura della candela delle 19:45 UTC. Se una candela tocca sia lo stop sia il target, vale lo stop.
+- **I costi, la dimensione, il placebo, i due periodi.** Come E12: spread di 0,40 $, rischio fisso dell'1%, 1.000 serie con il verso a caso, primo 60% delle operazioni di studio e ultimo 40% mai visto.
+
+**Superato se** valgono tutti e quattro i criteri di E12: rendimento sopra zero nei due periodi con fattore di profitto di almeno 1,10 nel periodo mai visto; meglio del 95° percentile del placebo; long e short tutti e due sopra zero; almeno 100 operazioni.
+
+**Cosa la smentirebbe.** Ognuno dei criteri mancati. In particolare, se non batte i versi a caso, la spazzata non distingue una caccia agli stop da una rottura vera.
+
+**Ruolo atteso.** Ipotesi di lavoro del Tecnico, in soldi finti.
+
+**Esito (29/11/2026, `research/sweep.py`).** **Non passa: manca tre criteri su quattro.**
+Dal 24/1/2020 al 28/11/2026 la regola fa 1.618 operazioni: 1.005 chiuse allo stop, 471 al
+target, 142 a fine giornata.
+- **Il rendimento:** in media -0,071 R a operazione dopo i costi, -115,6 R in tutto, con un
+  fattore di profitto di 0,89. Nel periodo di studio -0,042 R (970 operazioni); nel periodo
+  mai visto -0,115 R (648), con un fattore di profitto di 0,84.
+- **Il placebo:** batte il 49% delle 1.000 serie con il verso a caso, contro almeno il 95%.
+- **I due versi:** perdono tutti e due, i long -0,016 R (747) e gli short -0,119 R (871).
+- **Abbastanza casi:** sì, 1.618.
+- **Anno per anno:** positivo solo il 2021.
+- **I costi:** lo stop mediano è 5 $, il minimo della scuola, quindi lo spread pesa 0,074 R a
+  operazione: è tutta la perdita. Prima dei costi la regola fa circa zero.
+
+È la smentita prevista dalla scheda: la spazzata non distingue una caccia agli stop da una
+rottura vera. Con stop così vicini, poi, lo spread da solo basta a perdere.
+
+### E14 · Continuazione del trend dopo un ritracciamento, sull'oro
+
+Famiglia: Trend con entrata sul ritracciamento. Forza delle prove: **C per il trend in generale, D per questa forma**.
+
+Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprietario. È il terzo schema della stessa fonte («trend continuation»): con la struttura a 4 ore in salita (massimi e minimi crescenti) si aspetta un ritracciamento nella metà bassa dell'ultimo movimento e si compra quando le candele a 15 minuti tornano a salire. La fonte lascia aperti molti dettagli: qui sono fissati nel modo più semplice, prima di guardare i dati.
+
+**Regole esatte.**
+
+- **Il mercato e i dati.** Come E12. Le candele a 4 ore si costruiscono da quelle a 15 minuti (blocchi che cominciano alle 00, 04, 08, 12, 16 e 20 UTC).
+- **I perni.** Un massimo di perno è una candela il cui massimo supera quello della candela prima e di quella dopo; un minimo di perno, al contrario. Un perno esiste solo quando la candela dopo è chiusa: prima non lo si conosce.
+- **La struttura.** In salita quando, a 4 ore, l'ultimo massimo di perno è sopra il precedente e l'ultimo minimo di perno è sopra il precedente. In discesa quando sono tutti e due sotto. Altrimenti non si opera.
+- **La zona.** Chiamiamo B l'ultimo minimo di perno a 4 ore e A l'ultimo massimo. In salita la zona è la metà bassa tra B e A; in discesa la metà alta.
+- **L'entrata.** In salita: una candela a 15 minuti che chiude sopra l'ultimo massimo di perno a 15 minuti, con la chiusura dentro la zona. Long alla chiusura. In discesa, al contrario. Una sola posizione alla volta, e una sola operazione per ogni coppia di perni A e B.
+- **Lo stop.** B per un long, A per uno short. Se è più vicino di 5 $ l'operazione si salta.
+- **L'uscita.** Allo stop, oppure al target di 2R, oppure dopo 480 candele a 15 minuti (cinque giorni di mercato). Se una candela apre oltre lo stop, si esce al prezzo d'apertura; se tocca sia lo stop sia il target, vale lo stop.
+- **I costi, la dimensione, il placebo, i due periodi.** Come E12.
+
+**Superato se** valgono tutti e quattro i criteri di E12.
+
+**Cosa la smentirebbe.** Ognuno dei criteri mancati. In particolare: se guadagnano solo i long, è la salita dell'oro di questi anni e non la regola.
+
+**Ruolo atteso.** Ipotesi di lavoro del Tecnico, in soldi finti.
+
+**Esito (29/11/2026, `research/continuation.py`).** **Non passa: manca tre criteri su
+quattro.** Dal 24/1/2020 al 28/11/2026 la regola fa 550 operazioni: 366 chiuse allo stop,
+180 al target, 4 a tempo. La durata mediana è 32 candele, cioè 8 ore.
+- **Il rendimento:** in media -0,060 R a operazione dopo i costi, -32,8 R in tutto, con un
+  fattore di profitto di 0,92. Nel periodo di studio -0,066 R (330 operazioni); nel periodo
+  mai visto -0,050 R (220), con un fattore di profitto di 0,93.
+- **Il placebo:** batte il 37% delle 1.000 serie con il verso a caso, contro almeno il 95%.
+  Qui seguire la struttura è andato peggio che tirare una moneta.
+- **I due versi:** perdono tutti e due, i long -0,044 R (264) e gli short -0,074 R (286),
+  anche se in questi anni l'oro è salito molto.
+- **Abbastanza casi:** sì, 550.
+- **Anno per anno:** positivo solo il 2022.
+- **I costi:** lo spread pesa 0,044 R a operazione; anche prima dei costi la regola perde.
+
+È la smentita prevista dalla scheda.
+
+**Cosa dicono insieme E12, E13 e E14.** I tre schemi della stessa fonte, provati su quasi
+sette anni di candele vere a 15 minuti e su 3.188 operazioni in tutto, non battono il verso
+a caso (53%, 49% e 37%) e perdono dopo lo spread. Sull'oro, a questi orizzonti, la figura
+sul grafico non ha portato informazione sulla direzione. Non vuol dire che nessuna regola
+infragiornaliera funzioni: vuol dire che queste tre, scritte così, no.
+
+**L'oro e il dollaro, misurati (29/11/2026).** Non è un esame: è una misura sulle chiusure
+giornaliere di Twelve Data dal 22/4/2008 al 27/11/2026 (4.818 giorni di mercato). Il dollaro
+qui è la media di due sole coppie, EUR/USD rovesciato e USD/JPY: è un limite dichiarato.
+- **Nello stesso giorno** l'oro va contro il dollaro: correlazione -0,32 su tutto il periodo,
+  tra -0,27 e -0,40 nei quattro sotto-periodi. La relazione dei libri c'è, ma è moderata.
+- **Da un giorno all'altro non c'è niente:** la correlazione tra il dollaro di ieri e l'oro
+  di oggi è -0,001. Dopo il 10% dei giorni con il dollaro più forte l'oro fa +0,047% il
+  giorno dopo, dopo quelli con il dollaro più debole +0,032%, contro una media di +0,035%.
+- **Cosa vuol dire:** il dollaro spiega una parte del movimento dell'oro mentre succede, ma
+  non lo anticipa. Serve per capire e per il rischio (oro e dollaro insieme sono in parte la
+  stessa scommessa), non per decidere quando entrare.
+
+### E15 · I quattro portafogli a regole sugli anni mai visti (2021-2026)
+
+Famiglia: Verifica fuori campione. Forza delle prove: **è la prova stessa**.
+
+Scritto il 29/11/2026, prima di guardare i risultati, su richiesta del proprietario («mettiamo sotto severità tutti»). Gli esami E01, E02 e E03 hanno usato i tre anni dall'ottobre 2023 all'ottobre 2026, e alcune scelte sono state fatte guardando quei dati (lo stop al 12% del Falco). Qui le stesse regole, senza cambiare niente, girano anche su quasi tre anni che non hanno mai visto: dal 1/1/2021 al 30/9/2023. Per il Ragioniere e lo Spazzino sono anche gli esami E08 e E10, mai fatti: la storia del funding di BingX è incompleta, quella di Binance no.
+
+**Regole esatte.**
+
+- **Il codice.** Quello dei portafogli a regole della scuola (`crypto-school/rules.py`), così com'è: `falco`, `tartaruga`, `spazzino`, `ragioniere`. Stessi costi (0,055% di commissione e 0,1% di slittamento a lato) e funding a ogni regolamento.
+- **I dati.** I contratti perpetui di Binance dal sito pubblico dei dati: candele a 4 ore e giornaliere e storia del funding delle 36 monete della scuola, dal gennaio 2020 all'ottobre 2026. Una moneta entra quando ha abbastanza storia. È un altro exchange rispetto alla scuola: è un limite dichiarato.
+- **I periodi.** Una sola corsa dal 1/1/2021 al 31/10/2026. Il periodo mai visto va dal 1/1/2021 al 30/9/2023; il periodo già usato dal 1/10/2023 in poi.
+- **I costi doppi.** Una seconda corsa con commissione e slittamento raddoppiati.
+
+**Superato, regola per regola:**
+- **Falco.** Nel periodo mai visto il rendimento dopo i costi è sopra zero e il calo massimo non supera il 30%.
+- **Tartaruga.** Come il Falco. Ha già fallito E02: qui si vede solo se gli anni mai visti dicono lo stesso.
+- **Spazzino (E10).** Il rendimento dopo i costi è sopra zero sia nel periodo mai visto sia in quello già usato, e resta sopra zero su tutta la corsa anche togliendo le 2 operazioni migliori.
+- **Ragioniere (E08).** Tutte e tre: il rendimento dopo i costi è sopra zero sia nel periodo mai visto sia in ognuno degli ultimi due anni (da novembre 2024 a ottobre 2025, e da novembre 2025 a ottobre 2026); resta sopra zero con i costi doppi; il funding vale almeno un quarto del guadagno lordo (prezzo più funding).
+
+**Cosa la smentirebbe.** Per il Falco, un periodo mai visto in perdita: vorrebbe dire che il risultato del 2023-2026 dipendeva dalle scelte fatte su quei dati. Per gli altri, ognuno dei criteri mancati.
+
+**Ruolo atteso.** Decide su quale regola continuare a lavorare, e quali restano solo un allenamento.
+
+**Esito (29/11/2026, `research/unseen.py`).** Una corsa dal 1/1/2021 al 31/10/2026 sui
+perpetui di Binance, 10.000 USDT a testa.
+
+| Regola | Finale | Mai visto (2021 - 9/2023) | Già usato (10/2023 - 10/2026) | Esito |
+| --- | --- | --- | --- | --- |
+| Falco | 45.493 | +66,7%, calo 14,7% | +172,9%, calo 13,8% | **passa** |
+| Tartaruga | 10.826 | +4,2%, calo 1,7% | +3,9%, calo 2,7% | passa, ma rende quasi niente |
+| Spazzino (E10) | 9.643 | -2,3% | -1,3% | **non passa** |
+| Ragioniere (E08) | 17.031 | +55,4%, calo 25,2% | +9,6%, calo 26,7% | **non passa** |
+
+- **Falco.** Positivo in ogni anno solare: +8,0% nel 2021, +13,5% nel 2022, +51,8% nel 2023,
+  +24,8% nel 2024, +14,0% nel 2025, +71,9% nel 2026 fino a ottobre. 794 operazioni. Gli anni
+  mai visti rendono meno di quelli già usati, ma rendono: il risultato non dipendeva solo
+  dalle scelte fatte sui dati del 2023-2026.
+- **Tartaruga.** Passa il criterio scritto, ma con il rischio a un quarto fa +8,3% in quasi
+  sei anni: è un allenamento, non un candidato.
+- **Spazzino.** 649 operazioni: +234 USDT dal prezzo, -53 di funding, -539 di costi. Togliendo
+  le 2 operazioni migliori va a -471. Il ritorno alla media di pochi giorni, su queste
+  monete, non paga i costi: la regola va tra i miti, come prevedeva la scheda di E10.
+- **Ragioniere.** Con la storia completa del funding il carry è vero: 4.581 USDT di funding
+  su 11.530 di guadagno lordo, il 40%, e regge anche con i costi doppi (15.108). Ma manca il
+  criterio dei periodi: da novembre 2024 a ottobre 2025 fa -10,7%. Anno per anno: +58,6% nel
+  2021, poi -1,6%, -8,6%, +10,8%, -1,0%, +8,8%. Quasi tutto il guadagno è del 2021: il
+  premio si è ristretto, come dicevano le fonti di E08.
+
+**Un limite grave, scoperto facendo l'esame: il Falco dipende dall'exchange dei dati.**
+La stessa regola, sullo stesso periodo (28/11/2024 - 31/10/2026) e partendo da 10.000:
+- sui dati di Binance arriva a 20.120 (+18,3% il primo anno, +70,1% il secondo), 273 operazioni;
+- sui dati di BingX, quelli della scuola, arriva a 10.608 (-5,9% e +12,7%), 245 operazioni.
+
+Solo 67 operazioni coincidono per moneta, verso e giorno. La regola entra su un picco di
+volume, e i volumi dei due exchange sono diversi: su BingX i segnali sono altri, e rendono
+molto meno. Quindi:
+- il vantaggio del Falco misurato qui e in E01 vale per i segnali letti da Binance;
+- il portafoglio a regole del Falco nella scuola, che legge BingX, non è la stessa cosa;
+- il desk dei perpetui sul PC legge Bybit: su quei dati la regola non è mai stata misurata.
+
+Prima di qualunque passo verso soldi veri va deciso da dove si leggono i segnali, e va
+rifatto l'esame con i segnali di Binance e i prezzi dell'exchange dove si eseguirebbe.
+
+**I vicini dello stop del Falco (29/11/2026, `research/relative.py`).** Lo stop massimo al
+12% era stato scelto guardando i dati del 2023-2026. Stessa corsa 2021-2026 su Binance con i
+valori vicini:
+
+| Stop massimo | Finale | Mai visto (2021 - 9/2023) | Già usato | Operazioni |
+| --- | --- | --- | --- | --- |
+| 10% | 47.520 | +67,4%, calo 15,3% | +183,9%, calo 16,3% | 673 |
+| 12% | 45.493 | +66,7%, calo 14,7% | +172,9%, calo 13,8% | 794 |
+| 14% | 41.708 | +74,9%, calo 15,0% | +138,5%, calo 14,4% | 883 |
+
+Tutti e tre sono positivi in ogni anno solare. Il risultato non dipende dal valore esatto
+dello stop: è un altopiano, non una punta.
 
 I limiti:
 - niente interessi del rollover;

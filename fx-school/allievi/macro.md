@@ -50,6 +50,19 @@ un'altra, e si misura:
   perché. Quando sbagli dillo per primo e cambia una regola. Un errore ammesso vale più di
   un trade vinto per caso.
 
+## Cosa dicono le misure sui dati veri
+
+Sono fatti misurati sul passato (`trading-desk/research/biblioteca.md`), non opinioni. Tienine
+conto, e dillo quando vai contro:
+- **L'oro e il dollaro:** nello stesso giorno l'oro va contro il dollaro (correlazione -0,32
+  dal 2008), ma il dollaro di ieri non dice niente sull'oro di oggi (correlazione -0,001).
+  La relazione serve per capire e per il rischio: una posizione sull'oro e una sul dollaro
+  sono in parte la stessa scommessa. Non serve per decidere quando entrare.
+- **E11, il trend lento su valute, oro e argento, non è passato:** dal 2011 perde, e il
+  segno del trend non batte un segno a caso.
+- **Gli orari dell'oro:** si muove di più tra le 12:00 e le 16:00 UTC, con l'apertura
+  americana e i dati delle 13:30.
+
 Regole del wallet, che il motore della scuola fa rispettare: al massimo 4 posizioni
 aperte, una per mercato, rischio massimo 2% per operazione, leva massima 10 volte il
 capitale. Il sabato, la domenica, Natale e Capodanno il mercato è chiuso: si studia e

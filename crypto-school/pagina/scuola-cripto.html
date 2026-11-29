@@ -402,6 +402,15 @@ footer { padding-block: 10px 36px; color: var(--muted); font-size: .82rem; }
 .seal .ko { color: var(--loss); font-weight: 600; }
 .ln.btc { border-top: 2px dotted var(--muted); }
 
+/* la sfida: la gara in corso, in alto */
+.race { display: grid; gap: 12px; }
+.race-goal { position: relative; height: 10px; border-radius: 5px; background: var(--wash); overflow: hidden; min-width: 90px; }
+.race-goal i { position: absolute; top: 0; bottom: 0; left: 50%; background: var(--gain); }
+.race-goal i.neg { left: auto; right: 50%; background: var(--loss); }
+.race-goal::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--ink-2); }
+.race td { vertical-align: middle; }
+.race .small { font-size: .8rem; color: var(--muted); }
+
 /* la palestra, la sera, gli ordini cambiati */
 .gym-days { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .gym-days button { border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); border-radius: 999px; padding: 3px 11px; font-size: .84rem; cursor: pointer; }
@@ -470,6 +479,20 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
 </header>
 
 <main>
+  <section id="sfida-section" aria-labelledby="t-sfida" hidden>
+    <div class="wrap">
+      <div class="section-head"><h2 id="t-sfida">La sfida</h2><p class="muted" id="sfida-at"></p></div>
+      <div id="sfida"></div>
+    </div>
+  </section>
+
+  <section id="oro-section" aria-labelledby="t-oro" hidden>
+    <div class="wrap">
+      <div class="section-head"><h2 id="t-oro">La tua prova sull'oro</h2><p class="muted" id="oro-at"></p></div>
+      <div id="oro"></div>
+    </div>
+  </section>
+
   <section class="cp-section" id="campus-section" aria-labelledby="t-campus">
     <div class="wrap">
       <div class="section-head"><h2 id="t-campus">Il campus</h2><p class="cp-live" id="campus-live" data-slot="live">Carico il campus…</p></div>
@@ -537,6 +560,13 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
     <div class="wrap">
       <div class="section-head"><h2 id="t-palestra">La palestra</h2><p class="muted" id="palestra-at"></p></div>
       <div id="palestra"><p class="muted">Carico la palestra…</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-ricerca">
+    <div class="wrap">
+      <div class="section-head"><h2 id="t-ricerca">La ricerca</h2><p class="muted" id="ricerca-at"></p></div>
+      <div id="ricerca"><p class="muted">Carico la ricerca…</p></div>
     </div>
   </section>
 
@@ -621,7 +651,8 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
   "use strict";
   const CAPITAL = 10000;
   const MEETING = "06:47";
-  const RECOVERY = "13:17";
+  const RECOVERY = "13:17", RECOVERY2 = "18:17";
+  const RECOVERY_MIN = 13 * 60 + 17, RECOVERY2_MIN = 18 * 60 + 17;
   const TRADERS = ["falco", "tartaruga", "spazzino", "ragioniere"];
   const GRADED = ["falco", "tartaruga", "spazzino", "ragioniere", "guardiano", "cronista", "scettico"];
   const CAST = ["preside", ...GRADED];
@@ -642,7 +673,7 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
   const RIGHE = ["Cosa abbiamo imparato", "Le previsioni nel registro", "Le ipotesi per la lista d'esame", "La richiesta al Guardiano", "La domanda per domani"];
   const SERA_RIGHE = ["Cosa è successo", "Cosa si è deciso", "Cosa guardare domattina"];
 
-  const S = { programma: null, classe: null, giudizio: null, regole: null, live: null, sera: null, memoria: {}, verbali: {}, palestre: {}, gymSel: null, got: {}, errors: {},
+  const S = { programma: null, classe: null, giudizio: null, regole: null, live: null, sera: null, memoria: {}, verbali: {}, palestre: {}, gymSel: null, ricerche: {}, resSel: null, gare: {}, oro: null, got: {}, errors: {},
               revisioni: {}, chain: { state: "loading" },
               selected: null, picked: false, slow: false, unavailable: false, coinSort: { key: "rank", dir: 1 } };
   let db = null;
@@ -897,10 +928,13 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
           out.push(chip("L'accoglienza è stasera: ognuno si presenta, senza ordini"));
         } else if (now.minutes < 7 * 60) {
           out.push(chip(`La riunione di oggi è alle <strong>${MEETING}</strong>`));
-        } else if (now.minutes < 13 * 60 + 17) {
-          out.push(chip("La riunione di oggi è in corso: il verbale compare appena è finita"));
+        } else if (now.minutes < RECOVERY_MIN) {
+          // no live signal and no minutes: the page cannot tell a slow meeting from a failed one, so it does not guess
+          out.push(chip(`La riunione di oggi non è ancora nel registro: se è saltata, il recupero parte alle ${RECOVERY}`));
+        } else if (now.minutes < RECOVERY2_MIN) {
+          out.push(chip(`La riunione di oggi non è ancora nel registro: il secondo recupero parte alle ${RECOVERY2}`));
         } else {
-          out.push(chip(`La riunione di oggi non è ancora nel registro: il recupero parte alle ${RECOVERY}`));
+          out.push(chip(`La riunione di oggi non è nel registro, nemmeno dopo i recuperi delle ${RECOVERY} e delle ${RECOVERY2}`, "warn"));
         }
       }
     }
@@ -1732,6 +1766,179 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
     renderGym();
   });
 
+  // ---- the contest in progress: who is ahead, how far from doubling and from liquidation ----------
+  const RACE_CAPITAL = 10000;  // each contest wallet starts here (gara.py)
+  const RACE_GOAL_PCT = 100;   // doubling: the owner's target for the prize
+  const EXIT_WORD = { liquidazione: "liquidata", stop: "stop", target: "target", "fine della gara": "fine della gara" };
+  function raceRow(n, w, prices, done) {
+    const pos = arr(w.positions)[0], shut = arr(w.closed)[0];
+    let value = toNum(w.cash) ?? RACE_CAPITAL, what = `<span class="muted">non ha aperto</span>`, risk = "—";
+    if (obj(pos)) {
+      const now = toNum(prices[pos.symbol]), sgn = sign(pos.side);
+      if (now !== null && isNum(pos.units) && isNum(pos.entry)) value += sgn * pos.units * (now - pos.entry);
+      const lev = isNum(pos.units) && isNum(pos.entry) ? pos.units * pos.entry / RACE_CAPITAL : null;
+      const toLiq = now !== null && isNum(pos.liquidazione) ? sgn * (now - pos.liquidazione) / now * 100 : null;
+      what = `${side(pos.side)} <b>${esc(pos.symbol)}</b> <span class="small">a <span class="num">${price(pos.entry)}</span>${now !== null ? `, ora <span class="num">${price(now)}</span>` : ""}</span><br><span class="small">mette ${isNum(pos.margin) ? `<span class="num">${fmt(pos.margin / RACE_CAPITAL * 100, 0)}%</span> del capitale` : "?"}${lev !== null ? `, cioè <span class="num">${fmt(lev, 1)}</span> volte il capitale` : ""}</span>`;
+      risk = `<span class="num">${price(pos.liquidazione)}</span>${toLiq !== null ? `<br><span class="small ${toLiq < 3 ? "hot" : ""}">a <span class="num">${fmt(Math.max(0, toLiq), 1)}%</span> dal prezzo</span>` : ""}${isNum(pos.stop) ? `<br><span class="small">stop <span class="num">${price(pos.stop)}</span></span>` : ""}`;
+    } else if (obj(shut)) {
+      what = `${side(shut.side)} <b>${esc(shut.symbol)}</b> <span class="tag ${shut.pnl > 0 ? "ok" : "no"}">${esc(EXIT_WORD[shut.exit_reason] || shut.exit_reason || "chiusa")}</span><br><span class="small">da <span class="num">${price(shut.entry)}</span> a <span class="num">${price(shut.exit)}</span></span>`;
+    }
+    const res = value - RACE_CAPITAL, share = res / RACE_CAPITAL * 100;
+    const bar = Math.min(50, Math.abs(share) / RACE_GOAL_PCT * 50);
+    return { n, res, html: `<tr><td>${whom(n)}</td><td>${what}</td><td>${risk}</td>
+      <td class="num ${tone(res)}">${usd(res, true)}<br><span class="small">${pct(share, 1)}</span></td>
+      <td><div class="race-goal" role="img" aria-label="${esc(`${NAMES[n]}: ${pct(share, 1)} verso il raddoppio`)}"><i class="${res < 0 ? "neg" : ""}" style="width:${bar.toFixed(1)}%"></i></div><span class="small">${share >= RACE_GOAL_PCT ? "capitale raddoppiato" : done ? "" : "al raddoppio manca " + pct(RACE_GOAL_PCT - share, 0, false)}</span></td></tr>` };
+  }
+  function renderRace() {
+    const box = $("sfida-section"), el = $("sfida"), atEl = $("sfida-at");
+    const all = Object.entries(obj(S.gare) || {}).filter(([, d]) => obj(d) && obj(d.stato) && obj(d.stato.wallets));
+    if (S.unavailable || !all.length) { box.hidden = true; return; }
+    // the contest still open, else the last one opened
+    all.sort((a, b) => String(b[1].aperta_alle || "").localeCompare(String(a[1].aperta_alle || "")));
+    const [, G] = all.find(([, d]) => !d.finita) || all[0];
+    const St = G.stato, done = !!G.finita, end = utc(St.scadenza_utc), lev = toNum(St.leva) ?? 10;
+    const prices = (S.giudizio && obj(S.giudizio.prices)) || {};
+    const rows = TRADERS.filter((n) => obj(St.wallets[n])).map((n) => raceRow(n, St.wallets[n], prices, done)).sort((a, b) => b.res - a.res);
+    const left = end ? end.getTime() - Date.now() : null;
+    const when = !end ? "" : done || left <= 0 ? `scaduta il ${esc(romeTime(St.scadenza_utc))}` : `scade il ${esc(romeTime(St.scadenza_utc))} · mancano ${Math.floor(left / 86400000)} giorni e ${Math.floor(left % 86400000 / 3600000)} ore`;
+    const F = obj(G.situazione_finale);
+    const verdict = done ? `<p class="theme"><b>Gara finita.</b> ${F && F.vincitore ? `Vince ${whom(F.vincitore)}.` : "Nessun vincitore: nessuno ha chiuso in guadagno."}</p>` : "";
+    const stamp = S.giudizio && S.giudizio.prices_at;
+    box.hidden = false;
+    atEl.textContent = stamp && !done ? `Prezzi del ${romeTime(stamp)}` : "";
+    el.innerHTML = `<div class="sheet race">
+      <p class="theme"><b>Gara con leva fino a ${esc(fmt(lev, 0))}.</b> ${when}. Ognuno parte da <span class="num">${fmt(RACE_CAPITAL, 0)}</span> USDT finti; il premio va a chi raddoppia il capitale.</p>${verdict}
+      <div class="table-scroll"><table class="tight"><thead><tr><th>Agente</th><th>Operazione</th><th>Liquidazione</th><th class="num">Risultato</th><th>Verso il raddoppio</th></tr></thead><tbody>${rows.map((r) => r.html).join("")}</tbody></table></div>
+      ${done ? "" : `<p class="muted" style="font-size:.84rem">Il risultato è una stima ai prezzi dell'ultimo conto del motore, non in tempo reale. Stop e liquidazioni si contano sulle candele orarie quando il motore rifà i conti.</p>`}
+    </div>`;
+  }
+
+  // ---- the owner's personal paper trade on gold (fx-school/prova.py writes the document) -----------
+  const GOLD_STATE = { "in attesa": "In attesa della riapertura del mercato", aperta: "Aperta", "chiusa dal broker": "Chiusa dal broker (stop-out)", rifiutata: "Rifiutata: il margine non basta" };
+  let goldWatched = false;
+  function watchGold() {
+    if (!db || goldWatched) return;
+    goldWatched = true;
+    const got = (v) => { S.oro = v; soon(); };
+    db.doc("prova/oro").onSnapshot((snap) => got(snap.exists ? snap.data() : null), () => got(null));
+  }
+  // the same sums as fx-school/prova.py, for the price the owner types in
+  function goldAt(G, px) {
+    const O = obj(G.ordine) || {}, P = obj(G.piano) || {}, entry = toNum(G.entrata) ?? toNum(G.prezzo);
+    if (entry === null || !isNum(P.once) || !isNum(px)) return null;
+    const sgn = O.lato === "short" ? -1 : 1, profit = sgn * (px - entry) * P.once - (toNum(P.costo_spread) || 0);
+    return { profit, equity: (toNum(O.conto) || 0) + profit, out: isNum(P.prezzo_stop_out) && sgn * (px - P.prezzo_stop_out) <= 0 };
+  }
+  function renderGold() {
+    const box = $("oro-section"), el = $("oro"), atEl = $("oro-at"), G = obj(S.oro);
+    if (S.unavailable || !G || !obj(G.ordine) || !obj(G.piano)) { box.hidden = true; return; }
+    const O = G.ordine, P = G.piano, open = G.stato === "aperta", waiting = G.stato === "in attesa";
+    const px = toNum(G.prezzo), entry = toNum(G.entrata), ref = entry ?? px;
+    const toOut = px !== null && isNum(P.prezzo_stop_out) ? (px - P.prezzo_stop_out) / px * 100 * (O.lato === "short" ? -1 : 1) : null;
+    const typed = el.querySelector("#oro-prezzo"), keep = typed ? typed.value : "";
+    const B = obj(G.storico);
+    box.hidden = false;
+    atEl.textContent = G.aggiornata_utc ? `Aggiornata il ${romeTime(G.aggiornata_utc)}` : "";
+    el.innerHTML = `<div class="sheet">
+      <p class="theme"><b>${esc(GOLD_STATE[G.stato] || G.stato || "")}.</b> Conto finto da <span class="num">${fmt(O.conto, 0)}</span> $, ${esc(O.lato === "short" ? "vendita" : "acquisto")} di <span class="num">${fmt(O.lotti, 1)}</span> lotti di oro (XAU/USD), leva del conto 1:${esc(O.leva)}. Nessun ordine vero.</p>
+      <div class="risk-top" style="margin-bottom:0">
+        <div class="stat"><h4>Profitto</h4><div class="v ${tone(G.profitto)}">${waiting ? "—" : fmt(G.profitto, 2, true)} <small>$</small></div><p>${waiting ? `Si apre alla riapertura, ${esc(romeTime(O.apre_dal_utc))}` : `Capitale <b class="num">${fmt(G.capitale, 2)}</b> $`}</p></div>
+        <div class="stat"><h4>Prezzo dell'oro</h4><div class="v">${price(px)}</div><p>${entry !== null ? `Entrata a <b class="num">${price(entry)}</b>` : "Ultimo prezzo prima dell'apertura"}${G.prezzo_utc ? ` · ${esc(romeTime(G.prezzo_utc))}` : ""}</p></div>
+        <div class="stat"><h4>Chiusura forzata</h4><div class="v ${toOut !== null && toOut < 0.3 ? "down" : ""}">${price(P.prezzo_stop_out)}</div><p>${G.stato === "chiusa dal broker" ? `Toccata il ${esc(romeTime(G.chiusa_utc))}` : toOut !== null ? `Manca il <b class="num">${fmt(Math.max(0, toOut), 2)}%</b>: sotto questo prezzo il broker chiude tutto` : ""}</p></div>
+      </div>
+      <div class="facts">
+        <span>Ogni dollaro di movimento vale <b>${fmt(P.dollari_per_dollaro, 0)} $</b></span>
+        <span>Valore della posizione <b>${fmt(P.valore, 0)} $</b>, cioè <b>${fmt(P.leva_sul_conto, 0)}</b> volte il conto</span>
+        <span>Margine impegnato <b>${fmt(P.margine, 0)} $</b></span>
+        <span>Costo dello spread <b>${fmt(P.costo_spread, 0)} $</b></span>
+        ${isNum(G.massimo) ? `<span>Dall'apertura: massimo <b>${price(G.massimo)}</b>, minimo <b>${price(G.minimo)}</b></span>` : ""}
+      </div>
+      ${open || waiting ? `<div class="block"><h4>Prova un prezzo</h4><p style="font-size:.9rem"><label>Se l'oro fosse a <input id="oro-prezzo" inputmode="decimal" value="${esc(keep)}" placeholder="${esc(ref !== null ? Math.round(ref) : "")}" style="width:7.5em;font:inherit;padding:2px 6px;border:1px solid var(--rule);border-radius:6px;background:var(--sheet);color:var(--ink)"></label> <span id="oro-esito" class="num"></span></p></div>` : ""}
+      ${B ? `<p class="muted" style="font-size:.84rem">Sul passato (${esc(B.periodo || "")}, ${esc(small(B.giorni))} giorni provati): una posizione così è stata chiusa dal broker entro 1 giorno nel ${esc(small(B.entro_1_pct))}% dei casi, entro 5 giorni nel ${esc(small(B.entro_5_pct))}%. Dopo 5 giorni era ancora aperta e in guadagno nel ${esc(small(B.in_guadagno_5_pct))}%.</p>` : ""}
+      <p class="muted" style="font-size:.84rem">Non è in tempo reale: i conti si rifanno tre volte al giorno sulle candele orarie. Gli interessi della notte (swap) non sono contati.</p>
+    </div>`;
+    const inp = el.querySelector("#oro-prezzo");
+    if (inp) {
+      const show = () => {
+        // 3700 | 3.700 | 3700,5 | 3654.5: a dot is a thousands mark only before exactly three digits
+        const raw = inp.value.trim(), txt = raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(raw) ? raw.replace(/\./g, "") : raw;
+        const v = toNum(txt), r = v === null ? null : goldAt(G, v), out = el.querySelector("#oro-esito");
+        out.className = "num " + (r ? tone(r.profit) : "");
+        out.textContent = !r ? "" : r.out ? "il broker avrebbe già chiuso tutto" : `${fmt(r.profit, 2, true)} $ · capitale ${fmt(r.equity, 2)} $`;
+      };
+      inp.addEventListener("input", show);
+      show();
+    }
+  }
+
+  // ---- the Sunday research: one question each, chosen by the agent, checked by the Scettico --------
+  const RESEARCHERS = ["falco", "tartaruga", "spazzino", "ragioniere", "guardiano", "cronista"];
+  const RESEARCH_TIME = "16:23";
+  const SOURCE_KIND = { studio: "studio", dati: "dati", articolo: "articolo", opinione: "opinione" };
+  const CHECK = { regge: ["regge", "ok"], "non regge": ["non regge", "no"], "non verificabile": ["non verificabile", ""] };
+  const resWatched = new Set();
+  function watchResearch() {
+    if (!db) return;
+    for (const d of sundays()) {
+      if (resWatched.has(d)) continue;
+      resWatched.add(d);
+      const got = (v) => { S.ricerche[d] = v; soon(); };
+      db.doc("ricerca/" + d).onSnapshot((snap) => got(snap.exists ? snap.data() : null), () => got(null));
+    }
+  }
+  // a source is a link only if it is a plain https address; anything else is shown as text
+  const safeUrl = (u) => typeof u === "string" && /^https:\/\/[^\s"'<>`]+$/.test(u) ? u : null;
+  function sourceLine(f) {
+    if (!obj(f)) return "";
+    const u = safeUrl(f.url), title = esc(f.titolo || f.url || "fonte"), kind = SOURCE_KIND[f.tipo];
+    return `<li>${kind ? `<span class="lab${kind === "opinione" ? " lab-interpretazione" : ""}">${kind}</span> ` : ""}${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}${f.data ? ` <span class="muted">· ${esc(f.data)}</span>` : ""}${f.letta === true ? ` <span class="muted">· letta alla fonte</span>` : f.letta === false ? ` <span class="muted">· solo il riassunto</span>` : ""}${f.letta === true && f.prova ? `<br><span class="muted" style="font-size:.86rem">«${esc(f.prova)}»</span>` : ""}</li>`;
+  }
+  function researchCard(n, A) {
+    const head = `<div class="who k-${n}"><i class="key" aria-hidden="true"></i><div><h3>${esc(NAMES[n])}</h3></div></div>`;
+    if (!obj(A)) return `<article class="mind k-${n}">${head}<p class="muted">Questa settimana non ha una ricerca valida.</p></article>`;
+    const H = obj(A.ipotesi), fonti = arr(A.fonti).map(sourceLine).join("");
+    return `<article class="mind k-${n}" aria-label="La ricerca di ${esc(NAMES[n])}">${head}
+      <div class="block"><h4>La domanda che si è fatto</h4><p class="read">${esc(A.domanda || "—")}</p>${A.perche ? `<p class="muted" style="font-size:.88rem">${esc(A.perche)}</p>` : ""}</div>
+      <div class="block"><h4>La sua conclusione</h4><p class="read">${esc(A.conclusione || "—")}</p>
+        <div class="facts"><span>Quanto ci crede <b>${prob(A.fiducia)}</b></span>${toNum(A.scartate) ? `<span>Fonti scartate <b>${esc(small(A.scartate))}</b></span>` : ""}</div>
+        ${A.smentita ? `<p class="muted" style="font-size:.88rem">Cambierebbe idea se: ${esc(lowerFirst(String(A.smentita)))}</p>` : ""}</div>
+      ${A.stato_d_animo ? `<p class="thought">«${esc(A.stato_d_animo)}»</p>` : ""}
+      ${H ? `<div class="block"><h4>L'ipotesi per la lista d'esame</h4><div class="hyp"><b>${esc(H.nome || "Senza nome")}</b><span>${esc(H.regola || "")}</span>${H.smentita ? `<span class="muted">La boccia: ${esc(lowerFirst(String(H.smentita)))}</span>` : ""}</div></div>` : ""}
+      ${A.trovato ? `<details data-k="res-${n}"><summary>Cosa ha trovato</summary><div class="prose">${md(A.trovato)}</div></details>` : ""}
+      ${fonti ? `<div class="block"><h4>Le fonti</h4><ul class="lines">${fonti}</ul></div>` : ""}
+    </article>`;
+  }
+  function renderResearch() {
+    const el = $("ricerca"), atEl = $("ricerca-at");
+    atEl.textContent = "";
+    if (S.unavailable) { el.innerHTML = `<p class="muted">La ricerca compare quando apri la pagina da claude.ai.</p>`; return; }
+    const all = sundays();
+    if (!all.length) { el.innerHTML = `<p class="muted">${S.got.programma ? "La ricerca compare con il programma della scuola." : "Carico la ricerca…"}</p>`; return; }
+    const have = all.filter((d) => obj(S.ricerche[d]));
+    if (!have.length) {
+      const today = romeToday().date;
+      const waiting = all.some((d) => d <= today && S.ricerche[d] === undefined);
+      el.innerHTML = waiting ? `<p class="muted">Carico la ricerca…</p>` : `<div class="sheet empty"><p>Nessuna ricerca è stata salvata.</p><p class="muted">La domenica alle ${RESEARCH_TIME}, quando l'attività è accesa, sei agenti studiano sul web una domanda scelta da loro, scrivono la loro conclusione e lo Scettico ne controlla una alla fonte. Una ricerca può cambiare la testa di un agente e proporre un'ipotesi da esaminare: non cambia mai le regole né i limiti di rischio.</p></div>`;
+      return;
+    }
+    const date = S.resSel && have.includes(S.resSel) ? S.resSel : have[have.length - 1];
+    const P = S.ricerche[date], Sc = obj(P.scettico) || {}, V = obj(Sc.verifica), lines = arr(P.preside).filter((x) => typeof x === "string" && x);
+    atEl.textContent = P.scritto ? `Salvata il ${romeTime(P.scritto)}` : "";
+    const pick = have.length > 1 ? `<div class="gym-days" role="group" aria-label="Le ricerche">${have.map((d) => `<button type="button" data-res="${esc(d)}" aria-pressed="${d === date}">${esc(dm(d))}</button>`).join("")}</div>` : "";
+    const notice = P.avviso || (P.stato && P.stato !== "completo") ? `<p class="notice" style="margin-bottom:12px">${esc(P.avviso || "Questa ricerca non è stata completata.")}</p>` : "";
+    const check = V ? CHECK[V.esito] || [String(V.esito || "?"), ""] : null;
+    keepOpen(el, `${pick}<p class="theme" style="margin-bottom:12px"><b>${esc(cap(longDay(date)))}.</b> Ognuno ha scelto la sua domanda e ha lavorato da solo. Le conclusioni sono degli agenti: valgono quanto le loro fonti, e un'ipotesi diventa una regola solo dopo un esame sui dati passati.</p>${notice}
+      ${lines.length ? `<article class="sheet k-preside" style="margin-bottom:16px"><div class="speaker"><i class="key" aria-hidden="true"></i><h3>Le righe del Preside</h3></div><ul class="lines">${lines.map((x) => `<li class="read">${esc(x)}</li>`).join("")}</ul></article>` : ""}
+      <div class="minds">${RESEARCHERS.map((n) => researchCard(n, P.agenti && P.agenti[n])).join("")}</div>
+      ${Sc.testo || V ? `<article class="sheet k-scettico" style="margin-top:16px"><div class="speaker"><i class="key" aria-hidden="true"></i><h3>Lo Scettico controlla</h3></div>${Sc.testo ? `<div class="prose">${md(Sc.testo)}</div>` : ""}${V ? `<div class="block"><h4>La verifica alla fonte</h4><p class="event"><span class="tag ${check[1]}">${esc(check[0])}</span><span>${whom(V.chi)}: ${esc(V.affermazione || "")}</span></p>${V.nota ? `<p class="muted" style="font-size:.88rem">${esc(V.nota)}</p>` : ""}</div>` : ""}${Sc.domanda_per_il_consiglio ? `<div class="block"><h4>La domanda per il consiglio</h4><p class="read">${esc(Sc.domanda_per_il_consiglio)}</p></div>` : ""}</article>` : ""}`);
+  }
+  $("ricerca").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-res]");
+    if (!b) return;
+    S.resSel = b.dataset.res;
+    renderResearch();
+  });
+
   // ---- the minutes of the selected day -------------------------------------------------------------
   function eventLine(ev) {
     if (!obj(ev)) return "";
@@ -2099,9 +2306,11 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
       if (want && want !== S.selected) { S.selected = want; watchVerbale(want); }
     }
     watchGyms();
+    watchResearch();
+    watchGold();
     watchAudits();
     ensureChain();
-    for (const f of [renderStatus, renderTrust, renderRegister, renderWallets, renderSemaforo, renderRisk, renderMinds, renderGym, renderVerbale, renderCoins]) {
+    for (const f of [renderStatus, renderTrust, renderRace, renderGold, renderRegister, renderWallets, renderSemaforo, renderRisk, renderMinds, renderGym, renderResearch, renderVerbale, renderCoins]) {
       try { f(); } catch (e) { console.warn("Scuola Cripto:", f.name, e); }
     }
     cp((C) => { C.setData("selected", S.selected); C.setData("picked", S.picked); });
@@ -2151,7 +2360,8 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
   function watchCollection(path, key) {
     const map = (qs) => Object.fromEntries(arr(qs && qs.docs).filter((d) => d && d.exists).map((d) => [d.id, d.data()]));
     const none = () => cp((C) => C.setDataMap(key, {}));
-    try { db.collection(path).onSnapshot((qs) => cp((C) => C.setDataMap(key, map(qs))), none); } catch (e) { none(); }
+    const got = (m) => { S[key] = m; cp((C) => C.setDataMap(key, m)); soon(); };
+    try { db.collection(path).onSnapshot((qs) => got(map(qs)), none); } catch (e) { none(); }
   }
   async function start() {
     render();

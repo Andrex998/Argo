@@ -24,7 +24,13 @@ dell'attività programmata.
   desk:
   - gli agenti girano con il modello `sonnet`;
   - rispetta le lunghezze e i limiti di ricerca scritti qui;
-  - non lanciare altri agenti oltre a quelli previsti.
+  - non lanciare altri agenti oltre a quelli previsti;
+  - **raggruppa le operazioni indipendenti nello stesso messaggio.** A ogni tuo messaggio
+    il modello rilegge tutta la sessione: è la voce più grossa del costo. Quando più
+    letture o scritture non dipendono l'una dall'altra, chiamale insieme e non una alla
+    volta: gli otto quaderni, i documenti del database da leggere all'inizio, i file da
+    scrivere in `LAVORO`, la riga della diretta insieme al passo che racconta. I comandi
+    del motore che vanno in fila si possono unire in un solo comando con `&&`.
 
 Le direzioni delle posizioni non si decidono discutendo. I portafogli a regole sono
 codice. I portafogli a giudizio sono degli agenti, dentro i limiti del motore. La riunione
@@ -100,6 +106,10 @@ Le regole del quaderno:
 - **Errori:** un errore che torna non si scrive due volte, si aumentano le `volte`.
 - **Il quaderno del Preside** usa gli stessi campi per come insegna e per le sue lezioni
   sbagliate.
+- **Le ricerche:** il campo `ricerche`, se c'è, lo scrive la ricerca della domenica
+  (`crypto-school/RICERCA.md`): le ultime 12, nella forma
+  `{"data", "domanda", "conclusione", "fiducia", "ipotesi"}`. La riunione del mattino lo
+  lascia com'è: l'agente lo legge insieme al resto del suo quaderno.
 - **Quaderno mancante:** se un quaderno non esiste ancora, lo crei tu dalle risposte di
   oggi, senza inventare niente.
 
@@ -183,7 +193,8 @@ Le regole del quaderno:
 8. Leggi il verbale di ieri, `riunione/<ieri>`, se esiste. Ti servono la chiusura, i voti, le
    domande rimaste aperte e, se c'è stata, la riunione straordinaria della sera (il campo
    `sera`, vedi `crypto-school/SERA.md`). Il lunedì leggi anche `palestra/<ieri>`, la palestra della
-   domenica, se esiste, e salvala in `LAVORO/palestra-ieri.json`.
+   domenica, se esiste, e salvala in `LAVORO/palestra-ieri.json`; e `ricerca/<ieri>`, la
+   ricerca della domenica (`crypto-school/RICERCA.md`), se esiste, in `LAVORO/ricerca-ieri.json`.
 9. **I quaderni.** Leggi gli otto quaderni (`memoria/<chi>`), annota le loro versioni e
    salvali in `LAVORO/quaderno-<chi>.json`. Per ogni quaderno con previsioni lancia
    `MOTORE verify LAVORO/quaderno-<chi>.json`. Il motore confronta le previsioni arrivate a
@@ -230,6 +241,16 @@ Mettile anche nel verbale, nel campo `proposte`:
 4. se c'è una proposta collegata, mettila a `stato: "fatta"`.
 
 Il risultato, con il vincitore, entra nella chiusura del Preside.
+
+**Le gare ancora in corso.** Per ogni documento della collezione `gara` con `finita: false`
+e la `scadenza_utc` non ancora passata, rifai i conti ogni mattina, così la pagina mostra la
+situazione vera:
+1. salva il suo `stato` in `LAVORO/gara-<id>.json`;
+2. lancia `MOTORE gara-conti LAVORO/gara-<id>.json > LAVORO/gara-<id>-conti.json`: conta stop e
+   liquidazioni sulle candele orarie dall'ultimo controllo;
+3. nel batch del punto 10 aggiorna `gara/<id>` con `update`: `stato` (il nuovo file),
+   `situazione` (da `gara-<id>-conti.json`) e `aggiornata_alle` (l'ora UTC). `finita` resta
+   false.
 
 ## 4. Il briefing del Cronista
 
@@ -496,9 +517,12 @@ motivo scritto in `semaforo.json`.
 - **Il lunedì (consiglio)**, l'oggetto `consiglio`:
   - `testo`: 150-300 parole sulla settimana di ciascuno, regole contro giudizio, e sulla
     palestra di ieri: la calibrazione in palestra contro quella vera, e chi ha scritto una
-    regola nuova;
-  - `ipotesi_accettate`: le ipotesi del Cronista che metti in lista d'esame, al massimo 4
-    al mese, nella stessa forma del Cronista (`nome`, `regola`, `dati`, `smentita`);
+    regola nuova. Se c'è `LAVORO/ricerca-ieri.json`, anche sulla ricerca di ieri: quale
+    conclusione regge, secondo la verifica dello Scettico, e quale no;
+  - `ipotesi_accettate`: le ipotesi del Cronista e quelle della ricerca di ieri
+    (`agenti.<chi>.ipotesi`) che metti in lista d'esame, al massimo 4 al mese in tutto,
+    nella stessa forma del Cronista (`nome`, `regola`, `dati`, `smentita`). Un'ipotesi la cui
+    ricerca ha avuto `esito: "non regge"` non si accetta;
   - `autopsie`: una scheda per ogni perdita della settimana oltre 2R, o oltre il 3% di un
     portafoglio in un giorno, nella forma
     `{"chi": "falco", "operazione": "falco-3", "nelle_regole": "...", "atteso": "...", "errore": "..."}`.
@@ -613,12 +637,13 @@ stato del motore.
 
 ## 11. La fine del trimestre
 
-Dopo aver salvato l'ultimo giorno, spegni le sette attività programmate con
+Dopo aver salvato l'ultimo giorno, spegni le otto attività programmate con
 `update_trigger` e `enabled: false`:
 - Scuola Cripto;
 - Scuola Cripto · recupero;
 - Scuola Cripto · recupero della sera;
 - Scuola Cripto · palestra;
+- Scuola Cripto · ricerca;
 - Scuola Cripto · sera;
 - Scuola Cripto · revisione;
 - Sentinella delle scuole.
@@ -627,7 +652,7 @@ L'id dell'attività che ti ha avviato è nel messaggio d'avvio, insieme agli alt
 
 Se lo strumento `update_trigger` non c'è, metti nell'`avviso` di `classe/stato`: «Il
 trimestre è finito: spegnete le attività programmate Scuola Cripto, Scuola Cripto ·
-recupero, Scuola Cripto · recupero della sera, Scuola Cripto · palestra, Scuola Cripto · sera, Scuola Cripto · revisione e
+recupero, Scuola Cripto · recupero della sera, Scuola Cripto · palestra, Scuola Cripto · ricerca, Scuola Cripto · sera, Scuola Cripto · revisione e
 Sentinella delle scuole». Lo stesso vale per ogni
 giorno dopo il 21/2/2027 in cui la sessione parte ancora: in quei giorni non fare
 nient'altro.
