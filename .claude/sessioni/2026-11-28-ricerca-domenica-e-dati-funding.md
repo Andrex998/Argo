@@ -460,3 +460,28 @@ Il proprietario ha scritto «ok desk» dopo la spiegazione. Fatto, con le prove 
   `.env`. Il desk resta in paper.
 - Limiti: le 34 monete del desk non sono le 36 della scuola su cui è stato fatto E19; su
   Bybit la regola non è misurata.
+
+## Aggiornamento delle 21:50 del 29/11 (ora italiana): dal PC Binance non si apre; esame E20 su Bybit
+
+Nota sugli orari: gli aggiornamenti qui sopra segnati «23:00» e «23:45» portano l'ora
+dell'orologio della macchina cloud, che è avanti di circa un'ora e mezza. L'ordine è giusto.
+
+- Il proprietario ha aperto una sessione sul PC («Vai», session_01WVrQuNtywUNWEDMECPEeui,
+  cartella Desktop\argo-1\argo-desk, non è un clone git) e ha dato il permesso a questa
+  chat di scrivere alle sue sessioni sul PC (permesso definitivo: la chat ora funziona
+  solo dai suoi dispositivi fidati).
+- **Esito dal PC:** data-api.binance.vision non risponde (timeout nell'handshake TLS, come
+  tutto Binance dal 18/11); Bybit risponde. L'opzione `DESK_PERPS_VOLUME_SOURCE` sul PC
+  non si può accendere. Nessuna modifica fatta sul PC. Desk spot e perpetui accesi dal
+  27/11, 0 posizioni aperte.
+- **E20** (scheda nel commit 5143dad, prima dei risultati): il Falco sui dati di Bybit.
+  (y) tutto Bybit = il desk com'è; (z) prezzi e funding di Bybit con i volumi dello spot
+  di Binance (file `trading-desk/research/volumi_spot_binance.json.gz`, 3,3 MB). Codice
+  `research/bybit_esame.py`, prove `tests/test_research_bybit_esame.py`. Collaudo nel
+  cloud con i perpetui di Binance al posto di Bybit: ridà 45.493 e 48.447, i numeri noti.
+- Mandato alla sessione «Vai» l'incarico di lanciarlo dal PC in una cartella temporanea e
+  di rimandare il riassunto. **In attesa della risposta.** Poi: scrivere l'esito di E20 in
+  `biblioteca.md`. Se (y) passa il PC resta com'è; se passa solo (z) serve portare i
+  volumi di Binance al PC per un'altra strada, da decidere con il proprietario.
+- Un promemoria programmato (trig_01SYf9KJJzjkzDroJ6SE5qHD, una volta sola) non si è
+  potuto cancellare: quando arriva non c'è niente da fare.
