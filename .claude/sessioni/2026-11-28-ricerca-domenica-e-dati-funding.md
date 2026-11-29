@@ -215,3 +215,19 @@ all'utente in poche righe.
   impostazioni nuovo nel repository potrebbe chiedere un'approvazione alle sessioni
   programmate e fermare la scuola: va provato di giorno, prima su un'attività innocua.
 - **Twelve Data:** 8 richieste al minuto. La chiave la mette il proxy: non passare `apikey`.
+
+## Aggiornamento delle 01:30 del 29/11
+
+- **E13 (inversione dopo la spazzata) e E14 (continuazione del trend) sull'oro: non passano.**
+  Con E12 sono tre schemi su tre bocciati, 3.188 operazioni in tutto: nessuno batte il verso
+  a caso (53%, 49%, 37%). Codice in `trading-desk/research/{london,sweep,continuation}.py`,
+  23 prove; esiti in biblioteca e nelle note del Tecnico.
+- **Oro e dollaro:** correlazione -0,32 nello stesso giorno, -0,001 dal giorno prima.
+  Scritto in biblioteca e nelle note del Macro.
+- **Procedura della riunione:** dal 29/11 chiede al Preside di raggruppare le operazioni
+  indipendenti. Nessun modello è stato cambiato (l'utente non era sicuro). Il controllo delle
+  17:30 misura se i giri scendono rispetto ai 59 del 28/11.
+- **Non fatto:** il calendario di inflazione e lavoro americani. Il sito `www.bls.gov`
+  risponde 403 dal container: serve una fonte delle date, o il permesso di rete.
+- **Le candele dell'oro a 15 minuti** si riscaricano in circa 25 minuti (8 richieste al
+  minuto): `uv run --frozen python research/london.py out.json cache.json`.

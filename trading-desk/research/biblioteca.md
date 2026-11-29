@@ -539,6 +539,18 @@ a caso (53%, 49% e 37%) e perdono dopo lo spread. Sull'oro, a questi orizzonti, 
 sul grafico non ha portato informazione sulla direzione. Non vuol dire che nessuna regola
 infragiornaliera funzioni: vuol dire che queste tre, scritte così, no.
 
+**L'oro e il dollaro, misurati (29/11/2026).** Non è un esame: è una misura sulle chiusure
+giornaliere di Twelve Data dal 22/4/2008 al 27/11/2026 (4.818 giorni di mercato). Il dollaro
+qui è la media di due sole coppie, EUR/USD rovesciato e USD/JPY: è un limite dichiarato.
+- **Nello stesso giorno** l'oro va contro il dollaro: correlazione -0,32 su tutto il periodo,
+  tra -0,27 e -0,40 nei quattro sotto-periodi. La relazione dei libri c'è, ma è moderata.
+- **Da un giorno all'altro non c'è niente:** la correlazione tra il dollaro di ieri e l'oro
+  di oggi è -0,001. Dopo il 10% dei giorni con il dollaro più forte l'oro fa +0,047% il
+  giorno dopo, dopo quelli con il dollaro più debole +0,032%, contro una media di +0,035%.
+- **Cosa vuol dire:** il dollaro spiega una parte del movimento dell'oro mentre succede, ma
+  non lo anticipa. Serve per capire e per il rischio (oro e dollaro insieme sono in parte la
+  stessa scommessa), non per decidere quando entrare.
+
 I limiti:
 - niente interessi del rollover;
 - SLV al posto dell'argento;
