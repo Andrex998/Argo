@@ -242,6 +242,16 @@ Mettile anche nel verbale, nel campo `proposte`:
 
 Il risultato, con il vincitore, entra nella chiusura del Preside.
 
+**Le gare ancora in corso.** Per ogni documento della collezione `gara` con `finita: false`
+e la `scadenza_utc` non ancora passata, rifai i conti ogni mattina, così la pagina mostra la
+situazione vera:
+1. salva il suo `stato` in `LAVORO/gara-<id>.json`;
+2. lancia `MOTORE gara-conti LAVORO/gara-<id>.json > LAVORO/gara-<id>-conti.json`: conta stop e
+   liquidazioni sulle candele orarie dall'ultimo controllo;
+3. nel batch del punto 10 aggiorna `gara/<id>` con `update`: `stato` (il nuovo file),
+   `situazione` (da `gara-<id>-conti.json`) e `aggiornata_alle` (l'ora UTC). `finita` resta
+   false.
+
 ## 4. Il briefing del Cronista
 
 Prima i fatti, poi le opinioni. **Diretta**, fase `briefing`, attore `cronista`: "Il
