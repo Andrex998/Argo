@@ -24,7 +24,13 @@ dell'attività programmata.
   desk:
   - gli agenti girano con il modello `sonnet`;
   - rispetta le lunghezze e i limiti di ricerca scritti qui;
-  - non lanciare altri agenti oltre a quelli previsti.
+  - non lanciare altri agenti oltre a quelli previsti;
+  - **raggruppa le operazioni indipendenti nello stesso messaggio.** A ogni tuo messaggio
+    il modello rilegge tutta la sessione: è la voce più grossa del costo. Quando più
+    letture o scritture non dipendono l'una dall'altra, chiamale insieme e non una alla
+    volta: gli otto quaderni, i documenti del database da leggere all'inizio, i file da
+    scrivere in `LAVORO`, la riga della diretta insieme al passo che racconta. I comandi
+    del motore che vanno in fila si possono unire in un solo comando con `&&`.
 
 Le direzioni delle posizioni non si decidono discutendo. I portafogli a regole sono
 codice. I portafogli a giudizio sono degli agenti, dentro i limiti del motore. La riunione
