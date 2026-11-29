@@ -232,7 +232,7 @@ all'utente in poche righe.
 - **Le candele dell'oro a 15 minuti** si riscaricano in circa 25 minuti (8 richieste al
   minuto): `uv run --frozen python research/london.py out.json cache.json`.
 
-## Aggiornamento delle 02:15 del 29/11: esame E15, i quattro portafogli sugli anni mai visti
+## Aggiornamento delle 01:35 del 29/11: esame E15, i quattro portafogli sugli anni mai visti
 
 - **Codice:** `trading-desk/research/unseen.py` (4 prove). Dati: perpetui di Binance dal sito
   pubblico `data.binance.vision`, 2020-2026, funding completo. Si riscarica in 2 minuti.
