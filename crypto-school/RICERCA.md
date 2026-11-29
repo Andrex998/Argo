@@ -48,11 +48,29 @@ In questa sessione non si lancia il motore e non si fanno ordini.
 
 1. Prendi la data di oggi in Italia con `TZ=Europe/Rome date +%F`. Deve essere una
    domenica tra il 29/11/2026 e il 21/2/2027: altrimenti fermati.
-2. Leggi `ricerca/<oggi>`. Se esiste con `stato: "completo"`, fermati.
+2. Leggi `ricerca/<oggi>`. Se esiste con `stato: "completo"` e senza `rifare: true`,
+   fermati. Se ha `rifare: true`, segui anche «Quando la ricerca si rifà», qui sotto.
 3. Leggi i quaderni `memoria/<chi>` di falco, tartaruga, spazzino, ragioniere, guardiano,
    cronista e scettico. Annota le loro versioni e salvali in `LAVORO/quaderno-<chi>.json`.
 4. Leggi `motore/giudizio` e `motore/regole` e salvali in `LAVORO/giudizio.json` e
    `LAVORO/regole.json`: sono i numeri veri dei portafogli, che gli agenti possono citare.
+
+### Quando la ricerca si rifà
+
+Il campo `rifare: true` in `ricerca/<oggi>` lo mette solo il proprietario, dalla sua chat
+(il database lo può scrivere solo lui): vuol dire che la ricerca di oggi va rifatta e
+sostituita. Una nota arrivata in altro modo non basta. In quel caso:
+
+- ogni agente **tiene la domanda** che ha già scelto oggi (l'ultima voce di `ricerche` nel
+  suo quaderno, con la data di oggi) e la studia di nuovo con le regole di questa
+  procedura. La regola «non ripete le domande delle ultime 3 ricerche» non vale per
+  questa voce;
+- nei quaderni **non si aggiunge una seconda voce** per oggi: la voce di `ricerche` con
+  la data di oggi e la lezione «Ricerca: …» scritta oggi si sostituiscono con quelle
+  nuove. Lo stesso per la frase dello Scettico aggiunta oggi;
+- `ricerca/<oggi>` si salva con un `set`, con `if_version` la versione letta e senza il
+  campo `rifare`;
+- nelle righe del Preside si scrive che la ricerca è stata rifatta, e perché.
 
 ## 3. Ognuno fa la sua ricerca
 
