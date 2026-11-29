@@ -72,6 +72,22 @@ def mark(trade: dict, candles: list[Candle]) -> dict:
                   "livello_margine_pct": equity / p["margine"] * 100}  # fmt: skip
 
 
+def comparisons(trade: dict, candles: list[Candle]) -> list[dict]:
+    """The same order at the other sizes named in the trade's `confronti` (lots), each one
+    followed on its own: a smaller size has its stop-out further away."""
+    out = []
+    for lots in trade.get("confronti", []):
+        state = mark(trade | {"lotti": float(lots)}, candles)
+        p = state.get("piano") or {}
+        out.append({"lotti": float(lots), "stato": state["stato"],
+                    "profitto": state.get("profitto"), "capitale": state.get("capitale"),
+                    "chiusa_utc": state.get("chiusa_utc"), "margine": p.get("margine"),
+                    "prezzo_stop_out": p.get("prezzo_stop_out"),
+                    "costo_spread": p.get("costo_spread"),
+                    "dollari_per_dollaro": p.get("dollari_per_dollaro")})  # fmt: skip
+    return out
+
+
 def main(path: str) -> None:
     with open(path, encoding="utf-8") as f:
         trade = json.load(f)
@@ -81,6 +97,9 @@ def main(path: str) -> None:
     if state["stato"] == "in attesa":
         state["piano"] = plan(trade, last.close)
         state |= {"prezzo": last.close, "prezzo_utc": last.start}
+    # the market's last price, which the trade's own `prezzo` stops following once it is closed
+    state |= {"confronti": comparisons(trade, candles), "mercato_prezzo": last.close,
+              "mercato_prezzo_utc": last.start}  # fmt: skip
     print(json.dumps({"ordine": trade, **state}, ensure_ascii=False, indent=1))
 
 

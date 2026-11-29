@@ -513,3 +513,19 @@ per partire e cosa manca oggi: il controllo «desk contro regola», la verifica 
 delle chiavi (la fa lui), l'esecuzione vera dei perpetui (oggi il desk sa solo simulare),
 il commercialista. Nessun codice toccato. Il passaggio al vero resta possibile solo su
 sua richiesta esplicita in chat, e il comando lo lancia lui.
+
+## Aggiornamento delle 23:35 del 29/11 (ora italiana): l'oro con le taglie più piccole
+
+- Il proprietario ha chiesto la prova in tempo reale e la mia analisi dell'oro. Risposte
+  date: la pagina non può leggere prezzi da sola e l'aggiornamento ogni ora peserebbe
+  troppo sul limite d'uso; per il tempo reale gli ho consigliato un conto demo di
+  MetaTrader 5. Analisi sui dati: oro in discesa (massimo 5.595 il 29/1/2026, ora 3.655,
+  sotto le medie a 20, 50 e 200 giorni), escursione di 80-100 $ al giorno contro una
+  chiusura forzata a 31 $; negli ultimi 7 mesi una posizione così è stata chiusa prima
+  dell'obiettivo l'89% delle volte entro 20 giorni, contro il 14% con 0,2 lotti.
+- Su sua richiesta («aggiungilo») la prova segue anche 0,5 e 0,2 lotti: campo `confronti`
+  in `fx-school/prove/oro-2026-11-29.json`, funzione `comparisons` in `fx-school/prova.py`
+  (4 prove nuove), sezione «La stessa idea, con un'altra taglia» nella paginetta
+  (versione 2). L'attività programmata dell'oro scrive anche `confronti` e si spegne solo
+  quando tutte le taglie sono chiuse o dopo il 13/12.
+- Alle 23:30: 2 lotti -880 $, 0,5 lotti -220 $, 0,2 lotti -88 $; prezzo 3.654,62.

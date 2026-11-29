@@ -50,6 +50,11 @@
   .try button:hover { border-color: var(--muted); }
   .try input:focus-visible, .try button:focus-visible { outline: 2px solid var(--up); outline-offset: 2px; }
   #esito { margin: 10px 0 0; min-height: 1.45em; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .sizes { display: flex; flex-direction: column; gap: 10px; }
+  .size { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding-top: 10px; border-top: 1px solid var(--rule); }
+  .size:first-child { border-top: 0; padding-top: 0; }
+  .size .pl { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+  .size .detail { grid-column: 1 / -1; color: var(--muted); font-size: .86rem; }
   .notes { font-size: .84rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
   .notes p { margin: 0; }
   .empty { text-align: center; color: var(--muted); padding: 40px 0; }
@@ -131,6 +136,25 @@
     }
     const row = (color, label, value, sub) => `<li><span class="k"><span class="dot" style="background:var(--${color})"></span>${label}</span><span class="v">${value}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</li>`;
 
+    // the same order at smaller sizes, each followed on its own by fx-school/prova.py
+    const spreadOz = isNum(P.costo_spread) && isNum(P.once) && P.once > 0 ? P.costo_spread / P.once : 0;
+    const others = (Array.isArray(G.confronti) ? G.confronti : []).filter(obj);
+    const sizeRow = (s, mine) => {
+      const dpd = isNum(s.dollari_per_dollaro) ? s.dollari_per_dollaro : null;
+      const dead = s.stato === "chiusa dal broker", wait = s.stato === "in attesa";
+      const goal = target !== null && entry !== null && dpd !== null ? (short ? entry - target : target - entry) * dpd - spreadOz * dpd : null;
+      const state = dead ? ` <span class="pill dead">chiusa dal broker</span>` : wait ? ` <span class="pill">in attesa</span>` : "";
+      return `<div class="size"><div><b class="num">${fmt(s.lotti, 2)}</b> lotti${mine ? ` <span class="muted">· la tua</span>` : ""}${state}</div>
+        <div class="pl ${tone(s.profitto)}">${wait ? "—" : fmt(s.profitto, 2, true)}</div>
+        <div class="detail">Patrimonio ${fmt(s.capitale, 0)} $ · chiusura forzata a ${fmt(s.prezzo_stop_out)}${goal !== null && !dead ? ` · a ${fmt(target, 0)}: ${fmt(goal, 0, true)} $` : ""}</div></div>`;
+    };
+    const mine = { lotti: O.lotti, stato: G.stato, profitto: G.profitto, capitale: equity, prezzo_stop_out: so, dollari_per_dollaro: P.dollari_per_dollaro };
+    const sizes = others.length ? `<section class="panel" aria-label="La stessa idea con un'altra taglia">
+        <h2>La stessa idea, con un'altra taglia</h2>
+        <div class="sizes">${sizeRow(mine, true)}${others.map((s) => sizeRow(s, false)).join("")}</div>
+        <p class="muted" style="font-size:.84rem;margin:10px 0 0">Stessa entrata e stesso conto da ${fmt(O.conto, 0)} $. Con meno lotti si guadagna meno, ma la chiusura forzata è molto più lontana.${isNum(G.mercato_prezzo) && !open && !waiting ? ` Prezzo di mercato adesso: ${fmt(G.mercato_prezzo)}.` : ""}</p>
+      </section>` : "";
+
     $("corpo").innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px">
       <div class="result">
@@ -167,6 +191,8 @@
           ${row("down", "Chiusura forzata", fmt(so), G.stato === "chiusa dal broker" ? `Toccata il ${esc(romeTime(G.chiusa_utc))}` : `${toOut !== null ? `Mancano ${fmt(Math.max(0, toOut))} $ di prezzo. ` : ""}${atOut ? `Lì il broker chiude tutto e perdi circa ${fmt(Math.abs(atOut.profit), 0)} $` : ""}`)}
         </ul>
       </section>
+
+      ${sizes}
 
       ${open || waiting ? `<section class="panel" aria-label="Prova un prezzo">
         <h2>Prova un prezzo</h2>

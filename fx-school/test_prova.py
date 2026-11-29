@@ -84,3 +84,57 @@ def test_una_candela_che_apre_sotto_lo_stop_out_chiude_all_apertura():
 
     assert got["stato"] == "chiusa dal broker"
     assert round(got["profitto"], 2) == round((stop_out - 20 - 3660.0) * 200 - 80, 2)
+
+
+# --- the same order at other sizes -------------------------------------------------------------
+
+
+def test_le_taglie_piu_piccole_si_seguono_ognuna_per_conto_suo():
+    """A 40 dollar drop closes 2 lots; 0.5 and 0.2 lots are still open, with a small loss."""
+    trade = TRADE | {"confronti": [0.5, 0.2]}
+    candles = [
+        _c("2026-11-29 23:00:00", 3660.0, 3661.0, 3655.0, 3656.0),
+        _c("2026-11-30 00:00:00", 3656.0, 3657.0, 3620.0, 3625.0),
+    ]
+
+    main = prova.mark(trade, candles)
+    half, fifth = prova.comparisons(trade, candles)
+
+    assert main["stato"] == "chiusa dal broker"
+    assert (half["lotti"], half["stato"]) == (0.5, "aperta")
+    assert round(half["profitto"], 2) == round((3625.0 - 3660.0) * 50 - 20.0, 2)
+    assert round(half["capitale"], 2) == round(10_000 + half["profitto"], 2)
+    assert (fifth["lotti"], fifth["stato"]) == (0.2, "aperta")
+    assert round(fifth["profitto"], 2) == round((3625.0 - 3660.0) * 20 - 8.0, 2)
+    assert half["dollari_per_dollaro"] == 50.0 and fifth["dollari_per_dollaro"] == 20.0
+    # a smaller size has its stop-out much further away
+    assert fifth["prezzo_stop_out"] < half["prezzo_stop_out"] < main["piano"]["prezzo_stop_out"]
+
+
+def test_una_taglia_piu_piccola_puo_essere_chiusa_anche_lei():
+    trade = TRADE | {"confronti": [0.5]}
+    candles = [
+        _c("2026-11-29 23:00:00", 3660.0, 3661.0, 3655.0, 3656.0),
+        _c("2026-11-30 00:00:00", 3656.0, 3657.0, 3400.0, 3410.0),
+    ]
+
+    (half,) = prova.comparisons(trade, candles)
+
+    assert half["stato"] == "chiusa dal broker"
+    assert half["chiusa_utc"] == "2026-11-30 00:00:00"
+    assert half["capitale"] < 1_000  # what is left is about half the margin
+
+
+def test_senza_confronti_nel_file_non_c_e_niente_da_seguire():
+    candles = [_c("2026-11-29 23:00:00", 3660.0, 3661.0, 3655.0, 3656.0)]
+
+    assert prova.comparisons(TRADE, candles) == []
+
+
+def test_prima_dell_apertura_le_taglie_piu_piccole_sono_in_attesa():
+    trade = TRADE | {"confronti": [0.5]}
+    candles = [_c("2026-11-28 20:00:00", 3660.0, 3661.0, 3655.0, 3656.0)]
+
+    (half,) = prova.comparisons(trade, candles)
+
+    assert half["stato"] == "in attesa" and half["profitto"] is None
