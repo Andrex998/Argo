@@ -65,7 +65,16 @@ def test_un_csv_di_fred_salta_i_valori_mancanti():
 
 
 def test_carry_long_i_tre_tassi_piu_alti_e_short_i_tre_piu_bassi():
-    known = {"AUD": 5.0, "NZD": 6.0, "GBP": 4.0, "USD": 3.0, "CAD": 2.0, "EUR": 1.0, "CHF": 0.0, "JPY": -0.1}  # fmt: skip
+    known = {
+        "AUD": 5.0,
+        "NZD": 6.0,
+        "GBP": 4.0,
+        "USD": 3.0,
+        "CAD": 2.0,
+        "EUR": 1.0,
+        "CHF": 0.0,
+        "JPY": -0.1,
+    }
 
     long, short = valute.carry_pick(known)
 
@@ -258,7 +267,11 @@ def test_il_placebo_tiene_gli_episodi_e_tira_una_moneta_per_ognuno():
     found = valute.episodes(signs)
     drawn = valute.coin_episodes(signs, random.Random(3))
 
-    assert found == [("EUR/USD", ["d1", "d2"]), ("EUR/USD", ["d4"]), ("XAU/USD", ["d2", "d3", "d4"])]  # fmt: skip
+    assert found == [
+        ("EUR/USD", ["d1", "d2"]),
+        ("EUR/USD", ["d4"]),
+        ("XAU/USD", ["d2", "d3", "d4"]),
+    ]
     for day, row in signs.items():
         for symbol, sign in row.items():
             assert abs(drawn[day][symbol]) == abs(sign)
@@ -333,6 +346,16 @@ def test_un_mercato_entra_solo_con_252_giorni_di_storia():
     assert valute.trend_targets([days[-1]], {"EUR/USD": up}, table, lookback=126)
 
 
+def test_il_periodo_del_trend_parte_quando_tutte_le_valute_hanno_il_tasso():
+    table = flat_table(USD=1.0)
+    del table["JPY"]["2019-01"]  # the yen's first rate is February 2019
+
+    ends = ["2019-03-29", "2019-04-30", "2019-05-31"]
+
+    assert valute.all_rates_from(ends, table) == ["2019-04-30", "2019-05-31"]
+    assert valute.all_rates_from(ends, {}) == []
+
+
 def test_i_pesi_non_superano_mezzo_capitale_per_mercato_e_tre_volte_in_tutto():
     weights = valute.capped({s: 0.9 for s in ("a", "b", "c", "d", "e", "f", "g", "h")})
 
@@ -360,13 +383,23 @@ def test_le_fini_mese_lasciano_fuori_il_mese_non_finito():
 
 
 def test_gli_anni_solari_contano_solo_se_completi():
-    curve = [("2019-07-01", 100.0), ("2019-12-31", 110.0), ("2020-12-31", 99.0), ("2021-06-30", 120.0)]  # fmt: skip
+    curve = [
+        ("2019-07-01", 100.0),
+        ("2019-12-31", 110.0),
+        ("2020-12-31", 99.0),
+        ("2021-06-30", 120.0),
+    ]
 
     assert valute.calendar_years(curve) == {"2020": pytest.approx(-0.1)}
 
 
 def test_calo_massimo_e_rendimento_da_una_data():
-    curve = [("2020-01-01", 100.0), ("2020-06-01", 120.0), ("2021-01-04", 90.0), ("2021-06-01", 108.0)]  # fmt: skip
+    curve = [
+        ("2020-01-01", 100.0),
+        ("2020-06-01", 120.0),
+        ("2021-01-04", 90.0),
+        ("2021-06-01", 108.0),
+    ]
 
     assert valute.max_drop(curve) == pytest.approx(0.25)
     assert valute.since(curve, "2021-01-01") == pytest.approx(108 / 120 - 1)

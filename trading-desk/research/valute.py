@@ -34,7 +34,7 @@ detail open, the simplest reading, fixed before the run:
 - The placebo's 95th percentile is the 951st of the 1,000 sorted Sharpes (the 976th for
   97.5), as in research/placebo.py. Seed 2026.
 
-Run: python research/valute.py e16|e17|e18|all [out.json]
+Run: python research/valute.py e16|e17|e18|e18-lungo|all [out.json]
 """
 
 from __future__ import annotations
@@ -787,12 +787,27 @@ def exam_e17(fx: dict, metals: dict, reports: dict, sims: int = SIMS) -> dict:
     }
 
 
-def exam_e18(fx: dict, metals: dict, table: dict, sims: int = SIMS) -> dict:
+def all_rates_from(ends: list[str], table: dict) -> list[str]:
+    """The month ends from the first one on which every currency has its rate."""
+    for k, day in enumerate(ends):
+        if all(rate_at(table, c, day) is not None for c in RATE_CODES):
+            return ends[k:]
+    return []
+
+
+def exam_e18(
+    fx: dict, metals: dict, table: dict, sims: int = SIMS, long_history: bool = False
+) -> dict:
+    """The period is the exam card's: from the month end on which all 8 currencies have a
+    rate (mid 2002). `long_history` starts each pair as soon as its own two rates exist
+    (1972): an observation outside the verdict."""
     prices = {**fx, **metals}
     series = {s: Series(rows) for s, rows in prices.items()}
     fx_days = sorted(set().union(*[set(p) for p in fx.values()]))
     days = sorted(set(fx_days).union(*[set(p) for p in metals.values()]))
     ends = month_ends(fx_days)
+    if not long_history:
+        ends = all_rates_from(ends, table)
 
     def run(lookback=TREND_DAYS, exclude=frozenset(), rng=None, only=None):
         chosen = series if only is None else {only: series[only]}
@@ -842,12 +857,14 @@ def main(which: str, out_path: str | None = None) -> None:
     results = {}
     if which in ("e16", "all"):
         results["E16"] = exam_e16(fx, table)
-    if which in ("e17", "e18", "all"):
+    if which in ("e17", "e18", "e18-lungo", "all"):
         metals = metal_prices()
         if which in ("e17", "all"):
             results["E17"] = exam_e17(fx, metals, cot())
         if which in ("e18", "all"):
             results["E18"] = exam_e18(fx, metals, table)
+        if which == "e18-lungo":
+            results["E18-lungo"] = exam_e18(fx, metals, table, long_history=True)
     text = json.dumps(results, indent=1, ensure_ascii=False)
     if out_path:
         Path(out_path).write_text(text)
