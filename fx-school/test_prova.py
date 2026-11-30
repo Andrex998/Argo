@@ -138,3 +138,113 @@ def test_prima_dell_apertura_le_taglie_piu_piccole_sono_in_attesa():
     (half,) = prova.comparisons(trade, candles)
 
     assert half["stato"] == "in attesa" and half["profitto"] is None
+
+
+# --- the owner's own exits: a target and a protection ------------------------------------------
+
+EXITS = {"obiettivo": 3750.0, "protezione": 3680.0, "dal_utc": "2026-11-30 01:10:00"}
+
+
+def _open_then(*later: Candle) -> list[Candle]:
+    return [_c("2026-11-29 23:00:00", 3660.0, 3661.0, 3655.0, 3656.0), *later]
+
+
+def test_all_obiettivo_si_chiude_in_guadagno_a_quel_prezzo():
+    trade = TRADE | {"uscite": EXITS}
+    candles = _open_then(_c("2026-11-30 01:10:00", 3700.0, 3755.0, 3695.0, 3752.0))
+
+    state = prova.mark(trade, candles)
+
+    assert state["stato"] == "chiusa all'obiettivo"
+    assert state["prezzo"] == 3750.0 and state["chiusa_utc"] == "2026-11-30 01:10:00"
+    assert round(state["profitto"], 2) == round((3750.0 - 3660.0) * 200 - 80.0, 2)
+
+
+def test_sotto_la_protezione_si_chiude_tenendo_il_guadagno_rimasto():
+    trade = TRADE | {"uscite": EXITS}
+    candles = _open_then(_c("2026-11-30 01:10:00", 3690.0, 3692.0, 3678.0, 3685.0))
+
+    state = prova.mark(trade, candles)
+
+    assert state["stato"] == "chiusa in protezione"
+    assert state["prezzo"] == 3680.0
+    assert round(state["profitto"], 2) == round((3680.0 - 3660.0) * 200 - 80.0, 2)
+
+
+def test_una_candela_che_apre_sotto_la_protezione_chiude_all_apertura():
+    trade = TRADE | {"uscite": EXITS}
+    candles = _open_then(_c("2026-11-30 01:10:00", 3672.0, 3675.0, 3670.0, 3671.0))
+
+    assert prova.mark(trade, candles)["prezzo"] == 3672.0
+
+
+def test_se_una_candela_tocca_tutte_e_due_vale_la_protezione():
+    """Inside one candle the order is unknown: the worse outcome is the one counted."""
+    trade = TRADE | {"uscite": EXITS}
+    candles = _open_then(_c("2026-11-30 01:10:00", 3700.0, 3760.0, 3675.0, 3740.0))
+
+    assert prova.mark(trade, candles)["stato"] == "chiusa in protezione"
+
+
+def test_le_uscite_non_valgono_per_le_candele_prima_che_fossero_decise():
+    """The price was under the protection before the owner set it: that does not close it."""
+    trade = TRADE | {"uscite": EXITS}
+    candles = _open_then(
+        _c("2026-11-30 00:00:00", 3656.0, 3704.0, 3647.0, 3693.0),  # before the rule
+        _c("2026-11-30 01:10:00", 3693.0, 3696.0, 3690.0, 3694.0),
+    )
+
+    state = prova.mark(trade, candles)
+
+    assert state["stato"] == "aperta" and state["prezzo"] == 3694.0
+
+
+def test_la_chiusura_forzata_resta_e_viene_prima_delle_uscite():
+    trade = TRADE | {"uscite": EXITS | {"protezione": 3600.0}}  # a protection under the stop-out
+    candles = _open_then(_c("2026-11-30 01:10:00", 3650.0, 3651.0, 3590.0, 3595.0))
+
+    assert prova.mark(trade, candles)["stato"] == "chiusa dal broker"
+
+
+def test_dopo_un_uscita_le_candele_seguenti_non_cambiano_niente():
+    trade = TRADE | {"uscite": EXITS}
+    candles = _open_then(
+        _c("2026-11-30 01:10:00", 3700.0, 3755.0, 3695.0, 3752.0),
+        _c("2026-11-30 01:15:00", 3752.0, 3790.0, 3600.0, 3610.0),
+    )
+
+    state = prova.mark(trade, candles)
+
+    assert state["stato"] == "chiusa all'obiettivo" and state["prezzo"] == 3750.0
+
+
+def test_le_taglie_di_confronto_non_hanno_uscite_e_restano_aperte():
+    trade = TRADE | {"uscite": EXITS, "confronti": [0.5]}
+    candles = _open_then(_c("2026-11-30 01:10:00", 3700.0, 3755.0, 3695.0, 3752.0))
+
+    (half,) = prova.comparisons(trade, candles)
+
+    assert prova.mark(trade, candles)["stato"] == "chiusa all'obiettivo"
+    assert half["stato"] == "aperta"
+    assert round(half["profitto"], 2) == round((3752.0 - 3660.0) * 50 - 20.0, 2)
+
+
+def test_dal_momento_delle_uscite_si_guardano_le_candele_da_5_minuti():
+    hourly = [
+        _c("2026-11-29 23:00:00", 3660.0, 3661.0, 3655.0, 3656.0),
+        _c("2026-11-30 00:00:00", 3656.0, 3704.0, 3647.0, 3693.0),
+        _c("2026-11-30 01:00:00", 3693.0, 3760.0, 3670.0, 3700.0),  # too coarse to judge an exit
+    ]
+    fine = [
+        _c("2026-11-30 00:55:00", 3690.0, 3694.0, 3689.0, 3693.0),
+        _c("2026-11-30 01:00:00", 3693.0, 3696.0, 3691.0, 3695.0),
+        _c("2026-11-30 01:10:00", 3695.0, 3699.0, 3694.0, 3698.0),
+    ]
+
+    merged = prova.series(TRADE | {"uscite": EXITS}, hourly, fine)
+
+    assert [c.start for c in merged] == [
+        "2026-11-29 23:00:00", "2026-11-30 00:00:00", "2026-11-30 01:00:00", "2026-11-30 01:10:00",
+    ]  # fmt: skip
+    assert merged[2].high == 3696.0  # the 5-minute candle, not the hourly one
+    assert prova.series(TRADE, hourly, fine) == hourly  # no exits: hourly candles as before
