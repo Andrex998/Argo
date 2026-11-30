@@ -529,3 +529,21 @@ sua richiesta esplicita in chat, e il comando lo lancia lui.
   (versione 2). L'attività programmata dell'oro scrive anche `confronti` e si spegne solo
   quando tutte le taglie sono chiuse o dopo il 13/12.
 - Alle 23:30: 2 lotti -880 $, 0,5 lotti -220 $, 0,2 lotti -88 $; prezzo 3.654,62.
+
+## Aggiornamento delle 02:10 del 30/11 (ora italiana): l'oro di notte, la diretta e le uscite
+
+- Alla riapertura l'oro è sceso a 3.647 (a 20 $ dalla chiusura forzata dei 2 lotti) e poi
+  è salito fino a 3.704; alle 02:02 l'operazione era a +6.998 $.
+- **Diretta ogni minuto:** provata con una sessione leggera a parte (modello piccolo,
+  session_01WVrQuNeczhzd2rch1sKUnb). Ha fatto 5 aggiornamenti (01:56-02:00) e poi si è
+  fermata; la sessione non è più raggiungibile da qui e non so perché. Le sue scritture
+  nella pagina chiedevano un permesso al proprietario. Costo non misurato.
+- **Le uscite scelte dal proprietario** (02:06): chiude in guadagno a 3.750, protezione a
+  3.680, valide dalle 02:10 e controllate sulle candele da 5 minuti; se una candela le
+  tocca tutte e due vale la protezione. Campo `uscite` in
+  `fx-school/prove/oro-2026-11-29.json`, logica in `prova.mark`, `prova.series`
+  (9 prove nuove). Le taglie di confronto restano senza uscite. Paginetta alla versione 3.
+- I promemoria verso questa chat: quello di prova delle 01:53 non è arrivato. Dopo il
+  permesso del 29/11 sera sembrano non funzionare più; la verifica della sfida del 7/12
+  (trig_019hfHsWgqt1jpFTD6aPTm79) va fatta su richiesta del proprietario o rifatta come
+  attività autonoma.

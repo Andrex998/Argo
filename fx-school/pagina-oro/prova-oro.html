@@ -94,7 +94,8 @@
     const v = txt === "" ? NaN : Number(txt);
     return isFinite(v) && v > 0 ? v : null;
   }
-  const STATE = { "in attesa": ["in attesa", ""], aperta: ["aperta", "live"], "chiusa dal broker": ["chiusa dal broker", "dead"], rifiutata: ["rifiutata", "dead"] };
+  const STATE = { "in attesa": ["in attesa", ""], aperta: ["aperta", "live"], "chiusa dal broker": ["chiusa dal broker", "dead"], rifiutata: ["rifiutata", "dead"],
+                  "chiusa all'obiettivo": ["chiusa all'obiettivo", "live"], "chiusa in protezione": ["chiusa in protezione", ""] };
 
   let G = null, typed = "";
 
@@ -115,14 +116,17 @@
     pill.textContent = st[0]; pill.className = "pill " + st[1];
     const open = G.stato === "aperta", waiting = G.stato === "in attesa", short = O.lato === "short";
     const px = isNum(G.prezzo) ? G.prezzo : null, entry = isNum(G.entrata) ? G.entrata : null, so = isNum(P.prezzo_stop_out) ? P.prezzo_stop_out : null;
-    const target = isNum(G.obiettivo) ? G.obiettivo : null;
+    const exits = obj(O.uscite) || {};
+    const target = isNum(exits.obiettivo) ? exits.obiettivo : isNum(G.obiettivo) ? G.obiettivo : null;
+    const guard = isNum(exits.protezione) ? exits.protezione : null;
     const equity = isNum(G.capitale) ? G.capitale : null, margin = isNum(P.margine) ? P.margine : null;
     const free = equity !== null && margin !== null ? equity - margin : null;
     const atTarget = target !== null ? at(target) : null, atOut = so !== null ? at(so) : null;
+    const atGuard = guard !== null ? at(guard) : null;
     const toOut = px !== null && so !== null ? (short ? so - px : px - so) : null;
 
     // the price track: every mark placed on one scale
-    const marks = [so, entry, px, target].filter(isNum);
+    const marks = [so, entry, px, target, guard].filter(isNum);
     let track = "";
     if (marks.length >= 2) {
       const lo0 = Math.min(...marks), hi0 = Math.max(...marks), pad = (hi0 - lo0) * 0.04 || 1, lo = lo0 - pad, hi = hi0 + pad;
@@ -132,6 +136,7 @@
         ${so !== null ? `<i style="left:${x(so)}%;background:var(--down)"></i>` : ""}
         ${entry !== null ? `<i style="left:${x(entry)}%;background:var(--muted)"></i>` : ""}
         ${target !== null ? `<i style="left:${x(target)}%;background:var(--gold)"></i>` : ""}
+        ${guard !== null ? `<i style="left:${x(guard)}%;background:var(--warn)"></i>` : ""}
         ${px !== null ? `<i class="now" style="left:${x(px)}%;background:var(--ink)"></i>` : ""}</div>`;
     }
     const row = (color, label, value, sub) => `<li><span class="k"><span class="dot" style="background:var(--${color})"></span>${label}</span><span class="v">${value}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</li>`;
@@ -152,14 +157,14 @@
     const sizes = others.length ? `<section class="panel" aria-label="La stessa idea con un'altra taglia">
         <h2>La stessa idea, con un'altra taglia</h2>
         <div class="sizes">${sizeRow(mine, true)}${others.map((s) => sizeRow(s, false)).join("")}</div>
-        <p class="muted" style="font-size:.84rem;margin:10px 0 0">Stessa entrata e stesso conto da ${fmt(O.conto, 0)} $. Con meno lotti si guadagna meno, ma la chiusura forzata è molto più lontana.${isNum(G.mercato_prezzo) && !open && !waiting ? ` Prezzo di mercato adesso: ${fmt(G.mercato_prezzo)}.` : ""}</p>
+        <p class="muted" style="font-size:.84rem;margin:10px 0 0">Stessa entrata e stesso conto da ${fmt(O.conto, 0)} $. Con meno lotti si guadagna meno, ma la chiusura forzata è molto più lontana.${guard !== null || exits.obiettivo ? " Le taglie più piccole non hanno le tue uscite: restano aperte, per vedere cosa avrebbe fatto tenere." : ""}${isNum(G.mercato_prezzo) && !open && !waiting ? ` Prezzo di mercato adesso: ${fmt(G.mercato_prezzo)}.` : ""}</p>
       </section>` : "";
 
     $("corpo").innerHTML = `
       <div style="display:flex;flex-direction:column;gap:14px">
       <div class="result">
         <div class="big ${tone(G.profitto)}">${waiting ? "—" : fmt(G.profitto, 2, true)} <small>USD</small></div>
-        <div class="muted">${waiting ? `Si apre alla riapertura del mercato${O.apre_dal_utc ? ", " + esc(romeTime(O.apre_dal_utc)) : ""}` : open ? "Profitto adesso, spread già tolto" : "Risultato finale"}</div>
+        <div class="muted">${waiting ? `Si apre alla riapertura del mercato${O.apre_dal_utc ? ", " + esc(romeTime(O.apre_dal_utc)) : ""}` : open ? "Profitto adesso, spread già tolto" : `Risultato finale${G.chiusa_utc ? `, chiusa il ${esc(romeTime(G.chiusa_utc))}` : ""}`}</div>
       </div>
 
       <section class="panel" aria-label="Il conto">
@@ -187,7 +192,8 @@
         <ul class="legend">
           ${row("ink", "Prezzo adesso", fmt(px), isNum(G.massimo) ? `Dall'apertura: massimo ${fmt(G.massimo)}, minimo ${fmt(G.minimo)}` : "")}
           ${row("muted", "La tua entrata", fmt(entry), `Ogni dollaro di movimento vale ${fmt(P.dollari_per_dollaro, 0)} $`)}
-          ${target !== null ? row("gold", "Il tuo obiettivo", fmt(target), atTarget ? `Se ci arriva: ${fmt(atTarget.profit, 0, true)} $, patrimonio ${fmt(atTarget.equity, 0)} $` : "") : ""}
+          ${target !== null ? row("gold", exits.obiettivo ? "Chiudi in guadagno a" : "Il tuo obiettivo", fmt(target), G.stato === "chiusa all'obiettivo" ? `Toccato il ${esc(romeTime(G.chiusa_utc))}` : atTarget ? `Se ci arriva: ${fmt(atTarget.profit, 0, true)} $, patrimonio ${fmt(atTarget.equity, 0)} $` : "") : ""}
+          ${guard !== null ? row("warn", "La tua protezione", fmt(guard), G.stato === "chiusa in protezione" ? `Toccata il ${esc(romeTime(G.chiusa_utc))}` : atGuard ? `Se torna qui chiudi con ${fmt(atGuard.profit, 0, true)} $${px !== null ? `: mancano ${fmt(Math.max(0, short ? guard - px : px - guard))} $ di prezzo` : ""}` : "") : ""}
           ${row("down", "Chiusura forzata", fmt(so), G.stato === "chiusa dal broker" ? `Toccata il ${esc(romeTime(G.chiusa_utc))}` : `${toOut !== null ? `Mancano ${fmt(Math.max(0, toOut))} $ di prezzo. ` : ""}${atOut ? `Lì il broker chiude tutto e perdi circa ${fmt(Math.abs(atOut.profit), 0)} $` : ""}`)}
         </ul>
       </section>
@@ -207,6 +213,7 @@
       <div class="notes">
         ${G.aggiornata_utc ? `<p>Conti rifatti il ${esc(romeTime(G.aggiornata_utc))} (ora italiana).</p>` : ""}
         <p>Non è in tempo reale: i conti si rifanno tre volte al giorno, alle 8:37, 14:37 e 21:37, dal lunedì al sabato. Nel mezzo scrivi tu il prezzo che vedi nel riquadro qui sopra.</p>
+        ${exits.dal_utc ? `<p>Le tue uscite valgono dal ${esc(romeTime(exits.dal_utc))} e si controllano sulle candele da 5 minuti. Se una candela le tocca tutte e due, vale la protezione.</p>` : ""}
         ${obj(G.storico) ? `<p>Sul passato (${esc(G.storico.periodo || "")}, ${fmt(G.storico.giorni, 0)} giorni provati): una posizione così è stata chiusa dal broker entro 1 giorno nel ${fmt(G.storico.entro_1_pct, 0)}% dei casi, entro 5 giorni nel ${fmt(G.storico.entro_5_pct, 0)}%.</p>` : ""}
         <p>Nessun ordine vero: conto finto da ${fmt(O.conto, 0)} $ con leva 1:${esc(O.leva)}. Gli interessi della notte (swap) non sono contati.</p>
       </div>
