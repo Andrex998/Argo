@@ -605,6 +605,8 @@ float vnz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
   } else if (ty == 6) {
     float n = vnz(p * 0.32), m = vnz(p * 1.6 + 3.0);
     c *= mix(vec3(0.78, 0.95, 0.74), vec3(1.15, 1.08, 0.8), n) * (0.88 + 0.24 * m);
+    c *= mix(0.92, 1.06, smoothstep(0.46, 0.54, abs(fract(p.x / 2.4) - 0.5) * 2.0));
+    c = mix(c, c * vec3(1.1, 1.0, 0.72), smoothstep(0.62, 0.82, vnz(p * 0.12 + 5.0)) * 0.55);
     k *= 1.0 + 0.2 * fade * (h21(floor(p * 55.0)) - 0.5);
   } else if (ty == 7) {
     vec2 sz = vPat.zw, u = vLuv * sz; float b = min(min(u.x, sz.x - u.x), min(u.y, sz.y - u.y));
@@ -620,6 +622,63 @@ float vnz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
   }
   diffuseColor.rgb = c * k;
 }`;
+  // how polished each floor type is: glazed checker, terrazzo and the varnished parquets shine, carpet and grass do not
+  const FLOOR_ROUGH = `  { int ty = int(vPat.x + 0.5);
+  roughnessFactor = ty == 3 ? 0.36 : ty == 4 ? 0.32 : ty == 9 ? 0.34 : ty == 2 ? 0.56 : ty == 1 ? 0.78 : ty == 8 ? 0.82 : ty == 6 ? 1.0 : 0.96; }`;
+  // the walls, a pattern per face (type, size, amount): 1 painted plaster, 2 striped paper, 3 damask paper,
+  // 4 wooden panels, 5 glazed tiles, 6 Roman render, 7 stone blocks; every type darkens near the floor.
+  // Thin lines fade out when a pixel grows wider than they are (no shimmer from afar).
+  const WALLPAT = `{
+  int ty = int(vPat.x + 0.5);
+  if (ty > 0) {
+    float s = max(vPat.y, 0.01), amp = vPat.z;
+    vec2 p = vec2(vWallU, vWP.y); vec3 c = diffuseColor.rgb; float k = 1.0;
+    float px = max(max(fwidth(p.x), fwidth(p.y)), 1e-4);
+    float aa = 1.0 - smoothstep(0.008, 0.025, px), aa2 = 1.0 - smoothstep(0.03, 0.09, px);
+    float cl = 0.5;
+    if (ty <= 3 || ty == 6) {
+      cl = vnz(p * vec2(1.1, 1.4));
+      k *= 1.0 + amp * (cl - 0.5) + 0.04 * aa * (h21(floor(p * 140.0)) - 0.5);
+    }
+    if (ty == 2) {
+      float u = fract(p.x / s);
+      k *= mix(1.0, 0.89, step(0.5, u) * aa2);
+      k *= 1.0 + 0.1 * aa * (1.0 - smoothstep(0.004, 0.008, abs(u - 0.75) * s));
+    } else if (ty == 3) {
+      vec2 q = p / s; vec2 f = fract(q) - 0.5;
+      float d = abs(f.x) + abs(f.y);
+      float line = 1.0 - smoothstep(0.012, 0.022, abs(d - 0.36) * s);
+      float bud = 1.0 - smoothstep(0.035, 0.05, length(f * vec2(1.0, 0.7)) * s);
+      k *= 1.0 - 0.17 * aa * max(line, bud) - 0.05 * aa2 * step(0.5, fract(q.x * 0.5 + q.y * 0.5));
+    } else if (ty == 4) {
+      float u = p.x / s, cell = floor(u), fu = fract(u) * s, h = h21(vec2(cell, 3.1));
+      k *= 0.95 + 0.1 * vnz(vec2(p.x * 36.0 + h * 50.0, p.y * 2.4)) + 0.06 * (h - 0.5);
+      float eg = min(fu, s - fu), ey = min(p.y - 0.1, 0.84 - p.y), fr = min(eg, ey);
+      k *= mix(1.0, 0.52, (1.0 - smoothstep(0.004, 0.012, eg)) * aa2);
+      k *= 1.0 - 0.2 * aa * (smoothstep(0.05, 0.058, fr) - smoothstep(0.066, 0.074, fr));
+      k *= 1.0 + 0.14 * aa * (smoothstep(0.074, 0.08, fr) - smoothstep(0.088, 0.094, fr));
+      k *= 1.0 - 0.2 * smoothstep(0.85, 0.86, p.y) + 0.14 * aa * (smoothstep(0.832, 0.838, p.y) - smoothstep(0.846, 0.852, p.y));
+    } else if (ty == 5) {
+      vec2 q = p / s; vec2 cell = floor(q), fr = fract(q);
+      k *= 1.0 + amp * (h21(cell) - 0.5);
+      float e = min(min(fr.x, 1.0 - fr.x), min(fr.y, 1.0 - fr.y)) * s;
+      c = mix(c, c * vec3(0.6, 0.59, 0.56), (1.0 - smoothstep(0.003, 0.007, e)) * aa);
+    } else if (ty == 6) {
+      c *= mix(vec3(0.8, 0.77, 0.72), vec3(1.0), smoothstep(0.05, 0.55 + 0.35 * vnz(p * vec2(1.8, 0.4)), p.y));
+      k *= 1.0 - 0.07 * smoothstep(0.55, 0.9, vnz(vec2(p.x * 2.6, p.y * 0.22 + 3.0))) * smoothstep(0.4, 2.6, p.y);
+      c = mix(c, c * vec3(1.06, 0.97, 0.88), smoothstep(0.62, 0.78, cl) * 0.6);
+    } else if (ty == 7) {
+      float row = floor(p.y / s), off = mod(row, 2.0) * s, L = 2.0 * s;
+      float col = floor((p.x + off) / L), h = h21(vec2(col, row));
+      k *= 1.0 + amp * (h - 0.5) + 0.1 * (vnz(p * 8.0 + h * 9.0) - 0.5);
+      float fy = fract(p.y / s) * s, fx = fract((p.x + off) / L) * L;
+      float e = min(min(fy, s - fy), min(fx, L - fx));
+      k *= mix(1.0, 0.66, (1.0 - smoothstep(0.005, 0.013, e)) * aa2);
+    }
+    k *= mix(0.76, 1.0, smoothstep(0.0, 0.45, p.y));
+    diffuseColor.rgb = c * k;
+  }
+}`;
   // one hook for every world material: the wall clip (anything mounted on a lowered wall above its
   // cut height is discarded), plus optional floors, caps, sway, water, glass and per-instance glow
   function hook(mat, key, o = {}) {
@@ -628,7 +687,7 @@ float vnz(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
       let v = sh.vertexShader, f = sh.fragmentShader;
       v = v.replace("#include <common>", `#include <common>
 attribute float aWall; uniform float uWallH[${NW}]; uniform float uT; varying float vWallH; varying vec3 vWP;
-${o.floor ? "attribute vec4 aPat; varying vec4 vPat; varying vec2 vLuv;" : ""}${o.glass ? `attribute float aRoom; uniform float uRoomLit[${NR}]; varying float vLit;` : ""}`);
+${o.floor ? "attribute vec4 aPat; varying vec4 vPat; varying vec2 vLuv;" : ""}${o.wallpat ? "attribute vec4 aPat; varying vec4 vPat; varying float vWallU;" : ""}${o.glass ? `attribute float aRoom; uniform float uRoomLit[${NR}]; varying float vLit;` : ""}`);
       if (o.sway) v = v.replace("#include <begin_vertex>", `#include <begin_vertex>
 #ifdef USE_INSTANCING
   float ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23;
@@ -643,13 +702,15 @@ ${o.floor ? "attribute vec4 aPat; varying vec4 vPat; varying vec2 vLuv;" : ""}${
 #ifdef USE_INSTANCING
   cpw = instanceMatrix * cpw;
 #endif
-  vWP = (modelMatrix * cpw).xyz;${o.floor ? " vPat = aPat; vLuv = uv;" : ""}${o.glass ? " vLit = uRoomLit[int(aRoom + 0.5)];" : ""}`);
+  vWP = (modelMatrix * cpw).xyz;${o.floor ? " vPat = aPat; vLuv = uv;" : ""}${o.glass ? " vLit = uRoomLit[int(aRoom + 0.5)];" : ""}${o.wallpat ? `
+  vPat = aPat; vec3 cpn = mat3(modelMatrix) * objectNormal; vWallU = abs(cpn.x) > abs(cpn.z) ? vWP.z : vWP.x;` : ""}`);
       f = f.replace("#include <common>", `#include <common>
 uniform float uT; uniform float uNight; varying float vWallH; varying vec3 vWP;
-${o.floor ? "varying vec4 vPat; varying vec2 vLuv;" + NOISE : ""}${o.glass ? "varying float vLit;" : ""}`);
+${o.floor ? "varying vec4 vPat; varying vec2 vLuv;" + NOISE : ""}${o.wallpat ? "varying vec4 vPat; varying float vWallU;" + NOISE : ""}${o.glass ? "varying float vLit;" : ""}`);
       f = f.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n  if (vWP.y > vWallH) discard;");
       if (o.cap) f = f.replace("#include <color_fragment>", "#include <color_fragment>\n  if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.05, 0.04, 0.034);");
-      if (o.floor) f = f.replace("#include <color_fragment>", "#include <color_fragment>\n" + FLOOR);
+      if (o.floor) f = f.replace("#include <color_fragment>", "#include <color_fragment>\n" + FLOOR).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n" + FLOOR_ROUGH);
+      if (o.wallpat) f = f.replace("#include <color_fragment>", "#include <color_fragment>\n" + WALLPAT).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  if (int(vPat.x + 0.5) == 5) roughnessFactor = 0.3;");
       if (o.emis) f = f.replace("#include <color_fragment>", "").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance = vColor;");
       if (o.glass) f = f.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance = mix(vec3(0.03, 0.06, 0.12), vec3(1.0, 0.6, 0.28), vLit) * uNight * 0.9;");
       if (o.water) f = f.replace("#include <normal_fragment_begin>", `#include <normal_fragment_begin>
@@ -705,14 +766,15 @@ ${o.floor ? "varying vec4 vPat; varying vec2 vLuv;" + NOISE : ""}${o.glass ? "va
     for (const poly of CBT) {
       if (!e && poly.k > 1) continue;
       const [dx, dy, dz] = poly.d;
-      let c = base;
+      let c = base, pat = null;
       if (poly.k === 1) {
         const f = dy > 0 ? o.top : dy < 0 ? (o.bot === true ? undefined : o.bot ?? false) : dx ? (dx > 0 ? o.px : o.nx) ?? o.x : (dz > 0 ? o.pz : o.nz) ?? o.z;
         if (f === false) continue;
         if (f !== undefined && f !== null) c = lin(f);
+        if (o.pats && !dy) pat = o.pats[dx ? (dx > 0 ? "px" : "nx") : dz > 0 ? "pz" : "nz"] || null;
       } else if (dy < 0 && o.bot !== true && typeof o.bot !== "number") continue;
       const b0 = b.n;
-      for (const v of poly.v) vert(b, m, v[0] * (H[0] - v[1] * e), v[2] * (H[1] - v[3] * e), v[4] * (H[2] - v[5] * e), poly.n[0], poly.n[1], poly.n[2], c, 0, 0, o.wall);
+      for (const v of poly.v) vert(b, m, v[0] * (H[0] - v[1] * e), v[2] * (H[1] - v[3] * e), v[4] * (H[2] - v[5] * e), poly.n[0], poly.n[1], poly.n[2], c, 0, 0, o.wall, pat);
       fan(b, b0, poly.v.length);
     }
   }
@@ -786,10 +848,19 @@ ${o.floor ? "varying vec4 vPat; varying vec2 vLuv;" + NOISE : ""}${o.glass ? "va
   const SPINES = [0x8c2f39, 0x2a5f9e, 0xd9a441, 0x3c6e47, 0x6b4c9a, 0xc8653a, 0x1f4e5f, 0xb5523b, 0xe8dcc0, 0x2b2b2b, 0x7a8f3a, 0x9c6b3e];
   const WALLCOL = {
     presidenza: [0xe8d7bd, 0x6e4a33], riunione: [0xdfe6e3, 0x8fa3a6], trading: [0xd5dbe0, 0x4f5862], biblioteca: [0xefe1c3, 0x6d4630],
-    mensa: [0xf3ddbd, 0xe9ece5], palestra: [0xdde9de, 0x6f98b8], corridoio: [0xf0e5cf, 0xb3714f], portico: [0xeedfc2, 0xc7b08d],
-    out: [0xeedfc2, 0xc7b08d],
+    mensa: [0xf3ddbd, 0xe9ece5], palestra: [0xdde9de, 0x6f98b8], corridoio: [0xf0e5cf, 0xb3714f], portico: [0xf0d6a8, 0xcbb898],
+    out: [0xe7bf8e, 0xc2b294],
   };
   KEYS.forEach((k) => { WALLCOL["dorm_" + k] = [mixHex(0xf3ede2, C.COLORS[k], 0.13), mixHex(0xd8c8b2, C.COLORS[k], 0.3)]; });
+  // the finish of each room's walls, [upper, base], as wall patterns (type, size, amount, 0)
+  const WP = { plaster: [1, 0, 0.09, 0], stripes: [2, 0.32, 0.05, 0], damask: [3, 0.42, 0.05, 0], panels: [4, 0.62, 0, 0],
+    tiles: [5, 0.15, 0.07, 0], render: [6, 0, 0.16, 0], stone: [7, 0.3, 0.12, 0] };
+  const WALLFIN = {
+    presidenza: [WP.damask, WP.panels], riunione: [WP.stripes, WP.panels], trading: [WP.plaster, WP.plaster], biblioteca: [WP.damask, WP.panels],
+    mensa: [WP.plaster, WP.tiles], palestra: [WP.plaster, WP.plaster], corridoio: [WP.stripes, WP.panels], portico: [WP.render, WP.stone],
+    out: [WP.render, WP.stone],
+  };
+  KEYS.forEach((k, i) => { WALLFIN["dorm_" + k] = [i % 2 ? WP.damask : WP.stripes, WP.panels]; });
   const B = {}; // the global buckets, created in build()
 
   // ---- 10. what build() collects besides the buckets
@@ -1386,6 +1457,7 @@ ${o.floor ? "varying vec4 vPat; varying vec2 vLuv;" + NOISE : ""}${o.glass ? "va
   function buildWalls() {
     const Wb = B.walls, frameC = 0xf0ebe0, sillC = 0xd9cfbd, plaster = 0xe9e0d0, cap = 0x4a403a;
     const colOf = (room, base) => { const c = WALLCOL[room ? (room === "cortile" ? "portico" : room) : "out"] || WALLCOL.out; return base ? c[1] : c[0]; };
+    const finOf = (room, base) => { const f = WALLFIN[room ? (room === "cortile" ? "portico" : room) : "out"] || WALLFIN.out; return base ? f[1] : f[0]; };
     const M = new T.Matrix4();
     for (const w of WALLS) {
       const wi = w.i, alongX = w.ax === "x", s0 = (alongX ? w.x0 : w.z0) - 0.099, s1 = (alongX ? w.x1 : w.z1) + 0.099, fix = alongX ? w.z0 : w.x0;
@@ -1397,9 +1469,10 @@ ${o.floor ? "varying vec4 vPat; varying vec2 vLuv;" + NOISE : ""}${o.glass ? "va
         const base = y1 <= LOW_H + 1e-3;
         const cm = (a + b) / 2, ym = (y0 + y1) / 2;
         M.makeTranslation(alongX ? cm : fix, ym, alongX ? fix : cm);
-        const cA = colOf(w.a, base), cB = colOf(w.b, base);
+        const cA = colOf(w.a, base), cB = colOf(w.b, base), fA = finOf(w.a, base), fB = finOf(w.b, base);
         const faces = alongX ? { nz: cA, pz: cB, x: o.endC ?? plaster } : { nx: cA, px: cB, z: o.endC ?? plaster };
-        box(Wb, M, alongX ? b - a : 0.2, y1 - y0, alongX ? 0.2 : b - a, plaster, Object.assign(faces, { top: o.top ?? cap, bot: o.bot ?? false, wall: wi }));
+        const pats = alongX ? { nz: fA, pz: fB } : { nx: fA, px: fB };
+        box(Wb, M, alongX ? b - a : 0.2, y1 - y0, alongX ? 0.2 : b - a, plaster, Object.assign(faces, { top: o.top ?? cap, bot: o.bot ?? false, wall: wi, pats }));
       };
       for (let n = 0; n < cuts.length - 1; n++) {
         const a = cuts[n], b = cuts[n + 1], mid = (a + b) / 2, op = ops.find((o) => mid > o.a && mid < o.b);
@@ -1947,7 +2020,7 @@ gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(positio
     if (!T || !scene) throw new Error("Campus.world.build: THREE and ctx.scene are required");
     IDM = new T.Matrix4(); FR = new T.Matrix4(); TMP = new T.Matrix4(); LOC = new T.Matrix4(); QT = new T.Quaternion(); EU = new T.Euler(); VA = new T.Vector3(); VB = new T.Vector3();
     RND = U.rng("scuola-cripto|campus");
-    Object.assign(B, { walls: bucket(), floor: bucket(true), glow: bucket(), glass: bucket(), glassRoom: [], water: bucket(), spray: bucket(), mon: bucket(), post: bucket() });
+    Object.assign(B, { walls: bucket(true), floor: bucket(true), glow: bucket(), glass: bucket(), glassRoom: [], water: bucket(), spray: bucket(), mon: bucket(), post: bucket() });
     ZONES = {}; B.zone = (z) => ZONES[z] || (ZONES[z] = { m: bucket(), g: bucket() });
     INST = {}; LAMPS.length = 0; AO.length = 0; SURFM.length = 0; CLOCKS.length = 0;
     buildWalls(); buildFloors();
@@ -1964,7 +2037,7 @@ gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(positio
     const mk = (geom, mat, o = {}) => { const m = new T.Mesh(geom, mat); m.castShadow = !!o.cast; m.receiveShadow = !!o.recv; m.matrixAutoUpdate = false; m.updateMatrix(); if (o.order) m.renderOrder = o.order; root.add(m); return m; };
     const VC = { vertexColors: true };
     MESH.floor = mk(toGeometry(B.floor), std("floor", Object.assign({ roughness: 0.84, metalness: 0 }, VC), { floor: true }), { recv: true });
-    MESH.walls = mk(toGeometry(B.walls), std("walls", Object.assign({ roughness: 0.93, side: T.DoubleSide }, VC), { cap: true }), { cast: true, recv: true });
+    MESH.walls = mk(toGeometry(B.walls), std("walls", Object.assign({ roughness: 0.93, side: T.DoubleSide }, VC), { cap: true, wallpat: true }), { cast: true, recv: true });
     MESH.walls.customDepthMaterial = hook(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), "wdepth", {});
     for (const [z, b] of Object.entries(ZONES)) {
       if (b.m.n) mk(toGeometry(b.m), std("matte", Object.assign({ roughness: 0.78 }, VC)), { cast: true, recv: true });

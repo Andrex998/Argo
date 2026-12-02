@@ -167,7 +167,7 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     // the countryside beyond the campus grounds (x ±40, z ±34 belong to world): fields and pines, fogged
     const far = new T.Group(); far.name = "cp-r-countryside";
     const g = new T.RingGeometry(33, 420, 96, 24); g.rotateX(-Math.PI / 2);
-    const FIELDS = [0x6f7d55, 0x83835f, 0x667552, 0x857560, 0x77805c, 0x6b7752].map((h) => U.col(h));
+    const FIELDS = [0x5f7d45, 0x7d8a52, 0x557a43, 0x8a7a58, 0x6d8a4f, 0x4f6e3e].map((h) => U.col(h));
     const p = g.attributes.position, cols = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i), c = FIELDS[U.hash(Math.round(x / 26 + Math.sin(z * 0.03) * 0.6) + ":" + Math.round(z / 21)) % FIELDS.length];
@@ -205,7 +205,53 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     scene.add(far);
   }
 
+  // ---- the sky in every reflection: a small cube with the colours of the hour --------------------------------
+  // three r128 reads a plain cube only for the reflections (the diffuse light stays the hemisphere's), one
+  // texture read a pixel: varnished wood, the glass, the fountain and the polished floors pick up the sky.
+  // It is redrawn when the sky's colours move (dawn, dusk), at most every REFL_MIN_S; «low» has none.
+  const REFL_SIZE = 64, REFL_EPS = 0.01, REFL_MIN_S = 2, REFL_GROUND = 1.35;
+  let reflRT = null, reflCam = null, reflScene = null, reflGeo = null, reflAt = -1e9;
+  const reflSig = new Float32Array(13).fill(-1);
+  function buildReflections() {
+    reflRT = new T.WebGLCubeRenderTarget(REFL_SIZE, { format: T.RGBAFormat, type: T.UnsignedByteType, encoding: T.sRGBEncoding,
+      generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter });
+    reflCam = new T.CubeCamera(0.5, 50, reflRT);
+    reflGeo = new T.SphereGeometry(10, 24, 12);
+    reflGeo.setAttribute("color", new T.BufferAttribute(new Float32Array(reflGeo.attributes.position.count * 3), 3));
+    reflScene = new T.Scene();
+    reflScene.add(new T.Mesh(reflGeo, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false })), reflCam);
+  }
+  // linear colours: zenith, horizon, ground, the glow around the sun (sunA = how much of it)
+  function paintReflections(zen, hor, gr, glow, sunDir, sunA) {
+    const p = reflGeo.attributes.position, c = reflGeo.attributes.color, d = tmp.rd;
+    for (let i = 0; i < p.count; i++) {
+      d.set(p.getX(i), p.getY(i), p.getZ(i)).normalize();
+      const y = d.y, up = Math.pow(Math.max(y, 0), 0.55), down = Math.min(1, -y * 5);
+      const s = Math.max(0, d.dot(sunDir)), lobe = y > -0.05 ? sunA * (0.3 * Math.pow(s, 6) + 0.7 * Math.pow(s, 40)) : 0;
+      const ch = (k) => {
+        const sky = hor[k] + (zen[k] - hor[k]) * up, v = y >= 0 ? sky : hor[k] + (gr[k] - hor[k]) * down;
+        return Math.min(1, v + glow[k] * lobe);
+      };
+      c.setXYZ(i, ch("r"), ch("g"), ch("b"));
+    }
+    c.needsUpdate = true;
+  }
+  function updateReflections(zen, hor, gr, glow, sunDir, sunA) {
+    if (!reflRT || R.quality === "low" || lost) return;
+    const sig = [zen.r, zen.g, zen.b, hor.r, hor.g, hor.b, gr.r, gr.g, gr.b, glow.r * sunA, sunDir.x * 0.1, sunDir.y * 0.1, sunDir.z * 0.1];
+    let moved = 0;
+    for (let i = 0; i < sig.length; i++) moved = Math.max(moved, Math.abs(sig[i] - reflSig[i]));
+    if (moved < REFL_EPS || clockT - reflAt < REFL_MIN_S) return;
+    reflAt = clockT; reflSig.set(sig);
+    paintReflections(zen, hor, gr, glow, sunDir, sunA);
+    reflCam.update(renderer, reflScene);
+  }
+
   // ---- the sky follows Rome's clock ------------------------------------------------------------------------
+  // the day's light: a strong warm sun over a cooler, weaker sky fill, so the shadows read
+  const HEMI_DAY = 0.66, SUN_DAY = 2.6;
+  // the haze starts past the campus, so the school stays crisp and only the countryside fades
+  const FOG_NEAR = 80, FOG_SPAN = 180;
   let roomBoost = 0, shadowN = 0, shadowAt = "";
   const SHADOW_EVERY = 2;
   let skyInit = false, dAlt = 0, dAz = 180, pAlt = 0, pAz = 180, blending = false, romeAt = -1e9, lastNowMs = 0, skyEmitAt = -1e9;
@@ -253,11 +299,14 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     const lit = fr ? safe(() => W().litOf(fr), 0) || 0 : 0;
     roomBoost = U.damp(roomBoost, night * (inside ? 0.35 + 0.65 * lit : lit * 0.5), 3, wdt);
     hemi.color.lerp(PAL.warmFill, 0.45 * roomBoost);
-    hemi.intensity = U.lerp(0.85, 0.16, night) + 0.5 * roomBoost;
+    hemi.intensity = U.lerp(HEMI_DAY, 0.16, night) + 0.5 * roomBoost;
     sun.color.copy(PAL.sunD).lerp(PAL.sunL, U.smooth(12, 3, dAlt)).convertSRGBToLinear();
-    sun.intensity = 2.2 * (1 - night);
+    sun.intensity = SUN_DAY * (1 - night);
     moon.intensity = 0.25 * night;
     renderer.toneMappingExposure = U.lerp(1.05, 0.82, night) + 0.28 * roomBoost;
+    updateReflections(tmp.rz.copy(u.uZen.value).convertSRGBToLinear(), tmp.rh.copy(hor).convertSRGBToLinear(),
+      tmp.rg.copy(PAL.grD).lerp(PAL.grN, night).convertSRGBToLinear().multiplyScalar(REFL_GROUND * (1 - 0.6 * night)),
+      tmp.rw.copy(u.uGlow.value).convertSRGBToLinear(), u.uSun.value, u.uSunA.value * (1 - night));
     starMat.uniforms.uA.value = U.smooth(0.5, 0.9, night);
     env.children[1].visible = starMat.uniforms.uA.value > 0.001;
     if (!reduce) starMat.uniforms.uT.value = clockT;
@@ -310,6 +359,9 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     renderer.setPixelRatio(pixelRatio(level));
     const sh = level !== "low";
     if (renderer.shadowMap.enabled !== sh) { renderer.shadowMap.enabled = sh; eachMaterial((m) => { m.needsUpdate = true; }); }
+    // the sky's reflections go with the shadows: both need a recompile, so they change together
+    scene.environment = sh && reflRT ? reflRT.texture : null;
+    if (sh) { reflSig.fill(-1); reflAt = -1e9; }
     const size = level === "high" ? 2048 : 1024;
     if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     starGeo.setDrawRange(0, STARS[level]);
@@ -974,7 +1026,7 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     sun.position.set(fx + l.x * 60, l.y * 60, fz + l.z * 60);
     sun.target.position.set(fx, 0, fz); sun.target.updateMatrixWorld();
     moon.target.position.set(fx, 0, fz); moon.position.set(fx - 42, 37, fz + 21); moon.target.updateMatrixWorld();
-    scene.fog.near = Math.max(70, dist * 0.9); scene.fog.far = scene.fog.near + 120;
+    scene.fog.near = Math.max(FOG_NEAR, dist * 1.05); scene.fog.far = scene.fog.near + FOG_SPAN;
   }
   function postParams() {
     if (!R.postActive || !bloomPass) return;
@@ -1006,9 +1058,10 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     Object.assign(rig, { P: V().set(30, 40, 50), T: V(), vP: V(), vT: V(), gP: V().set(30, 40, 50), gT: V() });
     hand.T = V();
     tmp.hor = new T.Color(); tmp.hill = new T.Color(); tmp.c = new T.Color(); tmp.ldir = V().set(0, 1, 0);
-    const HEX = { dayZ: 0x5d9bd5, dayH: 0xdbe8f3, goldZ: 0x5779b0, goldH: 0xf2a65a, band: 0xe48aa0, nightZ: 0x060a18, nightH: 0x1a2440,
+    ["rz", "rh", "rg", "rw"].forEach((k) => { tmp[k] = new T.Color(); }); tmp.rd = V();
+    const HEX = { dayZ: 0x4f8fd2, dayH: 0xd0e2f2, goldZ: 0x5779b0, goldH: 0xf2a65a, band: 0xe48aa0, nightZ: 0x060a18, nightH: 0x1a2440,
       glowD: 0xfff3d6, glowG: 0xff9a4a, cloudD: 0xf3f6fa, cloudG: 0xf2b08a, cloudN: 0x262f4c, hillD: 0x80938a, hillG: 0x8d6f6c, hillN: 0x0b1122,
-      hemiD: 0xdfeaf5, hemiG: 0xf1d9bf, hemiN: 0x3a4878, grD: 0x5e5240, grN: 0x1f1c26, sunD: 0xfff1dc, sunL: 0xffb36b };
+      hemiD: 0xcadcef, hemiG: 0xecd3bd, hemiN: 0x3a4878, grD: 0x6b5a44, grN: 0x1f1c26, sunD: 0xffeed6, sunL: 0xffb36b };
     for (const k in HEX) PAL[k] = new T.Color(HEX[k]);
     PAL.warmFill = new T.Color(0xffb878).convertSRGBToLinear();
     scene = new T.Scene();
@@ -1021,6 +1074,7 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     moon = new T.DirectionalLight(U.col(0x9fb4ff), 0);
     scene.add(hemi, sun, sun.target, moon, moon.target);
     buildEnv();
+    buildReflections();
     ray = new T.Raycaster();
     Object.assign(R, { scene, camera, renderer, quality: q0, lightBudget: LIGHTS[q0] });
     Object.assign(c, { renderer, scene, camera });
@@ -1042,7 +1096,7 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
       // three rebuilds its state on a restored context: a new shadow map (off, autoUpdate on) and new counters
       Object.assign(renderer.shadowMap, { type: T.PCFSoftShadowMap, enabled: R.quality !== "low", autoUpdate: false, needsUpdate: true });
       renderer.info.autoReset = false;
-      shadowAt = "";
+      shadowAt = ""; reflSig.fill(-1); reflAt = -1e9;
       safe(() => applyQuality(R.quality, null));
       resetMeasure(2);
       if (veil) { veil.textContent = ""; veil.classList.add("cp-r-off"); }
@@ -1115,6 +1169,7 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     safe(() => {
       if (composer) { [composer.renderTarget1, composer.renderTarget2].forEach((t) => t.dispose()); [bloomPass, ssaoPass].forEach((p) => p && p.dispose && p.dispose()); }
       if (sun && sun.shadow && sun.shadow.map) sun.shadow.map.dispose();
+      if (reflRT) { reflRT.dispose(); reflScene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
         if (o.material) [].concat(o.material).forEach((m) => { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose(); });

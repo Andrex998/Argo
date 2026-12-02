@@ -124,7 +124,8 @@ async function phone(b) {
   await touchDrag(cdp, [[ax - 100, ay, ax - 40, ay], [ax + 100, ay, ax + 40, ay]], 12, 400);
   await p.waitForTimeout(700);
   const a5 = await state(p);
-  check('libera: stringere due dita allontana la camera', a5.dist > a4.dist * 1.8, `distanza ${a4.dist.toFixed(1)} → ${a5.dist.toFixed(1)} m`);
+  // the camera stops at 90 m (DIST_MAX in render.js): from a far start the pinch reaches the limit
+  check('libera: stringere due dita allontana la camera', a5.dist > Math.min(a4.dist * 1.8, 89.5), `distanza ${a4.dist.toFixed(1)} → ${a5.dist.toFixed(1)} m`);
   await touchDrag(cdp, [[ax - 40, ay, ax - 100, ay], [ax + 40, ay, ax + 100, ay]], 12, 400);
   await p.waitForTimeout(700);
   const a6 = await state(p);

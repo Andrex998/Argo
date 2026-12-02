@@ -643,3 +643,42 @@ solo («Consenti a priori e basta!»).
   - D: le animazioni.
 - **La chiave Supabase:** i passi per crearla sono spiegati. Si aspetta il «fatto» del
   proprietario.
+
+## Aggiornamento delle 23:15 del 2/12: fase A della grafica (luce e materiali)
+
+- **La richiesta:** il proprietario ha detto «vai» alla fase A e ha chiesto un parere sul lavoro
+  dell'altra chat (`MONDO.md` e i caratteri, commit d953425, pagina versione 11). Unito il suo
+  commit senza conflitti.
+- **Fatto, provato e pubblicato:** versione 12 della pagina (solo `campus/render.js` e
+  `campus/world.js` cambiati; la pagina e gli altri file sono quelli della versione 11).
+  - **I muri hanno una finitura per stanza**, disegnata dallo shader senza immagini da scaricare
+    (`WALLFIN` e `WALLPAT` in `world.js`):
+    - in alto: intonaco, carta a righe o damascata; fuori e sotto il portico, l'intonaco romano
+      color ocra;
+    - in basso: boiserie di legno con le scanalature, piastrelle in mensa, blocchi di pietra
+      fuori;
+    - ogni muro scurisce un poco vicino al pavimento.
+  - **I riflessi del cielo:** un piccolo cubo con i colori dell'ora (`scene.environment`), ridisegnato
+    solo quando il cielo cambia. Vetri, fontana, scacchiera della mensa, terrazzo e parquet
+    riflettono il cielo. Spento in qualità bassa, insieme alle ombre.
+  - **I pavimenti hanno una lucidità per tipo** (`FLOOR_ROUGH`); il prato ha le strisce del
+    taglio e chiazze più secche.
+  - **La luce del giorno:** sole più forte e caldo (2,6), cielo di riempimento più blu e più
+    debole (0,66), così le ombre si leggono. La foschia parte dopo la scuola; i campi lontani
+    sono più verdi.
+  - **Il costo:** sul simulatore software circa +20% di tempo per fotogramma, quasi tutto per i
+    riflessi; su una GPU vera dovrebbe pesare meno. Se un telefono rallenta, la risoluzione
+    scende da sola.
+  - **Le prove:** `grafica.js` 23 su 23 (corretta la prova del pizzico: la camera si ferma a
+    90 m); contesto WebGL perso e ripreso con i riflessi di nuovo attivi; nessun errore.
+  - `CONTRATTO.md` è aggiornato.
+- **Il parere sul mondo, da decidere con il proprietario:** la sezione «Il tuo carattere» sta
+  nei file che gli agenti leggono anche quando scrivono gli ordini a giudizio
+  (`crypto-school/PROCEDURA.md` §5). Lì scelgono `risk_pct`, stop e convinzione, e il testo
+  invita il carattere a vedersi «nelle scelte». Proposta: per gli ordini il carattere non va
+  letto, così il confronto regola-giudizio resta pulito. Non ho cambiato niente: aspetto il
+  suo sì.
+- **Nota tecnica:** i file del campus superano già i budget di dimensione del contratto
+  (totale circa 940 KB contro un tetto di 900 KB): era così anche prima della fase A.
+- **Prossimi passi:** fase B (la regia), poi i personaggi Meshy dopo il 6/12, partendo da uno di
+  prova.

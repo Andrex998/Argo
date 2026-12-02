@@ -454,6 +454,11 @@ never taken by anyone else).
 - **Lights:** the light rig is fixed at boot, so no shader recompiles while running.
   - `render` owns: 1 `HemisphereLight`, 1 sun `DirectionalLight` (the only shadow
     caster) and 1 moon `DirectionalLight` (no shadows).
+  - **The sky's reflections** (2/12/2026): `scene.environment` is a 64-pixel cube with the
+    colours of the hour (zenith, horizon, ground, the glow around the sun), redrawn by a
+    `CubeCamera` only when those colours move, at most every 2 s. With a plain cube three
+    r128 uses it for the reflections only (one texture read a pixel); the diffuse light
+    stays the hemisphere's. Off on `low`, together with the shadows.
   - `world` owns a pool of exactly `Campus.render.lightBudget` `PointLight`s (2 on low,
     4 on medium, 6 on high), created in `build` and never added or removed afterwards. It
     moves them each frame to the lit lamps nearest the camera's focus. Lamps without a
@@ -842,14 +847,15 @@ type FocusRequest = {
   - otherwise `alba` before solar noon (azimuth < 180°) or `tramonto` after.
 - **Sky:** a large sphere with a small gradient `ShaderMaterial` (zenith, horizon and a
   sun glow, with `depthWrite: false`). It goes:
-  - by day, from zenith `#5d9bd5` to horizon `#dbe8f3`;
+  - by day, from zenith `#4f8fd2` to horizon `#d0e2f2`;
   - in the golden hour, to a horizon `#f2a65a` with a pink band;
   - at night, from `#060a18` to `#1a2440`, with stars (a `Points` cloud of 150, 300 or
     600 stars by quality, appearing when night > 0.5).
 
   `Sky.js` from the examples may be used on high quality, but it is not required.
-- **Sun:** a `DirectionalLight`, colour `#fff1dc` by day and `#ffb36b` when alt < 10°,
-  intensity `2.2·(1−night)`.
+- **Sun:** a `DirectionalLight`, colour `#ffeed6` by day and `#ffb36b` when alt < 10°,
+  intensity `2.6·(1−night)` (2.2 until 2/12/2026: a stronger sun over a weaker, bluer sky
+  fill makes the shadows read).
   - Its position is `focus + dir·60`.
   - Its shadow camera is an orthographic box fitted around the current focus: ±22 m in
     campus shots, ±12 m in close shots, re-centred in 2 m steps to avoid shimmering.
@@ -857,9 +863,10 @@ type FocusRequest = {
     0.02.
 - **Moon:** a `DirectionalLight`, `#9fb4ff`, intensity `0.25·night`, from the west, no
   shadows.
-- **Hemisphere:** sky `#dfeaf5` / ground `#5e5240`, intensity `lerp(0.85, 0.16, night)`.
+- **Hemisphere:** sky `#cadcef` / ground `#6b5a44`, intensity `lerp(0.66, 0.16, night)`.
 - **Exposure:** `toneMappingExposure = lerp(1.05, 0.82, night)`.
-- **Fog:** `THREE.Fog(horizonColour, 70, 190)`.
+- **Fog:** `THREE.Fog(horizonColour, …)`, starting at `max(80, 1.05 × camera distance)` and
+  180 m deep: the school stays crisp, only the countryside fades.
 - **When the sim clock jumps** (a replay starts or ends): if the sun moves more than 10°
   between two frames, blend the sky over 1.2 s (half-life), so it never pops.
 - **`render:sky`:** emit it on every phase change and once a minute.
@@ -870,6 +877,7 @@ type FocusRequest = {
 | --- | --- | --- | --- |
 | pixel ratio | min(1.25, dpr) × step | min(2, dpr) × step | min(2, dpr) × step |
 | shadows | off | on, 1024 | on, 2048 |
+| the sky's reflections | off | on | on |
 | post-processing | off | off | on, if `loadPost` succeeded |
 | stars | 150 | 300 | 600 |
 | people detail (`people.setDetail`) | low | medium | high |
@@ -1077,9 +1085,22 @@ Campus.world = {
 - **Performance:** under 2 ms per query on desktop. Cache the room-to-room routes.
 
 **The building and furniture.** The style is warm Italian school architecture:
-- plaster walls (light cream outside, varied pastels inside);
+- plaster walls (warm Roman ochre render outside, over a stone plinth; varied pastels
+  inside);
+- **the wall finishes** (added on 2/12/2026, phase A of the graphics): every wall face has
+  a pattern drawn by the walls' shader (`WALLFIN` and `WALLPAT` in `world.js`), with no
+  textures to download:
+  - upper part: painted plaster (trading, mensa, palestra), striped paper (riunione,
+    corridoio, half of the dorms), damask paper (presidenza, biblioteca, the other dorms),
+    Roman render outside and under the portico;
+  - lower part, under 0.9 m: wooden panels with grooves and a rail, glazed tiles in the
+    mensa, stone blocks outside;
+  - every face darkens a little near the floor, and the thin lines fade out when a pixel
+    grows wider than they are, so nothing shimmers from afar;
 - terracotta skirting; terrazzo floors in the halls; parquet in the library and the
-  dorms; tiles in the mensa; gravel and lawn in the garden;
+  dorms; tiles in the mensa; gravel and lawn (mown stripes, drier patches) in the garden;
+- the floors' polish per type (`FLOOR_ROUGH`): glazed checker, terrazzo and the varnished
+  parquets shine and reflect the sky; carpet, rugs and grass do not;
 - big windows with frames (the glass is slightly emissive at night);
 - the portico's columns and arches.
 
