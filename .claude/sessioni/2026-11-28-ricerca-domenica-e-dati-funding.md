@@ -738,3 +738,37 @@ solo («Consenti a priori e basta!»).
   soldi veri (500 €, Falco, rischio 1,5%, leva al massimo 3).
 - **Da tenere d'occhio:** l'allarme CORRELATO (oltre il 3% sugli stop di un lato, esame E05)
   scatterà più spesso: è un allarme, non un divieto.
+
+## Aggiornamento di notte, 3/12: il battito e il controllo «desk contro regola»
+
+- **Il sì del proprietario** («per me è sì») ai tre lavori: il battito, il controllo
+  «desk contro regola», il piano B per l'exchange.
+- **Il battito** (commit 04dc893, `trading-desk/desk/heartbeat.py`):
+  - dopo ogni giro che ha letto il prezzo di tutte le posizioni aperte, al massimo ogni
+    5 minuti, il desk chiama un indirizzo segreto (per esempio healthchecks.io). Se la
+    chiamata smette di arrivare, il servizio avvisa il telefono;
+  - `DESK_PERPS_HEARTBEAT_URL` per i perpetui e `DESK_HEARTBEAT_URL` per lo spot: un desk
+    non copre l'altro. Vuoti: spento. Solo nel `.env` del PC;
+  - il desk segna in `priced_at` quando ha letto tutti i prezzi (in `Desk._pulse`);
+  - un errore del servizio si scrive una volta nel diario e non ferma mai il desk;
+  - impostazioni consigliate sul sito: Period 5 minuti, Grace 30 minuti;
+  - 13 prove nuove (`tests/test_heartbeat.py`).
+- **Il controllo «desk contro regola»** (commit 5a89073,
+  `trading-desk/research/desk_contro_regola.py`):
+  - rifà `research/perps.py` con le impostazioni del desk sugli stessi giorni, sui dati
+    pubblici di Bybit: candele a 4 ore, funding e open interest orario per la regola C;
+  - abbina per moneta, lato e candela d'entrata, poi per ogni differenza dà il motivo:
+    lo stato (già dentro, pausa dopo una perdita, 5 posizioni), il diario del desk, o i
+    dati a quella chiusura. Senza motivo: «da guardare»;
+  - il comando sul PC: `uv run --frozen python research/desk_contro_regola.py`. Il
+    resoconto va in `data/desk-contro-regola.md`;
+  - 15 prove. Con il desk che segue la regola, su 900 candele finte, zero differenze;
+    provato anche tutto il comando con un exchange finto (32 operazioni su 32 uguali);
+  - il replay ora restituisce anche `entry` ed `exit` di ogni operazione chiusa.
+- **Il patto:** la condizione 3 ora dice che il controllo c'è; nel registro c'è la riga
+  del 3/12.
+- **Da notare:** il Falco degli esami (E15, E19, E20: `rules.falco` della scuola) non è
+  identico al desk dei perpetui. Il desk ha il filtro sull'open interest (regola C) e un
+  rischio fisso dell'1,5%. Il Falco degli esami non ha il filtro e usa un rischio dell'1%
+  scalato con la volatilità. Il controllo confronta il desk con le sue regole.
+- **Prove:** 462 nel desk, 108 nella scuola; ruff pulito.
