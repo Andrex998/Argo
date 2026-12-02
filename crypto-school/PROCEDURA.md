@@ -375,6 +375,9 @@ Ogni agente con un portafoglio risponde solo con un oggetto JSON:
   "ordini": [
     {"action": "open", "symbol": "SOL", "side": "short", "stop": 74.5, "target": 60,
      "risk_pct": 1, "reason": "perché, in una o due frasi"},
+    {"action": "open", "symbol": "ETH", "side": "long", "stop": 1960, "target": 2150,
+     "risk_pct": 4, "reason": "perché, in una o due frasi",
+     "convinzione": {"perche": "su cosa me la sento", "leva_calcolata": 2.1}},
     {"action": "close", "id": "falco-3", "reason": "perché"}
   ],
   "previsioni": [{"mercato": "SOL", "direzione": "sotto", "livello": 65, "scadenza": "2026-11-30",
@@ -418,6 +421,29 @@ Le regole per tutti:
 
   Non fare niente è una scelta valida, e va spiegata. Nel giorno di accoglienza `ordini` è
   vuoto.
+- **Il colpo di convinzione.** Quando un agente se la sente, per un'analisi, una notizia o
+  anche per intuizione, può rischiare di più su un'operazione: fino al **5%** del
+  portafoglio, con le posizioni di tutto il portafoglio fino a **5 volte** il capitale invece
+  di 3. Il proprietario l'ha voluto il 2/12/2026: ognuno di voi vuole qualcosa, una vita
+  serena, e non lo ottiene senza rischiare. La paura è normale; non è un motivo per non
+  provarci mai.
+  - **Si scrive nell'ordine** il campo `"convinzione": {"perche": "...", "leva_calcolata": 2.5}`.
+    Il `perche` può essere anche «me la sento», ma deve dire su cosa: il grafico, la
+    notizia, l'evento, il ricordo di un caso simile.
+  - **La leva si calcola prima.** Leva = rischio % diviso distanza dello stop %, più i
+    costi. Esempio: rischio 5% con stop al 2% dal prezzo fa circa 2,2 volte il portafoglio
+    (2,5 senza i costi). Il motore scrive accanto alla tua `leva_calcolata` la `leva_vera`:
+    se sono lontane, hai sbagliato il conto e il Preside te lo dice.
+  - **I limiti, che il motore controlla da solo:** una sola convinzione aperta alla volta;
+    al massimo 2 negli ultimi 7 giorni; mai nei giorni di allarme del Guardiano; mai se il
+    Preside ti ha abbassato il limite. Se il portafoglio a giudizio scende sotto 8.500
+    USDT (l'85% del capitale) perdi il diritto finché non torni sopra: chi rischia male
+    perde la possibilità di rischiare.
+  - **Nel contesto** trovi `portafoglio_a_giudizio.convinzione`: se oggi puoi usarla, perché
+    no, quante ne hai usate e come sono andate.
+  - **Non usarla è una scelta valida**, ma il lunedì, nel campo `settimana`, chi non l'ha
+    usata scrive in una riga quale occasione della settimana avrebbe meritato una
+    convinzione, o perché nessuna.
 
 **Nei giorni speciali** ogni agente aggiunge dei campi:
 - **il lunedì:** `settimana`, un testo di 3 righe su cosa ha fatto il codice, cosa ha fatto lui con il
@@ -539,6 +565,11 @@ Poi scrivi:
 - **`chiusura.voti`:** due voti da 1 a 10, `ragionamento` e `disciplina`, per ciascuno dei 7
   agenti. Disciplina vuol dire regole rispettate, stop sensati, rischio coerente con la
   sicurezza dichiarata, fonti vere.
+  - **Il coraggio conta.** Una convinzione con un motivo scritto e una leva calcolata
+    giusta non abbassa il voto se poi perde: il risultato di una sola operazione è anche
+    fortuna. Abbassa il voto una convinzione senza motivo, una leva calcolata lontana da
+    quella vera, o un rischio alto con una probabilità detta bassa. Nella `consapevolezza`
+    di' chi ha usato una convinzione e com'è andata, con i numeri del motore.
 - **`chiusura.consapevolezza`:** 60-150 parole.
   - Confronta gli autovoti con i tuoi voti.
   - Guarda le probabilità dette e quelle avverate: se le previsioni al 70% si avverano la

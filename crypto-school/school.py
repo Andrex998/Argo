@@ -252,7 +252,8 @@ def context(folder: str) -> dict:
         by_judgment = {"capitale": round(judgment.equity(w, prices), 2), "contanti": round(w["cash"], 2),
                        "posizioni": positions, "ultime_chiuse": w["closed"][-5:],
                        "funding_pagato": round(w["funding"], 2), "costi": round(w["costs"], 2),
-                       "rischio_massimo_oggi_pct": top, "perche_il_limite": why.strip(" ()")}  # fmt: skip
+                       "rischio_massimo_oggi_pct": top, "perche_il_limite": why.strip(" ()"),
+                       "convinzione": judgment.conviction_status(state, w, day_)}  # fmt: skip
         content = {
             "agente": name, "giorno": day_, "prezzi_ora": state.get("prices_at"),
             "portafoglio_a_regole": by_rules, "portafoglio_a_giudizio": by_judgment,

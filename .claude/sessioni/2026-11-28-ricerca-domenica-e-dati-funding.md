@@ -547,3 +547,22 @@ sua richiesta esplicita in chat, e il comando lo lancia lui.
   permesso del 29/11 sera sembrano non funzionare più; la verifica della sfida del 7/12
   (trig_019hfHsWgqt1jpFTD6aPTm79) va fatta su richiesta del proprietario o rifatta come
   attività autonoma.
+
+## Aggiornamento delle 03:20 del 2/12 (ora italiana): il colpo di convinzione
+
+Il proprietario vuole che gli agenti calcolino la leva e alzino il rischio quando se la
+sentono, anche per intuizione o per notizie: «devono avere la percezione di poter e dovere
+rischiare». Spiegato prima del commit; ha risposto «colpo di convinzione» (preso come ok).
+- `crypto-school/judgment.py`: un ordine con `"convinzione": {"perche", "leva_calcolata"}`
+  può rischiare fino al 5% (costanti `CONVICTION_*`) con le posizioni fino a 5 volte il
+  capitale; il motore registra `leva_calcolata` e `leva_vera`. Limiti: una aperta alla
+  volta, 2 in 7 giorni, mai nei giorni di allarme o con il limite abbassato dal Preside,
+  persa sotto 8.500 USDT. `conviction_status` va nel contesto di ogni agente
+  (`portafoglio_a_giudizio.convinzione`). Ordini normali invariati (1-2%, 3 volte).
+- `PROCEDURA.md`: regole, esempio d'ordine, voto («il coraggio conta»), riga del lunedì per
+  chi non la usa. Prove: `crypto-school/test_convinzione.py` (16); tutte 103 passano.
+- Da guardare nei prossimi verbali: chi la usa, `leva_calcolata` contro `leva_vera`, esiti.
+
+Altro emerso stanotte: il proprietario ha API da collegare (spiegato cosa comporta ogni
+tipo, in attesa di sapere quali) e canali Telegram di segnali sull'oro da esportare in
+JSON con Telegram Desktop e allegare in chat, per misurarli sui prezzi veri.

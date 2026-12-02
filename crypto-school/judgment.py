@@ -22,7 +22,7 @@ closes it, at the level or at the candle's open when the price jumped past it.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from statistics import fmean
 
 from desk.models import Candle
@@ -36,6 +36,16 @@ CAUTIOUS_RISK_PCT = 1.0  # the most on panic days and in the FRAGILE state
 DEFAULT_RISK_PCT = 1.0
 MAX_POSITIONS = 4
 MAX_LEVERAGE = 3.0
+# The conviction bet: when an agent feels it, by intuition or from the news, it may risk more
+# and use more leverage, inside limits that keep the school alive. The owner asked for it on
+# 2/12/2026: the agents must feel they can, and must, take risks to get what they want.
+CONVICTION_MAX_RISK_PCT = 5.0
+CONVICTION_MAX_LEVERAGE = 5.0  # the whole wallet's positions, while the conviction bet opens
+CONVICTION_OPEN_MAX = 1  # conviction positions open at the same time
+CONVICTION_PER_WEEK = 2  # conviction bets opened in the last 7 days
+CONVICTION_WEEK_DAYS = 7
+CONVICTION_FLOOR = 0.85  # under this share of the starting capital the right is lost
+CONVICTION_LEVERAGE_RANGE = (0.1, 20.0)  # an agent's own figure outside this is not a calculation
 STOP_RANGE_PCT = (1.0, 25.0)
 AGENTS = ("falco", "tartaruga", "spazzino", "ragioniere")
 
@@ -168,6 +178,56 @@ def risk_limit(state: dict, wallet: dict, day: str) -> tuple[float, str]:
     return top, why
 
 
+def _conviction_blocked(state: dict, wallet: dict, day: str, prices: dict[str, float]) -> str:
+    """Why the wallet may not use a conviction bet today, or an empty string."""
+    if float(wallet.get("max_risk_pct", MAX_RISK_PCT)) < MAX_RISK_PCT:
+        return "il Preside ha abbassato il tuo limite allo scrutinio"
+    market = state.get("market", {})
+    if market.get("day") == day and (market.get("panic") or market.get("fragile")):
+        return "oggi è un giorno di allarme del Guardiano"
+    if equity(wallet, prices) < CONVICTION_FLOOR * CAPITAL:
+        return f"il portafoglio è sotto l'{CONVICTION_FLOOR:.0%} del capitale: torna sopra per riaverla"
+    if sum(1 for p in wallet["positions"] if p.get("convinzione")) >= CONVICTION_OPEN_MAX:
+        return "hai già una convinzione aperta"
+    since = (datetime.strptime(day, "%Y-%m-%d") - timedelta(days=CONVICTION_WEEK_DAYS)).strftime("%Y-%m-%d")
+    recent = [t for t in wallet["positions"] + wallet["closed"] if t.get("convinzione") and t["opened"][:10] > since]
+    if len(recent) >= CONVICTION_PER_WEEK:
+        return f"hai già usato {CONVICTION_PER_WEEK} convinzioni negli ultimi {CONVICTION_WEEK_DAYS} giorni"
+    return ""
+
+
+def conviction_status(state: dict, wallet: dict, day: str) -> dict:
+    """What an agent needs to know about its conviction bets: whether it may use one today,
+    its limits, and how the closed ones went."""
+    prices = state.get("prices", {})
+    why = _conviction_blocked(state, wallet, day, prices)
+    since = (datetime.strptime(day, "%Y-%m-%d") - timedelta(days=CONVICTION_WEEK_DAYS)).strftime("%Y-%m-%d")
+    every = [t for t in wallet["positions"] + wallet["closed"] if t.get("convinzione")]
+    closed = [t for t in wallet["closed"] if t.get("convinzione")]
+    return {"disponibile": not why, "perche_no": why,
+            "rischio_massimo_pct": CONVICTION_MAX_RISK_PCT, "leva_massima": CONVICTION_MAX_LEVERAGE,
+            "usate_ultimi_7_giorni": sum(1 for t in every if t["opened"][:10] > since),
+            "chiuse": len(closed), "risultato_usdt": round(sum(t.get("pnl") or 0 for t in closed), 2),
+            "r_totale": round(sum(t.get("r") or 0 for t in closed), 2)}  # fmt: skip
+
+
+def _conviction_reason(order: dict) -> tuple[dict | None, str]:
+    """The conviction written in an order, checked, or why it cannot be used."""
+    c = order.get("convinzione")
+    if not c:
+        return None, ""
+    if not isinstance(c, dict) or not str(c.get("perche") or "").strip():
+        return None, "una convinzione deve dire perché, anche solo «me la sento» con il motivo"
+    try:
+        leverage = float(c.get("leva_calcolata"))
+    except (TypeError, ValueError):
+        return None, "una convinzione deve avere la leva calcolata dall'agente, un numero"
+    lo, hi = CONVICTION_LEVERAGE_RANGE
+    if not lo <= leverage <= hi:
+        return None, f"leva calcolata {leverage:g} fuori da ogni conto sensato ({lo:g}-{hi:g})"
+    return {"perche": str(c["perche"]).strip()[:300], "leva_calcolata": leverage}, ""
+
+
 def open_position(state: dict, name: str, wallet: dict, order: dict, prices: dict[str, float],
                   when: str) -> dict:  # fmt: skip
     symbol, side = str(order.get("symbol", "")).upper(), order.get("side")
@@ -187,7 +247,16 @@ def open_position(state: dict, name: str, wallet: dict, order: dict, prices: dic
         risk_pct = float(order.get("risk_pct", DEFAULT_RISK_PCT))
     except (KeyError, TypeError, ValueError):
         return _reject(name, order, "stop, target o rischio non sono numeri")
+    belief, bad = _conviction_reason(order)
+    if bad:
+        return _reject(name, order, bad)
     top, why = risk_limit(state, wallet, when[:10])
+    leverage_cap = MAX_LEVERAGE
+    if belief:
+        blocked = _conviction_blocked(state, wallet, when[:10], prices)
+        if blocked:
+            return _reject(name, order, f"convinzione non disponibile: {blocked}")
+        top, why, leverage_cap = CONVICTION_MAX_RISK_PCT, " (colpo di convinzione)", CONVICTION_MAX_LEVERAGE
     if not 0 < risk_pct <= top:
         return _reject(name, order, f"rischio {risk_pct}% fuori dai limiti (0-{top:g}%){why}")
     entry, sign = prices[symbol], 1 if side == "long" else -1
@@ -205,10 +274,10 @@ def open_position(state: dict, name: str, wallet: dict, order: dict, prices: dic
     per_unit = distance + 2 * COST * entry  # the loss at the stop, costs in and out included
     units = risk_usd / per_unit
     exposure = sum(p["units"] * prices.get(p["symbol"], p["entry"]) for p in wallet["positions"])
-    room = (MAX_LEVERAGE * value - exposure) / (1 + MAX_LEVERAGE * COST)  # the entry's cost lowers the wallet
+    room = (leverage_cap * value - exposure) / (1 + leverage_cap * COST)  # the entry's cost lowers the wallet
     if units * entry > room:
         if room < value * 0.05:
-            return _reject(name, order, f"posizioni già a {MAX_LEVERAGE:g} volte il capitale, il massimo")
+            return _reject(name, order, f"posizioni già a {leverage_cap:g} volte il capitale, il massimo")
         units = room / entry
         risk_usd = units * per_unit
     cost = units * entry * COST
@@ -219,6 +288,10 @@ def open_position(state: dict, name: str, wallet: dict, order: dict, prices: dic
                 "risk_pct": round(risk_usd / value * 100, 3), "entry_cost": cost, "funding": 0.0,
                 "opened": when, "checked": when, "funded": when,
                 "reason": str(order.get("reason", ""))[:300]}  # fmt: skip
+    if belief:
+        position |= {"convinzione": True, "perche_convinzione": belief["perche"],
+                     "leva_calcolata": belief["leva_calcolata"],
+                     "leva_vera": round(units * entry / value, 2)}  # fmt: skip
     wallet["next_id"] += 1
     wallet["positions"].append(position)
     return {"wallet": name, "event": "aperta", **position}
