@@ -86,3 +86,12 @@ continuare così, raddoppiare al massimo la cifra, oppure fermarsi. La scelta si
 
 - 29/11/2026: patto scritto. Il desk è in paper dal 27/11, 0 posizioni aperte. Esami della
   regola: E15 (perpetui di Binance), E19 (spot di Binance), E20 (Bybit).
+- 2/12/2026, condizione 4, prima verifica dalle foto dell'app (23:46). Il conto sembra sulla
+  piattaforma globale di Bybit: ci sono Futures, Options e TradFi, e la leva arriva a 100x.
+  I contratti perpetui si vedono e il modulo d'ordine è attivo; il saldo è zero, quindi
+  nessun ordine è stato provato. Il rischio: il 29/6/2026 Bybit ha annunciato che toglierà
+  poco alla volta i servizi globali ai residenti dei 29 paesi europei, Italia compresa, con
+  un preavviso; il sito europeo, bybit.eu, oggi non ha i perpetui. Se arriva il preavviso,
+  la condizione 4 cade e vale quello che dice: un altro exchange, e la regola si misura di
+  nuovo sui suoi dati. Da fare: aprire un perpetuo cripto (BTCUSDT) e cercare nelle email
+  di Bybit un avviso sul passaggio a Bybit EU.

@@ -690,3 +690,26 @@ solo («Consenti a priori e basta!»).
   (totale circa 940 KB contro un tetto di 900 KB): era così anche prima della fase A.
 - **Prossimi passi:** fase B (la regia), poi i personaggi Meshy dopo il 6/12, partendo da uno di
   prova.
+
+## Aggiornamento delle 23:55 del 2/12: la rotta per i soldi e il conto Bybit
+
+- **La domanda del proprietario:** cosa cambierei per arrivare ai soldi veri, al gioco come
+  sistema reale e al reddito passivo. Risposta data in chat, in sei punti:
+  1. ogni lavoro passa una domanda: ci avvicina ai soldi veri o a qualcuno che paga?
+  2. i pezzi mancanti del patto adesso, non a febbraio: desk contro regola, conto, esecuzione
+     vera (lo stop sta sull'exchange; all'avvio il desk confronta le sue posizioni con il
+     conto), commercialista;
+  3. un «battito» del desk con un avviso sul telefono se si ferma;
+  4. un solo tabellone, contro BTC comprato e tenuto e contro la regola rifatta;
+  5. lo studio come primo motore di soldi, con il campus come vetrina (dati finti, niente
+     segnali);
+  6. il gioco come finestra sul sistema vero: la laurea è il passaggio ai soldi veri.
+  - I conti onesti: per 1.000 € al mese netti servono 90.000-120.000 € di capitale.
+- **Il conto Bybit:** scritto nel registro di `trading-desk/PATTO-SOLDI-VERI.md`. Oggi il conto
+  vede i perpetui, ma il 29/6/2026 Bybit ha annunciato che toglierà poco alla volta i servizi
+  globali ai residenti europei, e bybit.eu non ha i perpetui.
+- **In attesa del sì del proprietario, per domani dopo le 9:30:**
+  - il controllo «desk contro regola», con le prove;
+  - il battito con l'avviso;
+  - il file della rotta accanto a `MONDO.md`;
+  - un piano B per l'exchange.
