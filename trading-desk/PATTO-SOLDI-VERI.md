@@ -31,7 +31,9 @@ Servono **tutte** queste condizioni. Ne manca una: si resta in paper.
    toccato il suo fermo del 25% di calo. Il conto si fa quel giorno e si scrive qui.
 3. **Il desk fa quello che dice la regola.** Le operazioni fatte dal desk in paper
    coincidono con quelle che la regola rifatta avrebbe fatto negli stessi giorni, salvo
-   differenze spiegate una per una. Questo controllo oggi non esiste: va costruito.
+   differenze spiegate una per una. Il controllo c'è dal 3/12/2026
+   (`research/desk_contro_regola.py`): gira sul PC e scrive ogni differenza con il suo
+   motivo.
 4. **Il conto.** Va verificato che dal conto italiano del proprietario su Bybit si possano
    usare i contratti perpetui. Se non si può, il patto resta fermo finché non si sceglie
    un altro exchange, e su quello la regola va misurata di nuovo.
@@ -77,7 +79,8 @@ continuare così, raddoppiare al massimo la cifra, oppure fermarsi. La scelta si
 
 ## Cosa manca oggi, in ordine
 
-1. Il controllo «desk contro regola» (condizione 3).
+1. Far girare sul PC il controllo «desk contro regola» (condizione 3): la prima volta
+   adesso, poi ogni settimana, leggendo le differenze.
 2. La verifica del conto Bybit e delle chiavi (condizioni 4 e 5): la fa il proprietario.
 3. L'esecuzione vera dei perpetui, con le sue prove (condizione 6).
 4. Un consiglio del commercialista su come si dichiarano i guadagni e le perdite.
@@ -95,3 +98,7 @@ continuare così, raddoppiare al massimo la cifra, oppure fermarsi. La scelta si
   la condizione 4 cade e vale quello che dice: un altro exchange, e la regola si misura di
   nuovo sui suoi dati. Da fare: aprire un perpetuo cripto (BTCUSDT) e cercare nelle email
   di Bybit un avviso sul passaggio a Bybit EU.
+- 3/12/2026: costruiti il controllo «desk contro regola» (`research/desk_contro_regola.py`,
+  condizione 3) e il battito con l'avviso sul telefono (`DESK_PERPS_HEARTBEAT_URL`, vedi il
+  README). Su dati finti, con il desk che segue la regola, il controllo trova zero
+  differenze. Sui dati veri va lanciato dal PC: il cloud non raggiunge Bybit.

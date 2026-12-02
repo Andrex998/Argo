@@ -736,6 +736,31 @@ Da sapere:
 - La pagina live riceve i dati dei perpetui come documenti a parte: `perps_account`,
   `perps_feed`, `perps_curve`, `perps_book`.
 
+### Desk contro regola (condizione 3 del patto)
+
+`research/desk_contro_regola.py` controlla se il desk dei perpetui fa quello che dice la
+regola. Rifà la regola (`research/perps.py`, con le impostazioni del `.env`) sugli stessi
+giorni e sui dati pubblici di Bybit, poi confronta le operazioni per moneta, lato e
+candela d'entrata:
+
+- **uguali**: con le due uscite una accanto all'altra;
+- **solo nel desk**: perché la regola non è entrata. Era già dentro, era in pausa dopo
+  una perdita, aveva già 5 posizioni, oppure si dice cosa mostrano i dati a quella
+  chiusura;
+- **solo nella regola**: perché il desk non è entrato, dal suo stato e da quello che ha
+  scritto nel diario. Per esempio era fermo, era già dentro, oppure «scartato: ...».
+
+Una differenza senza motivo è segnata «da guardare»: il patto vuole ogni differenza
+spiegata. Si lancia sul PC, dove c'è il database del desk e Bybit risponde:
+
+```
+uv run --frozen python research/desk_contro_regola.py
+```
+
+Il controllo legge e basta: non cambia niente nel desk e non manda ordini. Il resoconto
+va in `data/desk-contro-regola.md`, e a schermo resta l'esito in una riga. Con
+`--dal AAAA-MM-GG` parte da un altro giorno.
+
 ## Radar: il filtro per le memecoin
 
 `desk radar <contract address>` è il motore di ARGO // RADAR portato in Python. Legge

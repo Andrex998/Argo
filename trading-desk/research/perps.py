@@ -274,7 +274,8 @@ def replay(data: dict, setup: Setup, start: int, end: int) -> dict:
         net = pnl - fee - p.fees - p.funding
         trades.append(
             {"symbol": p.symbol, "side": p.side, "entry_ts": p.entry_ts, "exit_ts": when,
-             "pnl": net, "r": net / (p.risk * p.qty), "reason": reason}
+             "entry": p.entry, "exit": price, "pnl": net, "r": net / (p.risk * p.qty),
+             "reason": reason}
         )  # fmt: skip
         if net < 0:
             cooldowns[p.symbol] = when + cfg.cooldown_hours * 3600
