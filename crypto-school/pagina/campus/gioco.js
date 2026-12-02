@@ -42,6 +42,26 @@
     scettico: { titolo: "Il revisore", casa: "Casa della Civetta", motto: "Quante prove hai contato?",
       chi: "Pignolo e un po' antipatico, per mestiere: cerca il difetto in ogni idea prima che costi soldi veri." },
   };
+  // the temperament of each character, as MONDO.md and the persona files describe it: it shapes how they
+  // live and talk, never what they risk
+  const ANIMA = {
+    preside: { segno: "Leone", glifo: "\u264C", nato: "8 agosto", pregi: "guida con calma, fa le domande giuste, ironico", difetti: "orgoglioso, vuole l'ultima parola",
+      felice: "un allievo che trova da solo il suo errore", nervoso: "le scuse al posto dei numeri", abitudini: "primo in sala riunioni, caffè nero alle 6:30" },
+    falco: { segno: "Ariete", glifo: "\u2648", nato: "3 aprile", pregi: "rapido, deciso, coraggioso", difetti: "impulsivo, vuole recuperare subito",
+      felice: "una rottura pulita con il volume", nervoso: "aspettare, il mercato che va di lato", abitudini: "sveglio prima di tutti, caffè in piedi" },
+    tartaruga: { segno: "Toro", glifo: "\u2649", nato: "12 maggio", pregi: "paziente, costante, umile", difetti: "testarda, lenta a cambiare idea",
+      felice: "un trend lungo che continua, una tazza di tè", nervoso: "chi cambia idea per una notizia", abitudini: "tè verde, biblioteca, a letto presto" },
+    spazzino: { segno: "Scorpione", glifo: "\u264F", nato: "9 novembre", pregi: "freddo nel panico, intuito", difetti: "sospettoso, rancoroso",
+      felice: "comprare quando tutti sono costretti a vendere", nervoso: "chi vende perché sa qualcosa", abitudini: "di notte quando il mercato crolla, poche parole in mensa" },
+    ragioniere: { segno: "Vergine", glifo: "\u264D", nato: "7 settembre", pregi: "preciso, onesto con i conti", difetti: "pignolo, lento a decidere",
+      felice: "un conto che torna al centesimo", nervoso: "i rendimenti troppo belli", abitudini: "registro sempre aggiornato, calcolatrice in tasca" },
+    guardiano: { segno: "Cancro", glifo: "\u264B", nato: "1 luglio", pregi: "protettivo, leale", difetti: "ansioso, a volte frena troppo",
+      felice: "una notte senza allarmi", nervoso: "tutti long sulla stessa scommessa", abitudini: "il giro del campus la sera" },
+    cronista: { segno: "Gemelli", glifo: "\u264A", nato: "2 giugno", pregi: "curioso, racconta bene", difetti: "dispersivo, parla troppo",
+      felice: "una notizia vera prima degli altri", nervoso: "i titoli senza fonte", abitudini: "giornali all'alba, sempre al telefono" },
+    scettico: { segno: "Acquario", glifo: "\u2652", nato: "13 febbraio", pregi: "indipendente, smaschera gli errori", difetti: "bastian contrario, freddo",
+      felice: "trovare il difetto prima che costi soldi", nervoso: "il «questa volta è diverso»", abitudini: "biblioteca fino a tardi, pranzo da solo" },
+  };
   // the banner shown when the school changes mode; the line under it is life.modeDetail
   const MODE_CARD = {
     vita: { title: "La vita del campus", tone: "gold" },
@@ -167,6 +187,10 @@
 .cp-g-cx-house img{height:34px;width:auto}
 .cp-g-cx-motto{margin:0;padding-left:14px;border-left:2px solid var(--cxl,#e9c877);font:italic 400 1.05rem/1.45 var(--font-read);color:#efe5cd}
 .cp-g-cx-who{margin:0;font:400 .95rem/1.55 var(--font-read);color:#d7d0bf}
+.cp-g-traits{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr);gap:6px 12px;margin:0;font:400 .9rem/1.4 var(--font-read)}
+.cp-g-traits dt{color:#aea58f}.cp-g-traits dd{margin:0;color:#e8e0cb}
+.cp-g-sign{display:inline-flex;align-items:center;gap:8px;font:600 1rem var(--font-read);color:var(--cxl,#e9c877)}
+.cp-g-sign b{font:400 1.35rem/1 var(--font-read)}
 .cp-g-panel{border:1px solid rgba(233,200,119,.28);background:rgba(4,9,11,.55);border-radius:10px;padding:12px 14px;display:grid;gap:9px;backdrop-filter:blur(4px)}
 .cp-g-panel h3{margin:0;font:700 .7rem/1 var(--font-head);letter-spacing:.28em;text-transform:uppercase;color:#e9c877}
 .cp-g-row{display:flex;justify-content:space-between;gap:12px;font:400 .9rem/1.35 var(--font-read);color:#e8e0cb}
@@ -512,6 +536,19 @@
     const house = el("p", "cp-g-cx-house");
     house.append(picture(null, STEMMA(k), ""), document.createTextNode(P.casa));
     card.append(house, el("blockquote", "cp-g-cx-motto", { text: `«${P.motto}»` }), el("p", "cp-g-cx-who", { text: P.chi }));
+    const A = ANIMA[k];
+    if (A) {
+      const soul = el("div", "cp-g-panel");
+      soul.appendChild(el("h3", null, { text: "Il carattere" }));
+      const sign = el("p", "cp-g-sign");
+      sign.append(el("b", null, { text: A.glifo + "\uFE0E", "aria-hidden": "true" }), document.createTextNode(`${A.segno} · compleanno il ${A.nato}`));
+      const dl = el("dl", "cp-g-traits");
+      for (const [label, value] of [["Pregi", A.pregi], ["Difetti", A.difetti], ["Lo rende felice", A.felice], ["Lo innervosisce", A.nervoso], ["Abitudini", A.abitudini]]) {
+        dl.append(el("dt", null, { text: label }), el("dd", null, { text: U.cap(value) }));
+      }
+      soul.append(sign, dl, el("p", "cp-g-note", { text: "Il carattere decide come vive e come parla, mai quanto rischia: quello lo decidono le regole e il motore." }));
+      card.appendChild(soul);
+    }
     // now
     const now = el("div", "cp-g-panel");
     now.appendChild(el("h3", null, { text: "Adesso" }));
@@ -943,7 +980,7 @@
     get cinemaOn() { return S.cinema; },
     get titleOpen() { return !!S.title; },
     get codexOpen() { return !!S.codex; },
-    PERSONA,
+    PERSONA, ANIMA,
     _state: S,
     _banner: modeBanner,
   };

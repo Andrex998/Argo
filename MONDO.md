@@ -6,7 +6,8 @@ difetti, un umore che cambia con com'è andata la giornata. Vive con naturalezza
 centro del progetto comune: imparare il trading, laurearsi e fare soldi insieme.
 
 Questo file è la rotta. Ogni chat lo legge prima di lavorare sul mondo, insieme all'ultimo
-file in `.claude/sessioni/`. È una proposta del 2/12/2026: il proprietario può cambiarla.
+file in `.claude/sessioni/`. Scritta il 2/12/2026; il proprietario ha approvato i segni lo
+stesso giorno.
 
 ## Le due regole d'oro
 
@@ -30,8 +31,8 @@ file in `.claude/sessioni/`. È una proposta del 2/12/2026: il proprietario può
 
 ## Chi abita il mondo
 
-I segni sono una proposta, scelta per somigliare al mestiere di ognuno. Il compleanno di
-ciascuno cade nel periodo del suo segno: ogni compleanno è un evento nel campus.
+I segni, approvati dal proprietario il 2/12/2026, somigliano al mestiere di ognuno. Il
+compleanno di ciascuno cade nel periodo del suo segno: ogni compleanno è un evento nel campus.
 
 | Personaggio | Dove | Segno | Pregi | Difetti |
 | --- | --- | --- | --- | --- |
@@ -45,7 +46,7 @@ ciascuno cade nel periodo del suo segno: ogni compleanno è un evento nel campus
 | Scettico | Scuola Cripto | Acquario | indipendente, smaschera gli errori | bastian contrario, freddo |
 | Macro | Forex, poi Cripto dal 5/1 | Sagittario | visione larga, entusiasmo | si innamora delle sue storie |
 | Tecnico | Forex, poi Cripto dal 5/1 | Capricorno | metodo, disciplina | rigido, poco elastico |
-| Studente delle memecoin | Desk memecoin | Pesci | istinto, fantasia | si lascia trascinare dalle mode |
+| La Volpe, lo studente delle memecoin | Desk memecoin | Pesci | istinto, fantasia | si lascia trascinare dalle mode |
 
 Sagittario, Capricorno e Acquario cadono durante l'anno di scuola: i compleanni del
 Macro (dicembre), del Tecnico (gennaio) e dello Scettico (febbraio) si festeggiano nel
@@ -54,6 +55,19 @@ campus.
 ## La scheda dell'anima
 
 Ogni personaggio ha una scheda, accanto al quaderno che esiste già (`memoria/<chi>`).
+
+**Dove sta oggi la parte fissa (fatto il 2/12/2026):**
+- la sezione «Il tuo carattere» nei file che le sessioni leggono quando fanno parlare gli
+  agenti:
+  - Scuola Cripto: `crypto-school/preside.md` e `crypto-school/agenti/*.md`;
+  - forex: `fx-school/allievi/macro.md` e `tecnico.md`;
+  - la Volpe: `memecoin-desk/studente/PROCEDURA.md`;
+- `ANIMA` in `crypto-school/pagina/campus/gioco.js`, che la mostra nella scheda «I
+  personaggi» del campus.
+
+I compleanni: Preside 8/8, Falco 3/4, Tartaruga 12/5, Spazzino 9/11, Ragioniere 7/9,
+Guardiano 1/7, Cronista 2/6, Scettico 13/2, Macro 18/12, Tecnico 9/1, Volpe 1/3. Se un
+carattere cambia, va cambiato in tutti e due i posti.
 
 - **Ciò che non cambia:**
   - segno e compleanno;
@@ -91,8 +105,9 @@ Ogni personaggio ha una scheda, accanto al quaderno che esiste già (`memoria/<c
 ## Le fasi
 
 **Fase 1, fino alla laurea del 21/2/2027: il mondo privato, completo.**
-1. Il proprietario conferma o cambia i segni.
-2. Le schede dell'anima nel database, visibili nella scheda «I personaggi» del campus.
+1. ~~Il proprietario conferma o cambia i segni.~~ Fatto il 2/12/2026.
+2. ~~Le schede dell'anima, visibili nella scheda «I personaggi» del campus.~~ Fatto il
+   2/12/2026, nei file dei personaggi e nel campus (versione 11 della pagina).
 3. La riunione del mattino scrive anche la giornata e i rapporti di ognuno: poche righe in
    più nella sessione che già gira.
 4. `life.js` usa segno, umore, energia e rapporti.
@@ -130,5 +145,7 @@ gioco.
 
 ## Il prossimo passo
 
-Fase 1, punto 1: il proprietario conferma o cambia i segni. Poi la chat attiva scrive le
-schede dell'anima e le mostra nella scheda «I personaggi» del campus.
+Fase 1, punto 3: la riunione del mattino scrive anche la giornata di ognuno (due righe con
+i fatti veri), l'energia e i rapporti. Va in `crypto-school/PROCEDURA.md`, come poche righe in
+più, in un documento nuovo del database (per esempio `vita/<data>`). Poi il campus lo
+mostra. È un lavoro leggero: farlo fuori dagli orari delle scuole.
