@@ -5,7 +5,7 @@
 .mt5 {
   --t-bg: #0c1117; --t-panel: #121922; --t-head: #18212c; --t-line: #243140; --t-grid: #1c2733;
   --t-fg: #d3dbe4; --t-dim: #8696a8; --t-up: #26c281; --t-down: #ff5c5c; --t-sel: #1f4f8f;
-  --t-macro: #ffb020; --t-tecnico: #3ec7ff; --t-ref: #5d6b7b;
+  --t-macro: #ffb020; --t-tecnico: #3ec7ff; --t-lotto: #b7e35a; --t-ref: #5d6b7b;
   --t-ui: "Segoe UI", Tahoma, system-ui, sans-serif; --t-num: "Roboto Mono", "Consolas", ui-monospace, monospace;
   background: var(--t-bg); color: var(--t-fg); font: 13px/1.4 var(--t-ui); border-radius: 8px;
   border: 1px solid var(--t-line); overflow: hidden; color-scheme: dark;
@@ -49,7 +49,7 @@
 .mt5-legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 10px 8px; font-size: 12px; color: var(--t-dim); }
 .mt5-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .mt5-legend span::before { content: ""; width: 14px; height: 2px; background: currentColor; }
-.mt5-legend .k-macro { color: var(--t-macro); } .mt5-legend .k-tecnico { color: var(--t-tecnico); }
+.mt5-legend .k-macro { color: var(--t-macro); } .mt5-legend .k-tecnico { color: var(--t-tecnico); } .mt5-legend .k-lotto { color: var(--t-lotto); }
 .mt5-legend .k-ref { color: var(--t-ref); } .mt5-legend .k-ref::before { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); }
 .mt5-toolbox { border-top: 1px solid var(--t-line); }
 .mt5-tabs { display: flex; flex-wrap: wrap; gap: 1px; background: var(--t-head); border-bottom: 1px solid var(--t-line); padding: 0 6px; }
@@ -74,10 +74,10 @@
 <div class="mt5" id="terminale">
   <header class="mt5-bar">
     <div class="mt5-brand"><span class="mt5-logo" aria-hidden="true">MS</span>Terminale · Mini Scuola Forex</div>
-    <div class="mt5-clock">Prezzi della lezione: <b data-draw="ora" class="dash-skeleton">—</b> (ora italiana) · conti da 10.000 USD finti · leva massima 1:10</div>
+    <div class="mt5-clock">Prezzi della lezione: <b data-draw="ora" class="dash-skeleton">—</b> (ora italiana) · conti da 10.000 USD finti</div>
   </header>
 
-  <p class="mt5-lead" id="sintesi">Il Macro è a <b data-draw="pat-macro" class="dash-skeleton" data-source="conti" data-field="patrimonio" data-where="allievo=Macro">—</b> USD (<b data-draw="rend-macro" class="dash-skeleton" data-source="conti" data-field="rendimento_pct" data-where="allievo=Macro">—</b>% dall'inizio), posizioni aperte: <b data-draw="pos-macro" class="dash-skeleton" data-source="conti" data-field="posizioni" data-where="allievo=Macro">—</b>. Il Tecnico è a <b data-draw="pat-tecnico" class="dash-skeleton" data-source="conti" data-field="patrimonio" data-where="allievo=Tecnico">—</b> USD (<b data-draw="rend-tecnico" class="dash-skeleton" data-source="conti" data-field="rendimento_pct" data-where="allievo=Tecnico">—</b>%), posizioni aperte: <b data-draw="pos-tecnico" class="dash-skeleton" data-source="conti" data-field="posizioni" data-where="allievo=Tecnico">—</b>.</p>
+  <p class="mt5-lead" id="sintesi">Il Macro è a <b data-draw="pat-macro" class="dash-skeleton" data-source="conti" data-field="patrimonio" data-where="allievo=Macro">—</b> USD (<b data-draw="rend-macro" class="dash-skeleton" data-source="conti" data-field="rendimento_pct" data-where="allievo=Macro">—</b>% dall'inizio), posizioni aperte: <b data-draw="pos-macro" class="dash-skeleton" data-source="conti" data-field="posizioni" data-where="allievo=Macro">—</b>. Il Tecnico è a <b data-draw="pat-tecnico" class="dash-skeleton" data-source="conti" data-field="patrimonio" data-where="allievo=Tecnico">—</b> USD (<b data-draw="rend-tecnico" class="dash-skeleton" data-source="conti" data-field="rendimento_pct" data-where="allievo=Tecnico">—</b>%), posizioni aperte: <b data-draw="pos-tecnico" class="dash-skeleton" data-source="conti" data-field="posizioni" data-where="allievo=Tecnico">—</b>. Il conto Lotto 1, che copia le loro operazioni a 1 lotto, è a <b data-draw="pat-lotto" class="dash-skeleton" data-source="conti" data-field="patrimonio" data-where="allievo=Lotto 1">—</b> USD (<b data-draw="rend-lotto" class="dash-skeleton" data-source="conti" data-field="rendimento_pct" data-where="allievo=Lotto 1">—</b>%).</p>
 
   <div class="mt5-grid">
     <section class="mt5-panel" id="osservazione-mercato">
@@ -92,11 +92,11 @@
     </section>
 
     <section class="mt5-panel" id="grafico">
-      <h2 class="mt5-ptitle">Patrimonio · Macro e Tecnico · D1</h2>
+      <h2 class="mt5-ptitle">Patrimonio · Macro, Tecnico e Lotto 1 · D1</h2>
       <div class="mt5-chartwrap">
-        <div class="mt5-chartbox dash-skeleton" data-draw="curve" data-source="equity" role="img" aria-label="Il patrimonio di Macro e Tecnico a fine giornata, in USD"></div>
+        <div class="mt5-chartbox dash-skeleton" data-draw="curve" data-source="equity" role="img" aria-label="Il patrimonio di Macro, Tecnico e del conto Lotto 1 a fine giornata, in USD"></div>
       </div>
-      <div class="mt5-legend"><span class="k-macro">Macro</span><span class="k-tecnico">Tecnico</span><span class="k-ref">capitale iniziale 10.000 USD</span></div>
+      <div class="mt5-legend"><span class="k-macro">Macro</span><span class="k-tecnico">Tecnico</span><span class="k-lotto">Lotto 1</span><span class="k-ref">capitale iniziale 10.000 USD</span></div>
     </section>
   </div>
 
@@ -147,9 +147,10 @@
     <dl>
       <dt>Volume</dt><dd>In lotti, come su MetaTrader: 1 lotto = 100.000 unità della valuta base; per l'oro 100 once. L'ETF dell'argento (SLV) è in azioni.</dd>
       <dt>Rischio</dt><dd>Quanti dollari perde l'operazione se tocca lo stop. La regola della scuola: di norma l'1% del conto, al massimo il 2%.</dd>
-      <dt>Margine</dt><dd>Il valore delle posizioni diviso 10, perché la leva massima della scuola è 1:10. Il livello margine è il patrimonio diviso il margine.</dd>
+      <dt>Margine</dt><dd>Per Macro e Tecnico, il valore delle posizioni diviso 10, perché la leva massima della scuola è 1:10; per Lotto 1, la leva del broker. Il livello margine è il patrimonio diviso il margine.</dd>
       <dt>Profitto</dt><dd>In dollari, chiudendo adesso al prezzo della lezione meno metà spread, come fa il motore.</dd>
       <dt>Calo massimo</dt><dd>La discesa più ampia del patrimonio da un suo massimo, in percentuale.</dd>
+      <dt>Lotto 1</dt><dd>Un terzo conto da 10.000 USD finti che copia ogni operazione del Macro e del Tecnico (stesso prezzo, stop e target) a 1 lotto, con le regole di un broker europeo: leva 1:30 sulle valute, 1:20 sull'oro, 1:5 sull'argento; se il margine non basta la copia non si apre, sotto il 50% di livello margine chiude tutto (stop out), e il saldo non va sotto zero. Mostra cosa succederebbe rischiando molto di più.</dd>
       <dt>Soldi</dt><dd>Finti. I prezzi sono veri; il terminale si aggiorna dopo ogni lezione del mattino.</dd>
     </dl>
   </details>
@@ -221,6 +222,8 @@ window.mt5 = (() => {
   dash.draw('pos-macro', cell('posizioni', 'Macro', (v) => M.num(v)));
   dash.draw('pat-tecnico', cell('patrimonio', 'Tecnico', M.money));
   dash.draw('rend-tecnico', cell('rendimento_pct', 'Tecnico', M.pct, true));
+  dash.draw('pat-lotto', cell('patrimonio', 'Lotto 1', M.money));
+  dash.draw('rend-lotto', cell('rendimento_pct', 'Lotto 1', M.pct, true));
   dash.draw('pos-tecnico', cell('posizioni', 'Tecnico', (v) => M.num(v)));
   dash.draw('ora', (el) => {
     const s = dash.data('posizioni');
@@ -317,7 +320,7 @@ window.mt5 = (() => {
 (() => {
   const M = window.mt5;
   const START = 10000; // the capital each account started with
-  const SERIES = [['Macro', 'var(--t-macro)'], ['Tecnico', 'var(--t-tecnico)']];
+  const SERIES = [['Macro', 'var(--t-macro)'], ['Tecnico', 'var(--t-tecnico)'], ['Lotto 1', 'var(--t-lotto)']];
   dash.draw('curve', (box) => {
     const s = dash.data('equity');
     if (s.status === 'loading') return;
@@ -337,7 +340,7 @@ window.mt5 = (() => {
     const pad = Math.max(5, (hi - lo) * 0.2);
     const y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice(5).range([h - m.b, m.t]);
     const svg = d3.select(box).append('svg').attr('width', w).attr('height', h).attr('role', 'img')
-      .attr('aria-label', 'Patrimonio a fine giornata di Macro e Tecnico, in USD');
+      .attr('aria-label', 'Patrimonio a fine giornata di Macro, Tecnico e Lotto 1, in USD');
     svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line')
       .attr('x1', m.l).attr('x2', w - m.r).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
     const ya = svg.append('g').attr('class', 'axis').attr('transform', `translate(${w - m.r},0)`)

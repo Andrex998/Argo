@@ -85,6 +85,24 @@ Le fa rispettare il motore:
 - sabato, domenica, Natale e Capodanno niente operazioni;
 - un ordine su SLV aspetta l'apertura di New York.
 
+## Il conto «Lotto 1»
+
+Dal 2/12/2026, su richiesta del proprietario, il motore tiene anche un terzo conto da
+10.000 USD finti ([lotto1.py](lotto1.py)). Copia ogni operazione del Macro e del Tecnico
+(stesso mercato, lato, entrata, stop, target e uscita) a **1 lotto**: 100.000 unità della
+valuta base, 100 once d'oro, 100 azioni di SLV. Segue le regole di un broker europeo per i
+clienti al dettaglio:
+- leva 1:30 sulle valute, 1:20 sull'oro, 1:5 su SLV: se il margine non basta, la copia
+  non si apre;
+- sotto il 50% di livello margine chiude tutto (stop out);
+- il saldo non va mai sotto zero.
+
+Mostra cosa succederebbe con una dimensione da 10 a 40 volte quella della scuola, senza
+cambiare i conti e le regole degli allievi. Si aggiorna da solo a ogni `mark` ed `execute`
+e si vede nel [terminale](https://claude.ai/artifact/PjmsDNtCGKFRLuk6Bu6oVb). Le operazioni
+chiuse prima del 2/12 sono copiate con i loro prezzi d'entrata e d'uscita. Lo stop out si
+controlla ai prezzi letti dal motore, non a ogni tick.
+
 ## Costi e come fermarla
 
 Ogni giornata usa l'abbonamento Claude, come i desk di trading: il primo giorno è durato
