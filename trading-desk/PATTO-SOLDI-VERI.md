@@ -36,7 +36,8 @@ Servono **tutte** queste condizioni. Ne manca una: si resta in paper.
    motivo.
 4. **Il conto.** Va verificato che dal conto italiano del proprietario su Bybit si possano
    usare i contratti perpetui. Se non si può, il patto resta fermo finché non si sceglie
-   un altro exchange, e su quello la regola va misurata di nuovo.
+   un altro exchange, e su quello la regola va misurata di nuovo. Il piano B è in
+   `PIANO-B-EXCHANGE.md`: prima Kraken, poi OKX Europa.
 5. **Le chiavi.** Solo di trading, con i prelievi disattivati. Stanno solo nel file `.env`
    del PC.
 6. **L'esecuzione vera.** Oggi il desk dei perpetui sa solo simulare. La parte che manda
@@ -102,3 +103,9 @@ continuare così, raddoppiare al massimo la cifra, oppure fermarsi. La scelta si
   condizione 3) e il battito con l'avviso sul telefono (`DESK_PERPS_HEARTBEAT_URL`, vedi il
   README). Su dati finti, con il desk che segue la regola, il controllo trova zero
   differenze. Sui dati veri va lanciato dal PC: il cloud non raggiunge Bybit.
+- 3/12/2026: scritto il piano B per l'exchange (`PIANO-B-EXCHANGE.md`), per il caso che
+  Bybit tolga i perpetui. Prima scelta Kraken, seconda OKX Europa. Se le regole europee
+  portano la leva massima a 2, al desk basta: fa le stesse operazioni con più margine
+  fermo. Su qualsiasi exchange europeo il desk va adattato (USD o USDC invece di USDT,
+  open interest per la regola C, funding) e la regola va misurata di nuovo sui suoi dati.
+  Oggi non cambia niente.

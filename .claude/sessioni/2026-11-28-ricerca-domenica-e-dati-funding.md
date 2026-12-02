@@ -772,3 +772,28 @@ solo («Consenti a priori e basta!»).
   rischio fisso dell'1,5%. Il Falco degli esami non ha il filtro e usa un rischio dell'1%
   scalato con la volatilità. Il controllo confronta il desk con le sue regole.
 - **Prove:** 462 nel desk, 108 nella scuola; ruff pulito.
+
+## Aggiornamento di notte, 3/12: il piano B per l'exchange
+
+- **La nota:** `trading-desk/PIANO-B-EXCHANGE.md`, linkata dalla condizione 4 del patto e
+  dal suo registro. Oggi non cambia niente: il desk resta in paper su Bybit.
+- **Prima scelta Kraken** (MiFID II, Cipro, perpetui per l'Europa dal 20/5/2025). È l'unico
+  exchange autorizzato con anni di storia sugli stessi contratti, alcuni dal 22/3/2022.
+  Almeno 22 monete del desk su 34. **Seconda OKX Europa** (X-Perps a 5 anni dal 15/4/2026,
+  18 monete confermate, poca storia).
+- **Le regole europee:**
+  - l'ESMA (24/2/2026) mette i perpetui veri sotto le regole sui CFD, quindi in Italia la
+    leva per i privati può scendere a 2;
+  - con il codice del desk, al massimo 5 posizioni piene tengono fermo il 55% del capitale
+    a leva 3 e l'82,5% a leva 2: stesse operazioni; sotto circa 1,7 non basta più;
+  - l'USDT esce dall'Europa entro l'8/1/2027.
+- **Da adattare se si passa:**
+  - `PERPS_QUOTE` e i nomi `BTC/USDT:USDT`;
+  - la regola C (ccxt non legge lo storico dell'open interest di Kraken);
+  - il funding orario (il desk conta 8 ore fuori da Bybit);
+  - `bybit_esame.py` e `desk_contro_regola.py`.
+- **Non verificato:** quanta storia dà l'API di Kraken; la leva per un cliente italiano.
+  Dal cloud Kraken non risponde (ccxt: NetworkError; il recupero delle pagine: host non
+  trovato). Va provato dal PC.
+- **Proposta aperta al proprietario:** un secondo desk dei perpetui in paper su Kraken,
+  accanto a quello su Bybit, per non perdere tempo se arriva il preavviso.
