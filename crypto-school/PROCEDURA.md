@@ -342,7 +342,9 @@ vedere gli altri".
 Lancia **nello stesso messaggio** cinque agenti (strumento Agent, tipo general-purpose,
 modello `sonnet`): Falco, Tartaruga, Spazzino, Ragioniere e Guardiano. Così lavorano
 insieme e nessuno legge gli altri. Nel messaggio di ciascuno metti:
-1. **Chi è.** Legge e segue il suo file, `crypto-school/agenti/<chi>.md`.
+1. **Chi è.** Legge e segue il suo file, `crypto-school/agenti/<chi>.md`. Il carattere
+   (`CARATTERI.md`) qui non si legge e non va nel messaggio: ordini, previsioni e rischio
+   vengono dalla sua regola e dai numeri (la prima regola d'oro di `MONDO.md`).
 2. **Il giorno.** Data, numero del giorno, tipo, tema, miti della settimana.
 3. **Cosa legge:**
    - il suo contesto, `LAVORO/contesto-<chi>.json`;

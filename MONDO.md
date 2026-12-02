@@ -17,6 +17,10 @@ stesso giorno.
    - **Il banco:** dimensione delle posizioni, leva, stop e limiti di rischio non dipendono
      mai dal mondo. Li decidono le regole e il motore. Anche la «convinzione» della Scuola
      Cripto resta dentro i limiti che il motore controlla.
+   - **In pratica:** il carattere sta in `CARATTERI.md` e non si legge mai quando un
+     personaggio scrive ordini, previsioni, voti o limiti di rischio. Nel portafoglio a
+     giudizio è l'agente a scegliere rischio e stop, dentro i limiti del motore: lì il
+     carattere non deve entrare. Lo ha deciso il proprietario il 2/12/2026.
    - **Il perché:** lo scopo è arrivare ai soldi veri con il patto in
      `trading-desk/PATTO-SOLDI-VERI.md`. Il segno zodiacale non prevede i mercati: è
      carattere, non segnale. Se entrasse nei numeri, i risultati sarebbero rumore e un anno
@@ -56,14 +60,15 @@ campus.
 
 Ogni personaggio ha una scheda, accanto al quaderno che esiste già (`memoria/<chi>`).
 
-**Dove sta oggi la parte fissa (fatto il 2/12/2026):**
-- la sezione «Il tuo carattere» nei file che le sessioni leggono quando fanno parlare gli
-  agenti:
-  - Scuola Cripto: `crypto-school/preside.md` e `crypto-school/agenti/*.md`;
-  - forex: `fx-school/allievi/macro.md` e `tecnico.md`;
-  - la Volpe: `memecoin-desk/studente/PROCEDURA.md`;
+**Dove sta oggi la parte fissa:**
+- `CARATTERI.md`, una sezione per personaggio, con le regole su quando si legge;
 - `ANIMA` in `crypto-school/pagina/campus/gioco.js`, che la mostra nella scheda «I
   personaggi» del campus.
+
+Il 2/12/2026 la parte fissa era nata dentro i file di lavoro dei personaggi
+(`crypto-school/preside.md`, `crypto-school/agenti/*.md`, `fx-school/allievi/*.md`,
+`memecoin-desk/studente/PROCEDURA.md`). Quei file si leggono anche quando si scrivono gli
+ordini, quindi la sera stessa il proprietario ha deciso di spostarla in `CARATTERI.md`.
 
 I compleanni: Preside 8/8, Falco 3/4, Tartaruga 12/5, Spazzino 9/11, Ragioniere 7/9,
 Guardiano 1/7, Cronista 2/6, Scettico 13/2, Macro 18/12, Tecnico 9/1, Volpe 1/3. Se un
@@ -107,9 +112,9 @@ carattere cambia, va cambiato in tutti e due i posti.
 **Fase 1, fino alla laurea del 21/2/2027: il mondo privato, completo.**
 1. ~~Il proprietario conferma o cambia i segni.~~ Fatto il 2/12/2026.
 2. ~~Le schede dell'anima, visibili nella scheda «I personaggi» del campus.~~ Fatto il
-   2/12/2026, nei file dei personaggi e nel campus (versione 11 della pagina).
+   2/12/2026, in `CARATTERI.md` e nel campus (versione 11 della pagina).
 3. La riunione del mattino scrive anche la giornata e i rapporti di ognuno: poche righe in
-   più nella sessione che già gira.
+   più nella sessione che già gira, a ordini chiusi, leggendo `CARATTERI.md`.
 4. `life.js` usa segno, umore, energia e rapporti.
 5. Il 5/1 il Macro e il Tecnico entrano nel campus (`crypto-school/FUSIONE.md`), con i loro
    dormitori e i loro stemmi.
@@ -147,5 +152,6 @@ gioco.
 
 Fase 1, punto 3: la riunione del mattino scrive anche la giornata di ognuno (due righe con
 i fatti veri), l'energia e i rapporti. Va in `crypto-school/PROCEDURA.md`, come poche righe in
-più, in un documento nuovo del database (per esempio `vita/<data>`). Poi il campus lo
+più dopo che gli ordini sono chiusi (è l'unico passo che legge `CARATTERI.md`), in un documento
+nuovo del database (per esempio `vita/<data>`). Poi il campus lo
 mostra. È un lavoro leggero: farlo fuori dagli orari delle scuole.

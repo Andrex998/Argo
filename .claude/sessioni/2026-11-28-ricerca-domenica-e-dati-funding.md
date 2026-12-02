@@ -676,8 +676,16 @@ solo («Consenti a priori e basta!»).
   nei file che gli agenti leggono anche quando scrivono gli ordini a giudizio
   (`crypto-school/PROCEDURA.md` §5). Lì scelgono `risk_pct`, stop e convinzione, e il testo
   invita il carattere a vedersi «nelle scelte». Proposta: per gli ordini il carattere non va
-  letto, così il confronto regola-giudizio resta pulito. Non ho cambiato niente: aspetto il
-  suo sì.
+  letto, così il confronto regola-giudizio resta pulito.
+- **Il proprietario ha detto sì (23:20).** Fatto prima della riunione delle 06:30:
+  - le 11 sezioni «Il tuo carattere» sono spostate in `CARATTERI.md`, nella radice, con le
+    regole su quando si legge: solo per la vita del campus e per parlare, a ordini chiusi;
+  - i file di lavoro (`crypto-school/preside.md`, `crypto-school/agenti/*.md`,
+    `fx-school/allievi/macro.md` e `tecnico.md`, `memecoin-desk/studente/PROCEDURA.md`) sono
+    tornati identici a prima del commit d953425;
+  - in `crypto-school/PROCEDURA.md` §5 c'è una riga di guardia: il carattere lì non si legge;
+  - `MONDO.md` è aggiornato. `ANIMA` in `gioco.js` resta com'è: è solo la scheda mostrata nel
+    campus.
 - **Nota tecnica:** i file del campus superano già i budget di dimensione del contratto
   (totale circa 940 KB contro un tetto di 900 KB): era così anche prima della fase A.
 - **Prossimi passi:** fase B (la regia), poi i personaggi Meshy dopo il 6/12, partendo da uno di
