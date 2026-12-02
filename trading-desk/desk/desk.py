@@ -98,6 +98,7 @@ class Desk:
         self.store.set("heartbeat", now)
         book = self.book()
         if book.fresh:  # a stale price would draw a step that never happened
+            self.store.set("priced_at", now)  # every open position read: the heartbeat may go
             self.store.add_equity(now, book.equity, self.equity_interval)
             prices = self.store.get_json("prices")
             for shadow in self.shadows:

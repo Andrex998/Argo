@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from desk import backtest, dashboard, demo, live, perps, radar, snapshot
+from desk import backtest, dashboard, demo, heartbeat, live, perps, radar, snapshot
 from desk.agents import charts, scout
 from desk.agents.budget import AnalystBudget
 from desk.agents.claude_code import ClaudeCodeLLM, scrub
@@ -313,6 +313,26 @@ def publish(desk: Desk, publisher: live.Publisher, now: float) -> None:
     publisher.failing = error
 
 
+def beat(desk: Desk, pulse: heartbeat.Heartbeat, started: float) -> None:
+    """Send the sign of life after a pass that read the price of every open position.
+    A pass that could not sends nothing: if that lasts, the service alerts the owner's
+    phone. A failure is told once and never stops the desk."""
+    try:
+        if desk.store.get_float("priced_at") < started:
+            return
+        error = pulse.beat(desk.clock())
+    except Exception as e:  # the heartbeat must never stop the desk
+        error = f"battito non riuscito ({e})"
+    try:
+        if error and not pulse.failing:
+            desk.say("DESK", f"battito non inviato: {error}", kind="error")
+        elif not error and pulse.failing:
+            desk.say("DESK", "battito di nuovo inviato")
+    except Exception:
+        traceback.print_exc()
+    pulse.failing = error
+
+
 def cmd_run(cfg: Settings, args: argparse.Namespace) -> None:
     desk = trading_desk(cfg, args)
     url = start_dashboard(cfg, cfg.db_path, args)[1] if args.dashboard else ""
@@ -330,6 +350,14 @@ def cmd_run(cfg: Settings, args: argparse.Namespace) -> None:
             print("Pagina live: il desk invia i suoi dati ogni minuto.", flush=True)
         except ValueError as e:
             print(f"Pagina live spenta: {e}", flush=True)
+    pulse = None
+    if heartbeat.Heartbeat.configured(cfg):
+        try:
+            pulse = heartbeat.Heartbeat(cfg.heartbeat_url)
+            minutes = round(heartbeat.EVERY / 60)
+            print(f"Battito: un segnale di vita a {pulse.host} ogni {minutes} minuti.", flush=True)
+        except ValueError as e:
+            print(f"Battito spento: {e}", flush=True)
     schedule = Schedule(period=desk.market.candle_ms / 1000)
     mode = "solo regole" if desk.llm is None else f"analisti {desk.store.get('analysts')}"
     if cfg.market == "perps":
@@ -339,8 +367,9 @@ def cmd_run(cfg: Settings, args: argparse.Namespace) -> None:
     )
     try:
         while True:
+            started = time.time()
             try:
-                run_once(desk, schedule, time.time())
+                run_once(desk, schedule, started)
             except Exception as e:  # keep watching open positions whatever goes wrong
                 traceback.print_exc()
                 try:
@@ -349,6 +378,8 @@ def cmd_run(cfg: Settings, args: argparse.Namespace) -> None:
                     traceback.print_exc()
             if publisher:
                 publish(desk, publisher, time.time())
+            if pulse:
+                beat(desk, pulse, started)
             time.sleep(cfg.monitor_seconds)
     except KeyboardInterrupt:
         desk.say("DESK", "fermato dall'utente; le posizioni aperte restano senza controllo")

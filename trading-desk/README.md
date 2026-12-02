@@ -206,6 +206,39 @@ impostazioni. Non carica nulla da altri siti. Ascolta solo sul tuo computer; per
 da un altro dispositivo della stessa rete aggiungi `--host 0.0.0.0`, sapendo che chiunque
 su quella rete potrà vedere il conto.
 
+## Il battito: un avviso sul telefono se il desk si ferma
+
+Il desk può mandare ogni 5 minuti un segnale di vita a un servizio esterno, per esempio
+[healthchecks.io](https://healthchecks.io) (gratuito fino a 20 controlli). Se il segnale
+smette di arrivare, il servizio ti avvisa sul telefono. Il segnale non parte quando:
+
+- il PC è spento, in sospensione o senza internet;
+- il desk si è fermato o si è bloccato;
+- l'exchange non dà i prezzi delle posizioni aperte, e quindi nessuno le sta controllando.
+
+Senza posizioni aperte basta che il desk giri. Il segnale non porta nessun dato: è solo
+una chiamata a un indirizzo segreto.
+
+Come si accende, una volta sola, dal PC:
+
+1. Su healthchecks.io crea un account e un controllo per ogni desk, per esempio
+   «ARGO perpetui». Imposta **Period 5 minuti** e **Grace 30 minuti**: l'avviso arriva
+   circa mezz'ora dopo che il desk si è fermato. La mezz'ora copre anche un ciclo lungo
+   con gli analisti.
+2. In **Integrations** collega il telefono: Telegram, oppure l'email.
+3. Copia l'indirizzo del controllo (`https://hc-ping.com/...`) nel file `.env` del PC:
+   `DESK_PERPS_HEARTBEAT_URL=` per il desk dei perpetui, `DESK_HEARTBEAT_URL=` per quello
+   spot. Un indirizzo diverso per ogni desk: se lo condividessero, un desk acceso
+   coprirebbe quello fermo.
+4. Riavvia il desk. All'avvio scrive «Battito: un segnale di vita a hc-ping.com ogni 5
+   minuti.» e dopo pochi minuti il controllo sul sito diventa verde.
+
+L'indirizzo è segreto come una password: chi lo conosce può tenere verde il controllo
+anche con il desk fermo. Sta solo nel `.env`, e il desk ne mostra solo il nome del
+servizio. Se il servizio non risponde, il diario lo scrive una volta e il desk continua;
+quando torna a rispondere, scrive «battito di nuovo inviato». Se fermi il desk apposta,
+l'avviso arriva lo stesso: prima metti in pausa il controllo sul sito (Pause).
+
 ## Quale piattaforma
 
 Il desk parla con gli exchange attraverso [ccxt](https://github.com/ccxt/ccxt): per
@@ -804,6 +837,7 @@ desk/
   dashboard.py        server locale di sola lettura
   dashboard.html      la pagina
   snapshot.py         i dati per la pagina ARGO DESK Live su claude.ai
+  heartbeat.py        il battito: un avviso sul telefono se il desk tace
   instance.py         un solo desk per database
   demo.py             sessione dimostrativa per la dashboard
   store.py            SQLite: cassa, posizioni, operazioni, diario

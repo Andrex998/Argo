@@ -136,6 +136,11 @@ class Settings(BaseSettings):
     live_key: str = ""  # the project's publishable (anon) key: public by design
     live_token: str = ""  # the desk's own write token: keep it out of the repository
 
+    # --- Heartbeat: a service alerts the phone when the desk falls silent (optional) ---
+    # A ping address such as https://hc-ping.com/<code>: secret, so only in .env.
+    heartbeat_url: str = ""  # the spot desk's
+    perps_heartbeat_url: str = ""  # the perpetuals desk's: one desk must not cover for the other
+
     # --- Live trading credentials (trade-only key, withdrawals disabled) ----
     exchange_api_key: str = ""
     exchange_api_secret: str = ""
@@ -178,12 +183,13 @@ class Settings(BaseSettings):
     def _perps_venue(self) -> Settings:
         """The perpetuals desk always reads USDT perpetuals on `perps_exchange`, whatever
         exchange and currency the spot desk takes from the same .env, and runs on its own
-        stop cap, risk per trade and drawdown halt."""
+        stop cap, risk per trade, drawdown halt and heartbeat address."""
         if self.market == "perps":
             self.exchange, self.quote = self.perps_exchange, PERPS_QUOTE
             self.max_stop_pct = self.perps_max_stop_pct
             self.risk_per_trade_pct = self.perps_risk_per_trade_pct
             self.max_drawdown_pct = self.perps_max_drawdown_pct
+            self.heartbeat_url = self.perps_heartbeat_url
         return self
 
     @property
