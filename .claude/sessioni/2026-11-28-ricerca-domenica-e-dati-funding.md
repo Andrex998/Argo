@@ -566,3 +566,40 @@ rischiare». Spiegato prima del commit; ha risposto «colpo di convinzione» (pr
 Altro emerso stanotte: il proprietario ha API da collegare (spiegato cosa comporta ogni
 tipo, in attesa di sapere quali) e canali Telegram di segnali sull'oro da esportare in
 JSON con Telegram Desktop e allegare in chat, per misurarli sui prezzi veri.
+
+## Aggiornamento delle 07:00 del 2/12 (ora italiana): lo studente delle memecoin; pg_cron fermo
+
+Il proprietario vuole uno studente con 10.000 $ finti e libero arbitrio totale sulle
+memecoin, con un approccio diverso dal vecchio desk. Deve anche sapere, in profitto, quando e
+quanto vendere e quando lasciar correre «fino alla luna». Ha dato il permesso di procedere da
+solo («Consenti a priori e basta!»).
+- Cartella nuova `memecoin-desk/studente/`, con tabelle e funzioni `studente_*` sue, isolate
+  dal vecchio desk:
+  - il **corpo** è SQL: `studente_apply_orders` ogni minuto, `studente_exits` ogni 15
+    secondi;
+  - il **cervello** è una sessione Claude tre volte al giorno, «la Volpe»
+    (`PROCEDURA.md`).
+- Ogni acquisto porta il suo piano: stop, gradini di vendita parziale (% del lotto
+  iniziale), trailing, luna (niente tempo) o `max_hold_h`.
+- Il motore è prudente sui prezzi:
+  - un salto di 5 volte in 15 secondi vale solo dopo 4 controlli di fila;
+  - se DexScreener non risponde, si salta il giro;
+  - se risponde senza la moneta per circa 30 minuti (120 controlli), la posizione vale zero;
+  - con liquidità zero, l'incasso è zero.
+- Limiti del motore: 12 posizioni, 40% del capitale e 10% della liquidità per acquisto,
+  `max_price`, scadenza degli ordini a 30 minuti, bocciato sotto 2.000 $.
+- Prove: `piano.test.mjs` (43) e `prova-sql.sh` (64, su un PostgreSQL 16 usa e getta con un
+  DexScreener finto; le prove fallite apposta vengono prese). Supabase usa PostgreSQL 17.11:
+  le funzioni non vi sono ancora state provate.
+- **Non acceso:** l'MCP Supabase di questa sessione è in sola lettura (controllato alle
+  05:42 e alle 06:50). Servono un connettore in scrittura, oppure le migrazioni incollate
+  nell'editor SQL di Supabase. I passi sono in `memecoin-desk/studente/README.md`. Anche il
+  cervello ha bisogno di scrivere gli ordini.
+- **Guasto trovato:** pg_cron è fermo dalle 23:10 dell'1/12.
+  - Non ci sono esecuzioni in `cron.job_run_details` da allora e nessun processo cron in
+    `pg_stat_activity`.
+  - Il database è acceso dal 15/11 e i 5 lavori risultano attivi.
+  - Il vecchio desk è fermo: niente monete nuove, niente uscite.
+  - Rimedio per il proprietario: riavviare il progetto dal pannello di Supabase, poi
+    verificare che ci siano esecuzioni nuove.
+- Ombra al 2/12: 94.258,16 $ su 100.000, 1.387 operazioni chiuse.

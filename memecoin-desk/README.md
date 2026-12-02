@@ -84,3 +84,5 @@ Lo storico non è stato riscritto: le correzioni valgono da quel momento in poi.
 - `sql/prima-del-18-11-2026` e `sql/18-11-2026`: le funzioni SQL prima e dopo.
 - `strategie/`: i parametri prima del cambio e lo script che li ripristina.
 - `ROLLBACK.md`: come tornare indietro, passo per passo.
+- `studente/`: lo studente con 10.000 $ finti e libero arbitrio (2/12/2026), con tabelle e
+  funzioni sue. Non ancora acceso: i passi sono nel suo `README.md`.
