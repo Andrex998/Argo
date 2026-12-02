@@ -604,6 +604,14 @@ def _hours_needed(state: dict, now: datetime) -> int:
     return min(5000, int((now - oldest) / HOUR) + 6)
 
 
+def _lotto1(state: dict, now: datetime) -> dict:
+    """The owner's «Lotto 1» account follows the students at one lot (lotto1.py)."""
+    import lotto1  # here, not at the top: lotto1 imports this module
+
+    events = lotto1.sync(state, _text(now))
+    return {"events": events, "equity": lotto1.snapshot(state, now.date().isoformat())}
+
+
 def main(argv: list[str]) -> None:
     command = argv[1] if len(argv) > 1 else ""
     now = datetime.now(UTC)
@@ -617,15 +625,17 @@ def main(argv: list[str]) -> None:
         state["prices_at"] = _text(now)
         events = mark(state, candles, now)
         values = snapshot(state, state["prices"], now.date().isoformat())
+        shadow = _lotto1(state, now)
         _save(argv[2], state)
-        print(json.dumps({"now": _text(now), "events": events, "equity": values,
+        print(json.dumps({"now": _text(now), "events": events, "equity": values, "lotto1": shadow,
                           "prices": state["prices"]}, ensure_ascii=False, indent=1))  # fmt: skip
     elif command == "execute":
         state, orders = _load(argv[2]), _load(argv[3])
         events = execute(state, orders, now)
         values = snapshot(state, state.get("prices", {}), now.date().isoformat())
+        shadow = _lotto1(state, now)
         _save(argv[2], state)
-        print(json.dumps({"now": _text(now), "events": events, "equity": values},
+        print(json.dumps({"now": _text(now), "events": events, "equity": values, "lotto1": shadow},
                          ensure_ascii=False, indent=1))  # fmt: skip
     elif command == "picture":
         candles = fetch(list(MARKETS), "1day", 260)

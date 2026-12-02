@@ -31,7 +31,7 @@ def test_posizione_in_lotti_mt5():
 
 
 def test_lotti_e_drawdown():
-    assert lots("EUR/USD", 100_000) == 1 and lots("XAU/USD", 50) == 0.5 and lots("SLV", 10) is None
+    assert lots("EUR/USD", 100_000) == 1 and lots("XAU/USD", 50) == 0.5 and lots("SLV", 10) == 0.1
     assert max_drawdown_pct([10_000, 10_500, 10_290]) == -2.0
 
 
@@ -39,3 +39,16 @@ def test_quotazioni_con_bid_e_ask_allo_spread():
     out = build(state_with_short_yen(), {"giorni": []}, {"quadro": {"EUR/USD": {"variazione_pct": {"1g": -0.1, "5g": 0.2}}}})
     eur = next(r for r in out["quotazioni"] if r["simbolo"] == "EUR/USD")
     assert eur["bid"] == 1.09486 and eur["ask"] == 1.09496 and eur["var_1g_pct"] == -0.1 and eur["var_5g_pct"] == 0.2
+
+
+def test_il_conto_lotto_1_compare_come_terzo_conto():
+    from lotto1 import sync
+
+    s = state_with_short_yen()
+    sync(s, "2026-11-29 07:24:22")
+    out = build(s, {"giorni": []}, {"quadro": {}})
+    acc = next(r for r in out["conti"] if r["allievo"] == "Lotto 1")
+    pos = next(r for r in out["posizioni"] if r["allievo"] == "Lotto 1")
+    assert pos["volume"] == 1 and pos["ticket"] == "lotto1-macro-1"
+    assert round(pos["profitto"]) == round(-14.39 * 100_000 / 4304.924577)  # the same move, 23 times bigger
+    assert acc["margine"] == round(100_000 / 30, 2)  # one lot of USD/JPY at 1:30

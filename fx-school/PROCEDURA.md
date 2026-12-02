@@ -349,6 +349,11 @@ stato del motore.
 
 ## 8 bis. Il terminale
 
+Il motore tiene da solo anche il conto **Lotto 1**, che copia le operazioni degli allievi a
+1 lotto (vedi README): l'uscita di `mark` ed `execute` ha la voce `lotto1`. Non è un
+allievo e non ha voti: non serve fare niente, se non salvarlo con il resto di
+`motore/stato`.
+
 Il proprietario segue la sfida anche nel **Terminale Mini Scuola Forex**, una dashboard in
 stile MetaTrader 5: https://claude.ai/artifact/PjmsDNtCGKFRLuk6Bu6oVb. Dopo il batch del
 punto 8 aggiornala così, senza scriverci altro:

@@ -16,18 +16,28 @@ import json
 import sys
 from pathlib import Path
 
+import lotto1
 from school import CAPITAL, MARKETS, MAX_LEVERAGE, equity, fill, notional, usd
 
 STUDENTS = ("macro", "tecnico")
-LOT_UNITS = {"fx": 100_000, "XAU/USD": 100}  # MT5 lot sizes: 100.000 of the base, 100 ounces of gold
 
 
-def lots(symbol: str, units: float) -> float | None:
-    """The volume in MT5 lots; None for SLV, an ETF traded in shares."""
-    if symbol == "SLV":
-        return None
-    size = LOT_UNITS.get(symbol, LOT_UNITS["fx"])
-    return round(units / size, 4)
+def lots(symbol: str, units: float) -> float:
+    """The volume in MT5 lots, with the lot sizes of the «Lotto 1» account (100 shares for SLV)."""
+    return round(units / lotto1.lot(symbol), 4)
+
+
+def school_margin(positions: list[dict], prices: dict[str, float]) -> float:
+    """The students' margin: the value of their positions at the school's leverage, 1:10."""
+    return sum(notional(p["symbol"], p["units"], prices.get(p["symbol"], p["entry"])) for p in positions) / MAX_LEVERAGE
+
+
+def books(state: dict) -> list[tuple[str, dict, object]]:
+    """Each account shown: its label, its wallet and how its margin is worked out."""
+    out = [(n.capitalize(), state["wallets"][n], school_margin) for n in STUDENTS]
+    if state.get(lotto1.NAME):
+        out.append(("Lotto 1", state[lotto1.NAME], lambda ps, prices: lotto1.margin_used({"positions": ps}, prices)))
+    return out
 
 
 def open_profit(p: dict, price: float) -> float:
@@ -47,14 +57,12 @@ def max_drawdown_pct(values: list[float]) -> float:
 def accounts(state: dict) -> list[dict]:
     rows = []
     prices = state.get("prices", {})
-    for name in STUDENTS:
-        w = state["wallets"][name]
+    for label, w, margin_of in books(state):
         value = equity(w, prices)
-        margin = sum(notional(p["symbol"], p["units"], prices.get(p["symbol"], p["entry"]))
-                     for p in w["positions"]) / MAX_LEVERAGE  # fmt: skip
+        margin = margin_of(w["positions"], prices)
         curve = [e["value"] for e in w.get("equity", [])] + [value]
         rows.append({
-            "allievo": name.capitalize(),
+            "allievo": label,
             "saldo": round(w["cash"], 2),
             "patrimonio": round(value, 2),
             "flottante": round(value - w["cash"], 2),
@@ -73,12 +81,12 @@ def accounts(state: dict) -> list[dict]:
 def positions(state: dict) -> list[dict]:
     rows = []
     prices = state.get("prices", {})
-    for name in STUDENTS:
-        for p in state["wallets"][name]["positions"]:
+    for label, w, _ in books(state):
+        for p in w["positions"]:
             price = prices.get(p["symbol"], p["entry"])
             rows.append({
                 "ticket": p["id"],
-                "allievo": name.capitalize(),
+                "allievo": label,
                 "simbolo": p["symbol"],
                 "tipo": "sell" if p["side"] == "short" else "buy",
                 "volume": lots(p["symbol"], p["units"]),
@@ -97,11 +105,11 @@ def positions(state: dict) -> list[dict]:
 
 def history(state: dict) -> list[dict]:
     rows = []
-    for name in STUDENTS:
-        for t in state["wallets"][name]["closed"]:
+    for label, w, _ in books(state):
+        for t in w["closed"]:
             rows.append({
                 "ticket": t["id"],
-                "allievo": name.capitalize(),
+                "allievo": label,
                 "simbolo": t["symbol"],
                 "tipo": "sell" if t["side"] == "short" else "buy",
                 "volume": lots(t["symbol"], t["units"]),
@@ -118,8 +126,8 @@ def history(state: dict) -> list[dict]:
 
 def curves(state: dict) -> list[dict]:
     """The equity at the end of each school day, as the engine saved it."""
-    rows = [{"data": e["date"], "allievo": name.capitalize(), "patrimonio": e["value"]}
-            for name in STUDENTS for e in state["wallets"][name].get("equity", [])]  # fmt: skip
+    rows = [{"data": e["date"], "allievo": label, "patrimonio": e["value"]}
+            for label, w, _ in books(state) for e in w.get("equity", [])]  # fmt: skip
     return sorted(rows, key=lambda r: (r["data"], r["allievo"]))
 
 
