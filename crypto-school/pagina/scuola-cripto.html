@@ -166,7 +166,7 @@ td.hot, .hot { color: var(--loss); font-weight: 600; }
 
 /* il campus in 3D: la scena, il pannello e il gioco li disegnano i moduli campus/*.js */
 .cp { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: stretch; }
-.cp-stage { position: relative; height: clamp(420px, 68vh, 680px); border-radius: 12px; overflow: hidden; border: 1px solid var(--rule); background: #0d1317; min-width: 0; isolation: isolate; }
+.cp-stage { position: relative; height: clamp(420px, 68vh, 680px); height: clamp(420px, 68svh, 680px); border-radius: 12px; overflow: hidden; border: 1px solid var(--rule); background: #0d1317; min-width: 0; isolation: isolate; }
 .cp-stage > canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
 .cp-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
 .cp-hud { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
@@ -176,7 +176,7 @@ td.hot, .hot { color: var(--loss); font-weight: 600; }
 .cp-stage.cp-no3d > canvas { display: none; }
 @media (max-width: 900px) {
   .cp { grid-template-columns: minmax(0, 1fr); }
-  .cp-stage { height: clamp(360px, 62vh, 560px); }
+  .cp-stage { height: clamp(360px, 62vh, 560px); height: clamp(360px, 62svh, 560px); }
   .cp-side { max-height: none; }
 }
 .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--loss); flex: none; display: inline-block; }

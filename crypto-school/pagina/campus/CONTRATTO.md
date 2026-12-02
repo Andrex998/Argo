@@ -139,7 +139,6 @@ Only these, at these exact versions:
 
 | Need | Files (in order) |
 | --- | --- |
-| free camera | `controls/OrbitControls.js` |
 | post-processing (high quality) | `shaders/CopyShader.js`, `shaders/LuminosityHighPassShader.js`, `shaders/ACESFilmicToneMappingShader.js`, `shaders/GammaCorrectionShader.js`, `shaders/FXAAShader.js`, `shaders/VignetteShader.js`, `postprocessing/EffectComposer.js`, `postprocessing/RenderPass.js`, `postprocessing/ShaderPass.js`, `postprocessing/UnrealBloomPass.js` |
 | SSAO (high quality, desktop only, optional) | `math/SimplexNoise.js`, `shaders/SSAOShader.js`, `postprocessing/SSAOPass.js` |
 
@@ -869,28 +868,38 @@ type FocusRequest = {
 
 | | low | medium | high |
 | --- | --- | --- | --- |
-| pixel ratio | min(1, dpr), dropping to 0.75 after 4 s under 22 fps | min(1.5, dpr) | min(2, dpr) |
+| pixel ratio | min(1.25, dpr) × step | min(2, dpr) × step | min(2, dpr) × step |
 | shadows | off | on, 1024 | on, 2048 |
 | post-processing | off | off | on, if `loadPost` succeeded |
 | stars | 150 | 300 | 600 |
 | people detail (`people.setDetail`) | low | medium | high |
 | canvas surfaces | half resolution | full | full |
 
-- **The initial quality:**
-  - `low` if `matchMedia("(pointer: coarse)").matches` or `min(screen.width, screen.height) < 600`;
-  - otherwise `medium`.
+- **The initial quality** (changed on 2/12/2026, at the owner's request for a sharp picture on
+  the phone):
+  - `medium` on every device, phones included: soft shadows and up to 2 pixels per CSS pixel;
+  - `low` only when the browser reports `navigator.deviceMemory <= 2` or
+    `navigator.hardwareConcurrency <= 2`.
 
-  `high` is reached only by stepping up. `lightBudget` is set once, at init, from the
-  initial quality.
-- **The adaptive logic** (when `qualityMode === "auto"`):
-  - Measure the fps from the frame dt over the last 2 s. Skip the first 3 s after boot or
-    after a change, and every frame while hidden.
-  - **Step down** one level when fps < 27 for 3 s in a row.
-  - **Step up** one level when fps > 52 for 10 s in a row. Allow at most 2 step-ups per
-    session, and none after a step-down that followed a step-up (no flapping).
-  - Emit `render:quality`. Call `people.setDetail(level)` and set
+  `high` is reached only by stepping up, on a computer with a mouse. `lightBudget` is set
+  once, at init, from the initial quality.
+- **The adaptive logic.** A level change switches the shadows and recompiles every material,
+  a freeze of a second or more on a phone, so the resolution moves first:
+  - Measure the fps from the frame dt over the last 2 s. Skip the first 3 s after boot, 1.5 s
+    after a resolution step and 3 s after a level change, and every frame while hidden.
+  - **The resolution step** (`step`: 1, 0.85, 0.7, 0.6; the pixel ratio never goes under
+    0.75) goes down one notch when fps < 27 for 2 s, in every quality mode. It climbs back
+    when fps > 50 for 4 s, but not to a notch that was too slow in the last 60 s. A 30 fps
+    cap (a phone saving battery) is not slow.
+  - With `qualityMode === "auto"`: at the lowest notch, the post-processing goes off first;
+    then, if fps < 18 for 4 s, the level steps down **once**, and it never steps up again.
+    `medium` steps up to `high` only on a computer with a mouse (`pointer: fine`), after
+    10 s over 50 fps at full resolution.
+  - Emit `render:quality` on level changes. Call `people.setDetail(level)` and set
     `world.surfaceScale = 0.5 | 1`.
   - Changing quality never adds or removes lights.
+- **A lost GPU context** that comes back: three rebuilds its state with the shadows off, so
+  `render` puts back the shadow settings and the current quality.
 - **`setQuality(level)`** pins the level, with `reason: "user"`; `setQuality("auto")`
   resumes the adaptive logic.
 
@@ -942,10 +951,18 @@ never enters a wall: room and campus shots stay at y ≥ 3.6, and close shots in
   - **Cut or glide:** cut when the new target is more than 12 m away or in another room,
     or with reduced motion. Otherwise glide.
   - **At night,** the establishing shots favour the lit windows.
-- **`libera`:** OrbitControls, loaded on demand from jsdelivr. If they fail to load, use
-  a minimal built-in orbit (drag to rotate, wheel or pinch to zoom).
-  - Target clamped to the campus bounds; distance 2.5 to 90; `maxPolarAngle` 1.45;
-    damping on, except with reduced motion.
+- **`libera`:** the camera in the hand, built into `render.js` (since 2/12/2026; nothing is
+  downloaded).
+  - One finger or the mouse turns around the point in the centre of the view: a drag across
+    the whole width turns 180°, up and down tilts (1.2 rad for the whole height). Two
+    fingers pinch to zoom and drag to move; the right button or shift+drag moves with the
+    mouse; the wheel zooms.
+  - In `regia` and `segui` an up-down drag still scrolls the page. A sideways drag (6 px), a
+    pinch (10 px) or ctrl+wheel takes the camera into `libera` from where it is, with no jump.
+  - The camera follows the hand with a short smoothing on the angles (half-life 0.06 s) and,
+    after a quick flick, keeps turning for a moment (time constant 0.16 s). Reduced motion:
+    no smoothing and no flick.
+  - Target clamped to the campus bounds; distance 1.6 to 90; elevation 0.07 to 1.45 rad.
   - While in `libera`, the canvas has `touch-action: none`. In the other modes it has
     `pan-y`, so the page still scrolls on phones.
   - A double click or double tap on a person goes to `segui`.
@@ -971,7 +988,6 @@ never enters a wall: room and campus shots stay at y ≥ 3.6, and close shots in
 **Degradation:**
 - if `init` cannot create a context, it throws; the kernel handles it;
 - if `world` or `people` are missing at draw time, render the sky alone;
-- if OrbitControls are missing, use the built-in orbit;
 - if post-processing is missing, stay on high quality without post.
 
 **Definition of done for render.js**, all against the stubs:
@@ -984,8 +1000,8 @@ never enters a wall: room and campus shots stay at y ≥ 3.6, and close shots in
 3. **Camera modes:**
    - `regia` reacts to `bus.emit("life:focus", {room: "mensa", priority: 2})`: within 3 s
      the target is inside the mensa rect;
-   - `libera` loads OrbitControls through the routed jsdelivr, and the canvas gets
-     `touch-action: none`;
+   - `libera` gives the canvas `touch-action: none`; the gestures are tested by
+     `crypto-school/prove-pagina/grafica.js`;
    - `segui` keeps the followed stub agent within 30% of the frame centre while it walks;
    - one shot of each mode.
 4. **Quality:** `setQuality("high")` makes `loadPost()` resolve true, and post renders

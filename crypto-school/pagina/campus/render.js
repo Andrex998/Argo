@@ -15,7 +15,6 @@
   const LEVELS = ["low", "medium", "high"], STARS = { low: 150, medium: 300, high: 600 }, LIGHTS = { low: 2, medium: 4, high: 6 };
   const CDN = "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/";
   const FILES = {
-    orbit: ["controls/OrbitControls"],
     post: ["shaders/CopyShader", "shaders/LuminosityHighPassShader", "shaders/FXAAShader", "postprocessing/EffectComposer",
       "postprocessing/RenderPass", "postprocessing/ShaderPass", "postprocessing/UnrealBloomPass"],
     ssao: ["math/SimplexNoise", "shaders/SSAOShader", "postprocessing/SSAOPass"],
@@ -272,28 +271,37 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
   }
 
   // ---- quality presets and the adaptive fps logic ------------------------------------------------------
-  const fpsWin = []; let fpsSum = 0, warm = 3, lowT = 0, highT = 0, prLowT = 0, prDropped = false, ups = 0, everUp = false, noUps = false;
-  const pixelRatio = (q) => { const dpr = window.devicePixelRatio || 1; return q === "low" ? (prDropped ? 0.75 : Math.min(1, dpr)) : q === "medium" ? Math.min(1.5, dpr) : Math.min(2, dpr); };
-  function resetMeasure(w) { fpsWin.length = 0; fpsSum = 0; lowT = highT = prLowT = 0; warm = w; }
+  // The drawing resolution follows the fps first: it steps down when the frames are slow and climbs back when
+  // they are fast, which costs a resize and nothing else. A level change switches the shadows on or off and
+  // recompiles every material, a freeze of a second or more on a phone: the automatic logic does it at most
+  // once, downwards, when even the lowest resolution is too slow. A 30 fps cap (a phone saving battery) is
+  // not slow.
+  const PR_MAX = { low: 1.25, medium: 2, high: 2 }, PR_STEPS = [1, 0.85, 0.7, 0.6], PR_FLOOR = 0.75, PR_RETRY_S = 60;
+  const FPS_SLOW = 27, FPS_FAST = 50, FPS_LEVEL_DOWN = 18, SLOW_S = 2, FAST_S = 4, LEVEL_DOWN_S = 4, LEVEL_UP_S = 10;
+  const fpsWin = []; let fpsSum = 0, warm = 3, slowT = 0, fastT = 0, downT = 0, prStep = 0, leveledDown = false, ups = 0;
+  const prSlowAt = PR_STEPS.map(() => -1e9);
+  const pixelRatio = (q) => Math.max(PR_FLOOR, Math.min(PR_MAX[q] || 1, window.devicePixelRatio || 1) * PR_STEPS[prStep]);
+  function resetMeasure(w) { fpsWin.length = 0; fpsSum = 0; slowT = fastT = downT = 0; warm = w; }
+  function setPrStep(i) {
+    prStep = U.clamp(i, 0, PR_STEPS.length - 1);
+    renderer.setPixelRatio(pixelRatio(R.quality));
+    R.resize(ctx.size.w, ctx.size.h);
+    resetMeasure(1.5);
+  }
   function adapt(dt) {
     fpsWin.push(dt); fpsSum += dt;
     while (fpsSum > 2 && fpsWin.length > 1) fpsSum -= fpsWin.shift();
     R.fps = fpsSum > 0 ? fpsWin.length / fpsSum : 0;
     if (warm > 0) { warm -= dt; return; }
-    if (R.qualityMode !== "auto") return;
-    const f = R.fps;
-    lowT = f < 27 ? lowT + dt : 0; highT = f > 52 ? highT + dt : 0;
-    if (R.quality === "low" && !prDropped) {
-      prLowT = f < 22 ? prLowT + dt : 0;
-      if (prLowT >= 4) { prDropped = true; renderer.setPixelRatio(pixelRatio("low")); R.resize(ctx.size.w, ctx.size.h); resetMeasure(3); return; }
-    }
-    if (lowT >= 3) {
-      if (R.postActive) { setPost(false); resetMeasure(3); return; }
-      const i = LEVELS.indexOf(R.quality);
-      // already at low: only lowT starts again, so that prLowT can still reach its 4 s
-      if (i > 0) { if (everUp) noUps = true; applyQuality(LEVELS[i - 1], "fps-low"); } else lowT = 0;
-    } else if (highT >= 10 && !noUps && ups < 2 && R.quality !== "high") {
-      ups += 1; everUp = true; applyQuality(LEVELS[LEVELS.indexOf(R.quality) + 1], "fps-high");
+    const f = R.fps, auto = R.qualityMode === "auto";
+    slowT = f < FPS_SLOW ? slowT + dt : 0; fastT = f > FPS_FAST ? fastT + dt : 0; downT = f < FPS_LEVEL_DOWN ? downT + dt : 0;
+    if (slowT >= SLOW_S && prStep < PR_STEPS.length - 1) { prSlowAt[prStep] = clockT; setPrStep(prStep + 1); return; }
+    if (slowT >= SLOW_S && auto && R.postActive) { setPost(false); resetMeasure(2); return; }
+    if (downT >= LEVEL_DOWN_S && auto && R.quality !== "low") { leveledDown = true; applyQuality(LEVELS[LEVELS.indexOf(R.quality) - 1], "fps-low"); return; }
+    if (fastT >= FAST_S && prStep > 0 && clockT - prSlowAt[prStep - 1] > PR_RETRY_S) { setPrStep(prStep - 1); return; }
+    // the post-processing of «high» only on a computer with fps to spare, and never after a step down
+    if (fastT >= LEVEL_UP_S && auto && fine && !coarse && !leveledDown && ups < 1 && R.quality === "medium" && prStep === 0) {
+      ups += 1; applyQuality("high", "fps-high");
     }
   }
   function eachMaterial(fn) { scene.traverse((o) => { if (o.material) [].concat(o.material).forEach(fn); }); }
@@ -783,69 +791,119 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     spring(rig.T, rig.vT, rig.gT, 0.15, dt);
   }
 
-  // libera: OrbitControls from jsdelivr, or a small built-in orbit
-  let orbit = null, orbitTry = null, mini = null;
-  function freeStart() {
-    if (orbit) { orbit.target.copy(rig.T); orbit.enabled = true; orbit.enableDamping = !reduce; orbit.update(); return; }
-    if (mini) { miniFrom(); return; }
-    // the built-in orbit works at once; OrbitControls takes over when (and if) it arrives
-    mini = { yaw: 0, el: 0.6, dist: 30, ptr: new Map(), pinch: 0 }; miniFrom();
-    orbitTry = loadAll(FILES.orbit).then(() => {
-      if (disposed) return;
-      orbit = new T.OrbitControls(camera, canvas);
-      Object.assign(orbit, { minDistance: 2.5, maxDistance: 90, maxPolarAngle: 1.45, enableDamping: !reduce, dampingFactor: 0.09, screenSpacePanning: false, rotateSpeed: 0.8, zoomSpeed: 0.9 });
-      mini = null;
-      camera.position.copy(rig.P);
-      orbit.target.copy(rig.T);
-      orbit.enabled = R.cameraMode === "libera";
-      canvas.style.touchAction = R.cameraMode === "libera" ? "none" : "pan-y";
-      if (orbit.enabled) orbit.update();
-    }).catch(() => { /* no OrbitControls: the built-in orbit stays */ });
+  // libera: the camera in the hand. One finger (or the mouse) turns around the point in the centre of the view:
+  // a drag across the whole width turns half a circle, up and down tilts. Two fingers pinch to zoom and drag to
+  // move; with the mouse the right button or shift+drag moves and the wheel zooms. In «regia» and «segui» an
+  // up-down drag still scrolls the page, while a sideways drag or a pinch takes the camera into «libera» from
+  // where it is, with no jump. The camera follows the hand through a short smoothing and, after a quick flick,
+  // keeps turning for a moment.
+  const DRAG_PX = 6, PINCH_PX = 10, TURN_PER_WIDTH = Math.PI, TILT_PER_HEIGHT = 1.2, EL_MIN = 0.07, EL_MAX = 1.45;
+  const DIST_MIN = 1.6, DIST_MAX = 90, HAND_HL = 0.06, FLICK_TAU = 0.16, FLICK_MAX = 6, FLICK_STALE_MS = 90;
+  const hand = { yaw: 0, el: 0.6, dist: 30, T: null, sYaw: 0, sEl: 0.6, sDist: 30, ptr: new Map(), drag: false, pinch: 0, mid: null, vYaw: 0, vEl: 0, lastMs: 0 };
+  function handFrom() {
+    const o = _a.copy(rig.P).sub(rig.T), len = Math.max(1e-3, o.length());
+    hand.dist = hand.sDist = U.clamp(len, DIST_MIN, DIST_MAX);
+    hand.el = hand.sEl = U.clamp(Math.asin(U.clamp(o.y / len, -1, 1)), EL_MIN, EL_MAX);
+    hand.yaw = hand.sYaw = Math.atan2(o.x, o.z);
+    hand.T.copy(rig.T);
+    hand.vYaw = hand.vEl = 0;
   }
-  function miniFrom() {
-    const o = _a.copy(rig.P).sub(rig.T);
-    mini.dist = U.clamp(o.length(), 2.5, 90); mini.el = U.clamp(Math.asin(o.y / Math.max(1e-3, o.length())), 0.12, 1.5); mini.yaw = Math.atan2(o.x, o.z);
+  function grab() { if (R.cameraMode !== "libera") setMode("libera"); }
+  function turnBy(dx, dy, ms) {
+    const w = Math.max(240, ctx.size.w), h = Math.max(240, ctx.size.h);
+    const dYaw = (-dx * TURN_PER_WIDTH) / w, dEl = (dy * TILT_PER_HEIGHT) / h;
+    hand.yaw += dYaw; hand.el = U.clamp(hand.el + dEl, EL_MIN, EL_MAX);
+    const s = U.clamp((ms - hand.lastMs) / 1000, 0.008, 0.1); hand.lastMs = ms;
+    hand.vYaw = U.clamp(U.lerp(hand.vYaw, dYaw / s, 0.6), -FLICK_MAX, FLICK_MAX);
+    hand.vEl = U.clamp(U.lerp(hand.vEl, dEl / s, 0.6), -FLICK_MAX, FLICK_MAX);
   }
-  function miniEvents() {
+  function panBy(dx, dy) {
+    // the ground follows the finger: a drag to the right moves the view to the left, a drag down moves it forward
+    const k = (2 * hand.dist * TAN) / Math.max(240, ctx.size.h), s = Math.sin(hand.yaw), c = Math.cos(hand.yaw);
+    const fwd = (dy * k) / Math.max(0.4, Math.sin(hand.el));
+    hand.T.x = U.clamp(hand.T.x - dx * k * c - fwd * s, BOUNDS[0], BOUNDS[2]);
+    hand.T.z = U.clamp(hand.T.z + dx * k * s - fwd * c, BOUNDS[1], BOUNDS[3]);
+  }
+  // when a touch becomes a camera gesture: in «libera» any drag; in «regia» and «segui» an up-down drag belongs
+  // to the page (the browser scrolls it), so only a sideways drag or a pinch takes the camera
+  function dragStarts(q) {
+    const mx = q.cx - q.x0, my = q.cy - q.y0, free = R.cameraMode === "libera";
+    if (hand.ptr.size >= 2) {
+      const [a, b] = [...hand.ptr.values()];
+      const pinched = Math.abs(Math.hypot(a.cx - b.cx, a.cy - b.cy) - Math.hypot(a.x0 - b.x0, a.y0 - b.y0)) >= PINCH_PX;
+      return pinched || (free && Math.hypot(mx, my) >= DRAG_PX);
+    }
+    if (Math.hypot(mx, my) < DRAG_PX) return false;
+    return free || !q.touch || Math.abs(mx) > Math.abs(my);
+  }
+  function handEvents() {
     const on = (type, fn, opt) => { canvas.addEventListener(type, fn, opt); domOffs.push(() => canvas.removeEventListener(type, fn, opt)); };
-    on("pointerdown", (e) => { if (!mini || R.cameraMode !== "libera") return; if (e.isPrimary) mini.ptr.clear(); mini.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); mini.pinch = 0; });
-    on("pointermove", (e) => {
-      if (!mini || R.cameraMode !== "libera" || !mini.ptr.has(e.pointerId)) return;
-      const q = mini.ptr.get(e.pointerId), dx = e.clientX - q.x, dy = e.clientY - q.y;
-      q.x = e.clientX; q.y = e.clientY;
-      if (mini.ptr.size === 1) { mini.yaw -= dx * 0.006; mini.el = U.clamp(mini.el + dy * 0.005, 0.12, 1.5); }
-      else if (mini.ptr.size === 2) {
-        const [a, b] = [...mini.ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (mini.pinch) mini.dist = U.clamp(mini.dist * (mini.pinch / Math.max(1, d)), 2.5, 90);
-        mini.pinch = d;
-      }
+    on("pointerdown", (e) => {
+      if (!inited || disposed || lost) return;
+      if (e.pointerType === "mouse" && e.button !== 0 && e.button !== 2) return;
+      hand.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, x0: e.clientX, y0: e.clientY,
+        touch: e.pointerType !== "mouse", pan: e.pointerType === "mouse" && (e.button === 2 || e.shiftKey) });
+      // a finger more or less: every finger starts again from where it is, so nothing jumps
+      for (const o of hand.ptr.values()) { o.x = o.x0 = o.cx; o.y = o.y0 = o.cy; }
+      hand.pinch = 0; hand.mid = null; hand.vYaw = hand.vEl = 0; hand.lastMs = e.timeStamp;
+      if (e.pointerType === "mouse") safe(() => canvas.setPointerCapture(e.pointerId));
     });
-    const up = (e) => { if (mini) { mini.ptr.delete(e.pointerId); mini.pinch = 0; } };
+    on("pointermove", (e) => {
+      const q = hand.ptr.get(e.pointerId);
+      if (!q || !inited || disposed) return;
+      q.cx = e.clientX; q.cy = e.clientY;
+      if (!hand.drag) { if (!dragStarts(q)) return; grab(); hand.drag = true; }
+      const dx = e.clientX - q.x, dy = e.clientY - q.y;
+      q.x = e.clientX; q.y = e.clientY;
+      if (hand.ptr.size === 1) { if (q.pan) panBy(dx, dy); else turnBy(dx, dy, e.timeStamp); return; }
+      const [a, b] = [...hand.ptr.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      if (hand.pinch > 0) hand.dist = U.clamp((hand.dist * hand.pinch) / Math.max(1, d), DIST_MIN, DIST_MAX);
+      if (hand.mid) panBy(mx - hand.mid.x, my - hand.mid.y);
+      hand.pinch = d; hand.mid = { x: mx, y: my };
+    });
+    const up = (e) => {
+      if (!hand.ptr.delete(e.pointerId)) return;
+      hand.pinch = 0; hand.mid = null;
+      for (const o of hand.ptr.values()) { o.x = o.x0 = o.cx; o.y = o.y0 = o.cy; }
+      // a finger that stopped before lifting, a finger still down, or a gesture the browser took: no flick
+      if (e.type !== "pointerup" || hand.ptr.size || e.timeStamp - hand.lastMs > FLICK_STALE_MS) hand.vYaw = hand.vEl = 0;
+      if (!hand.ptr.size) hand.drag = false;
+    };
     on("pointerup", up); on("pointercancel", up);
-    on("wheel", (e) => { if (!mini || R.cameraMode !== "libera") return; e.preventDefault(); mini.dist = U.clamp(mini.dist * Math.exp(e.deltaY * 0.0012), 2.5, 90); }, { passive: false });
+    on("wheel", (e) => {
+      if (!inited || disposed || lost) return;
+      // over the scene the wheel scrolls the page, except in «libera» or for a touchpad pinch (ctrl + wheel)
+      if (R.cameraMode !== "libera" && !e.ctrlKey) return;
+      e.preventDefault(); grab();
+      const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+      hand.dist = U.clamp(hand.dist * Math.exp(px * (e.ctrlKey ? 0.01 : 0.0012)), DIST_MIN, DIST_MAX);
+    }, { passive: false });
+    on("contextmenu", (e) => { if (hand.ptr.size || R.cameraMode === "libera") e.preventDefault(); });
   }
   function free(dt) {
-    if (orbit) {
-      orbit.update();
-      const t = orbit.target;
-      t.x = U.clamp(t.x, BOUNDS[0], BOUNDS[2]); t.z = U.clamp(t.z, BOUNDS[1], BOUNDS[3]); t.y = U.clamp(t.y, 0, 8);
-      if (camera.position.y < 0.3) camera.position.y = 0.3;
-      rig.P.copy(camera.position); rig.T.copy(t);
-    } else if (mini) {
-      dirOf(mini.yaw, mini.el / DEG, _a);
-      rig.gP.copy(rig.T).addScaledVector(_a, mini.dist);
-      if (reduce) rig.P.copy(rig.gP); else spring(rig.P, rig.vP, rig.gP, 0.12, dt);
+    if (!hand.ptr.size && !reduce && (hand.vYaw || hand.vEl)) {
+      hand.yaw += hand.vYaw * dt; hand.el = U.clamp(hand.el + hand.vEl * dt, EL_MIN, EL_MAX);
+      const f = Math.exp(-dt / FLICK_TAU); hand.vYaw *= f; hand.vEl *= f;
+      if (Math.abs(hand.vYaw) < 0.01 && Math.abs(hand.vEl) < 0.01) hand.vYaw = hand.vEl = 0;
     }
-    if (orbit) { rig.vP.set(0, 0, 0); rig.vT.set(0, 0, 0); }
+    // smoothing on the angles, not on the position: the camera moves along the circle, never across it
+    const k = reduce ? 1 : 1 - Math.exp((-0.693 * dt) / HAND_HL);
+    hand.sYaw += (hand.yaw - hand.sYaw) * k; hand.sEl += (hand.el - hand.sEl) * k; hand.sDist += (hand.dist - hand.sDist) * k;
+    rig.T.lerp(hand.T, k);
+    dirOf(hand.sYaw, hand.sEl / DEG, _a);
+    rig.P.copy(rig.T).addScaledVector(_a, hand.sDist);
+    if (rig.P.y < 0.4) rig.P.y = 0.4;
+    rig.gP.copy(rig.P); rig.gT.copy(hand.T); rig.vP.set(0, 0, 0); rig.vT.set(0, 0, 0);
     setFocusRoom(roomAt(rig.T.x, rig.T.z));
   }
 
   function setMode(mode, key) {
     const prev = R.cameraMode, prevKey = R.followKey;
     R.cameraMode = mode; R.followKey = mode === "segui" ? key : null;
-    if (prev === "libera" && mode !== "libera" && orbit) orbit.enabled = false;
     if (canvas) canvas.style.touchAction = mode === "libera" ? "none" : "pan-y";
-    if (mode === "libera") freeStart();
+    if (mode === "libera" && prev !== "libera") handFrom();
+    if (mode !== "libera") hand.vYaw = hand.vEl = 0;
     if (mode === "segui") { fYaw = null; fCut = reduce || prev === "segui" && key !== prevKey || rig.T.distanceTo(_a.copy(P().positionOf(key))) > 12; }
     if (mode === "regia" && prev !== "regia" && inited) {
       const req = pending && clockT - pending.t < 12 ? pending : prev === "segui" && prevKey ? { keys: [prevKey], priority: 1, holdS: 6 } : { shot: "campus", priority: 0, idle: true };
@@ -934,14 +992,19 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     ctx = c; T = c.THREE || window.THREE; canvas = c.canvas;
     if (!T || !canvas) throw new Error("render: THREE or the canvas is missing");
     reduce = !!c.reduceMotion; coarse = mq("(pointer: coarse)"); fine = mq("(pointer: fine)");
-    const sw = (window.screen && Math.min(screen.width, screen.height)) || 1000;
-    const q0 = coarse || sw < 600 ? "low" : "medium";
+    // every device starts at «medium» (soft shadows, up to 2 pixels per CSS pixel, sharp on HD and 4K screens)
+    // and the resolution then follows the fps; only a device that reports very little memory or very few cores
+    // starts at «low»
+    const nav = window.navigator || {};
+    const weak = (nav.deviceMemory > 0 && nav.deviceMemory <= 2) || (nav.hardwareConcurrency > 0 && nav.hardwareConcurrency <= 2);
+    const q0 = weak ? "low" : "medium";
     renderer = new T.WebGLRenderer({ canvas, antialias: q0 !== "low", alpha: false, powerPreference: "high-performance" });
     Object.assign(renderer, { outputEncoding: T.sRGBEncoding, toneMapping: T.ACESFilmicToneMapping, physicallyCorrectLights: false });
     renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.enabled = q0 !== "low";
     renderer.info.autoReset = false;
     UP = V().set(0, 1, 0); [_a, _b, _c, _d, _e, _s, _f] = [V(), V(), V(), V(), V(), V(), V()]; sightRay = new T.Raycaster();
     Object.assign(rig, { P: V().set(30, 40, 50), T: V(), vP: V(), vT: V(), gP: V().set(30, 40, 50), gT: V() });
+    hand.T = V();
     tmp.hor = new T.Color(); tmp.hill = new T.Color(); tmp.c = new T.Color(); tmp.ldir = V().set(0, 1, 0);
     const HEX = { dayZ: 0x5d9bd5, dayH: 0xdbe8f3, goldZ: 0x5779b0, goldH: 0xf2a65a, band: 0xe48aa0, nightZ: 0x060a18, nightH: 0x1a2440,
       glowD: 0xfff3d6, glowG: 0xff9a4a, cloudD: 0xf3f6fa, cloudG: 0xf2b08a, cloudN: 0x262f4c, hillD: 0x80938a, hillG: 0x8d6f6c, hillN: 0x0b1122,
@@ -974,15 +1037,26 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     }
     if (c.stage) { veil = document.createElement("div"); veil.className = "cp-r-veil"; veil.setAttribute("aria-hidden", "true"); canvas.after(veil); }
     const lostFn = (e) => { e.preventDefault(); if (lost) return; lost = true; if (veil) { veil.textContent = "La grafica 3D è in pausa: la riprendo appena possibile."; veil.classList.remove("cp-r-off"); } bus.emit("campus:degraded", { module: "render", reason: "context-lost" }); };
-    const backFn = () => { lost = false; resetMeasure(2); if (veil) { veil.textContent = ""; veil.classList.add("cp-r-off"); } bus.emit("render:restored", {}); };
+    const backFn = () => {
+      lost = false;
+      // three rebuilds its state on a restored context: a new shadow map (off, autoUpdate on) and new counters
+      Object.assign(renderer.shadowMap, { type: T.PCFSoftShadowMap, enabled: R.quality !== "low", autoUpdate: false, needsUpdate: true });
+      renderer.info.autoReset = false;
+      shadowAt = "";
+      safe(() => applyQuality(R.quality, null));
+      resetMeasure(2);
+      if (veil) { veil.textContent = ""; veil.classList.add("cp-r-off"); }
+      bus.emit("render:restored", {});
+    };
     canvas.addEventListener("webglcontextlost", lostFn, false); canvas.addEventListener("webglcontextrestored", backFn, false);
     domOffs.push(() => canvas.removeEventListener("webglcontextlost", lostFn, false), () => canvas.removeEventListener("webglcontextrestored", backFn, false));
-    pickEvents(); miniEvents();
+    pickEvents(); handEvents();
     offs.push(bus.on("campus:resize", ({ w, h }) => R.resize(w, h)));
     offs.push(bus.on("life:focus", (f) => R.focus(f)));
     offs.push(bus.on("campus:visibility", (v) => { if (v && v.visible) resetMeasure(1); }));
     take({ shot: "campus", priority: 0, idle: true }, { instant: true });
     applyCamera();
+    if (R.cameraMode === "libera") handFrom();
     bus.emit("render:quality", { level: q0, reason: "start", fps: 0 });
   };
 
@@ -1036,7 +1110,6 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     disposed = true;
     offs.splice(0).forEach((f) => safe(f));
     domOffs.splice(0).forEach((f) => safe(f));
-    if (orbit) safe(() => orbit.dispose());
     if (veil) { veil.remove(); veil = null; }
     if (!inited) { if (renderer) safe(() => renderer.dispose()); return; }
     safe(() => {
@@ -1088,7 +1161,7 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
       const sh = build(specOf(req)); if (!sh) return;
       setFocusRoom(sh.room);
       rig.P.copy(sh.P); rig.T.copy(sh.T); rig.gP.copy(sh.P);
-      if (orbit) { camera.position.copy(sh.P); orbit.target.copy(sh.T); orbit.update(); } else if (mini) miniFrom();
+      handFrom();
       applyCamera();
       return;
     }
@@ -1106,11 +1179,11 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     const dt = 1 / fps, n = Math.round(fps * seconds);
     for (let i = 0; i < n; i++) adapt(dt);
   };
-  // test hook: put the camera at p looking at t (in libera it also moves the orbit's target)
+  // test hook: put the camera at p looking at t (in libera the hand starts again from there)
   R._look = (p, t) => {
     if (!inited || disposed) return;
     rig.gP.set(p.x, p.y, p.z); rig.gT.set(t.x, t.y, t.z); snap();
-    if (orbit) { camera.position.copy(rig.P); orbit.target.copy(rig.T); orbit.update(); } else if (mini) miniFrom();
+    if (R.cameraMode === "libera") handFrom();
     applyCamera();
   };
   // test hook: post on or off at high quality, and SSAO on or off, without changing anything else
@@ -1123,7 +1196,9 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
   R._state = () => ({
     mode: R.cameraMode, target: rig.T && { x: rig.T.x, y: rig.T.y, z: rig.T.z }, position: rig.P && { x: rig.P.x, y: rig.P.y, z: rig.P.z },
     shot: shot && { kind: shot.kind, room: shot.room, keys: shot.spec.keys, priority: shot.priority, hold: shot.hold, age: clockT - shot.start },
-    pending: pending && { priority: pending.priority, room: pending.room || null }, post: { active: R.postActive, ssao: !!(ssaoPass && ssaoPass.enabled), msaa }, lost, prDropped,
+    pending: pending && { priority: pending.priority, room: pending.room || null }, post: { active: R.postActive, ssao: !!(ssaoPass && ssaoPass.enabled), msaa }, lost, prDropped: prStep > 0, prStep,
+    hand: { yaw: hand.yaw, el: hand.el, dist: hand.dist, drag: hand.drag, fingers: hand.ptr.size },
+    pixelRatio: renderer && renderer.getPixelRatio(),
   });
 
   C.render = R;
