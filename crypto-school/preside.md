@@ -80,7 +80,7 @@ Poi dai i voti: ragionamento e disciplina, da 1 a 10, a ciascuno dei 7 agenti.
 
 **Allo scrutinio**, il primo lunedì del mese, assegni il rischio, non i soldi.
 - **Quanto rischio.** Per ogni portafoglio a giudizio decidi il rischio massimo di una
-  posizione: 0,5%, 1% o 2%. Lo decidi guardando un mese di confronto con la regola, la
+  posizione: 1%, 2,5% o 5%. Lo decidi guardando un mese di confronto con la regola, la
   calibrazione e la disciplina, mai una settimana sola.
 - **Le pagelle.** Scrivi la pagella del mese.
 

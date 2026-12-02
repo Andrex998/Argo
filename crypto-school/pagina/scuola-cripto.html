@@ -590,8 +590,8 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
           <ul>
             <li>Ogni agente con un portafoglio parte con <b>10.000 USDT</b> finti. I prezzi sono quelli veri dei contratti perpetui di BingX, sulle 36 monete della scuola, senza memecoin.</li>
             <li><b>Lo stop è obbligatorio</b>, tra l'1% e il 25% dal prezzo. Il target è facoltativo.</li>
-            <li>Si rischia <b>al massimo il 2%</b> del portafoglio a posizione, costi compresi. Nei giorni di panico di BTC, nello stato FRAGILE o per decisione del Preside il massimo scende all'1%. Allo scrutinio il Preside assegna a ognuno 0,5%, 1% o 2%.</li>
-            <li><b>Al massimo 4 posizioni</b>, una per moneta. Tutte insieme valgono al massimo 3 volte il portafoglio.</li>
+            <li>Si rischia <b>al massimo il 5%</b> del portafoglio a posizione, costi compresi, il 10% con la convinzione. Nei giorni di panico di BTC e nello stato FRAGILE il massimo scende al 2,5%. Allo scrutinio il Preside assegna a ognuno 1%, 2,5% o 5%.</li>
+            <li><b>Al massimo 4 posizioni</b>, una per moneta. Tutte insieme valgono al massimo 20 volte il portafoglio. Se un crollo salta gli stop e il portafoglio scende all'1% di quello che ha aperto, il motore lo liquida, come un exchange: non va mai sotto zero.</li>
             <li><b>I costi:</b> 0,055% di commissione più 0,1% di slittamento a ogni entrata e a ogni uscita. Il funding si paga o si incassa a ogni scadenza, come su un conto vero.</li>
             <li>Gli ordini si eseguono al prezzo del momento della riunione. Stop e target si controllano su ogni candela oraria.</li>
           </ul>
@@ -1019,12 +1019,20 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
     const judg = judgEquity(w, prices);
     return { n, w, r, rp, jp, rules, judg, gap: isNum(rules) && isNum(judg) ? judg - rules : null, prices };
   }
+  // The limits of judgment.py, from 3/12/2026. Before, every wallet stored the old most (2%)
+  // in max_risk_pct: only a lower figure there was the Preside's decision.
+  const MAX_RISK = 5, CAUTIOUS_RISK = 2.5, LEGACY_MAX_RISK = 2;
+  function presideLimit(w) {
+    if (w && isNum(w.limite_preside)) return w.limite_preside;
+    return w && isNum(w.max_risk_pct) && w.max_risk_pct < LEGACY_MAX_RISK ? w.max_risk_pct : null;
+  }
   function limitToday(w) {
-    const base = isNum(w && w.max_risk_pct) ? Math.min(2, w.max_risk_pct) : 2;
-    let top = base, why = base < 2 ? "deciso dal Preside allo scrutinio" : "";
+    const lim = presideLimit(w);
+    let top = lim !== null && lim < MAX_RISK ? lim : MAX_RISK;
+    let why = top < MAX_RISK ? "deciso dal Preside allo scrutinio" : "";
     const m = S.giudizio && S.giudizio.market;
-    if (m && (m.panic || m.fragile) && m.day === new Date().toISOString().slice(0, 10) && top > 1) {
-      top = 1;
+    if (m && (m.panic || m.fragile) && m.day === new Date().toISOString().slice(0, 10) && top > CAUTIOUS_RISK) {
+      top = CAUTIOUS_RISK;
       why = m.panic ? "giorno di panico di BTC" : "stato FRAGILE";
     }
     return { top, why };
@@ -1539,7 +1547,7 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
     const alarms = arr(R && R.allarmi), notes = arr(R && R.note);
     const fondo = F && isNum(F.capitale) ? `<div class="stat"><h4>Il fondo della scuola</h4><span class="v">${fmt(F.capitale, 2)} <small>USDT</small></span><p><span class="num ${tone(F.capitale - (F.iniziale || 80000))}">${pct((F.capitale / (F.iniziale || 80000) - 1) * 100)}</span> sugli ${fmt(F.iniziale || 80000, 0)} iniziali · esposizione lorda <span class="num">${pct(F.lorda_pct, 1, false)}</span> · netta pesata per il beta <span class="num">${pct(F.netta_beta_pct, 1)}</span></p></div>` : "";
     const head = `<div class="risk-top">
-      <div class="stat"><h4>Rischio massimo di oggi</h4><span class="v ${top !== null && top < 2 ? "hot" : ""}">${top !== null ? small(top) + "%" : "—"}</span><p>${top !== null && top < 2 ? "Giorno di panico o stato FRAGILE: ogni nuova posizione a giudizio rischia al massimo l'1%." : "Ogni nuova posizione a giudizio rischia al massimo il 2% del portafoglio, costi compresi. Il Preside può abbassarlo per un agente."}</p></div>
+      <div class="stat"><h4>Rischio massimo di oggi</h4><span class="v ${top !== null && top < MAX_RISK ? "hot" : ""}">${top !== null ? small(top) + "%" : "—"}</span><p>${top !== null && top < MAX_RISK ? "Giorno di panico o stato FRAGILE: ogni nuova posizione a giudizio rischia al massimo il 2,5%." : "Ogni nuova posizione a giudizio rischia al massimo il 5% del portafoglio, costi compresi, il 10% con la convinzione. Il Preside può abbassarlo per un agente."}</p></div>
       ${fondo}
       <div class="stat"><h4>Allarmi del Guardiano</h4><span class="v ${alarms.length ? "hot" : ""}">${alarms.length}</span><p>${alarms.length ? "Un allarme non è un divieto: chiede attenzione, con un numero." : "Nessun allarme in questo verbale."}${notes.length ? ` Note: ${notes.length}.` : ""}</p></div>
     </div>`;
@@ -1571,7 +1579,7 @@ details.cases > summary { font-weight: 600; color: var(--ink); }
         const hotDrop = isNum(p.calo_pct) && p.calo_pct <= -15;
         const hotGross = kind === "giudizio" && isNum(p.lorda_pct) && p.lorda_pct > 250;
         return `<tr><td>${whom(n)} <span class="muted">${kind === "giudizio" ? "a giudizio" : "a regole"}</span></td><td class="num">${fmt(p.capitale, 2)}</td><td class="num ${hotDrop ? "hot" : ""}">${pct(p.calo_pct)}</td><td class="num ${hotGross ? "hot" : ""}">${pct(p.lorda_pct, 1, false)}</td><td class="num">${pct(p.netta_beta_pct, 1)}</td><td class="num ${isNum(p.rischio_long_pct) && p.rischio_long_pct > 3 ? "hot" : ""}">${pct(p.rischio_long_pct, 2, false)}</td><td class="num ${isNum(p.rischio_short_pct) && p.rischio_short_pct > 3 ? "hot" : ""}">${pct(p.rischio_short_pct, 2, false)}</td><td class="num">${isNum(p.vol_annua_pct) ? pct(p.vol_annua_pct, 1, false) : "—"}</td><td class="num">${esc(p.posizioni ?? "—")}</td></tr>`;
-      }).join("")}</tbody></table></div><p class="muted" style="font-size:.82rem">In rosso quello che fa scattare un allarme: un calo oltre il 15%, più del 3% di rischio sugli stop di un lato solo (il tetto dell'esame E05), un portafoglio a giudizio oltre 2,5 volte il capitale.</p></div>`;
+      }).join("")}</tbody></table></div><p class="muted" style="font-size:.82rem">In rosso quello che fa scattare un allarme: un calo oltre il 15%, più del 3% di rischio sugli stop di un lato solo (il tetto dell'esame E05), un portafoglio a giudizio oltre 15 volte il capitale (il massimo è 20).</p></div>`;
     }
     el.innerHTML = evening + head + `<div class="risk-grid">${alarmList}${market}</div>` + table;
   }

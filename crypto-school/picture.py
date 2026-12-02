@@ -32,6 +32,7 @@ import rules
 
 DAY_MS = rules.DAY_MS
 BASE_FUNDING = 0.0001  # the formula's base, every 8 hours
+LEVERAGE_ALARM_PCT = 1500  # the Guardiano warns at 15 times, before the engine's most of 20
 
 
 def _pct(a: float, b: float) -> float | None:
@@ -226,11 +227,14 @@ def wallet_risk(value: float, curve: list[float], positions: list[dict], prices:
         net_beta += sign * worth * (betas.get(p["symbol"]) or 1.0)
         if p.get("stop"):
             at_stop[p["side"]] += p["qty"] * max(0.0, sign * (price - p["stop"])) + worth * judgment.COST
+    def share(amount: float, digits: int) -> float:  # a liquidated wallet is worth zero
+        return round(amount / value * 100, digits) if value > 0 else 0.0
+
     return {"capitale": round(value, 2), "massimo": round(peak, 2), "calo_pct": round((value / peak - 1) * 100, 2),
-            "posizioni": len(positions), "lorda_pct": round(gross / value * 100, 1),
-            "netta_pct": round(net / value * 100, 1), "netta_beta_pct": round(net_beta / value * 100, 1),
-            "rischio_long_pct": round(at_stop["long"] / value * 100, 2),
-            "rischio_short_pct": round(at_stop["short"] / value * 100, 2),
+            "posizioni": len(positions), "lorda_pct": share(gross, 1),
+            "netta_pct": share(net, 1), "netta_beta_pct": share(net_beta, 1),
+            "rischio_long_pct": share(at_stop["long"], 2),
+            "rischio_short_pct": share(at_stop["short"], 2),
             "vol_annua_pct": _ewma_vol([*curve, value])}  # fmt: skip
 
 
@@ -284,8 +288,9 @@ def risk(state: dict, results: dict[str, dict], pic: dict) -> dict:
     for name, w in wallets.items():
         if w["calo_pct"] <= -15:
             alarms.append(f"CALO: {name} è a {w['calo_pct']}% dal suo massimo.")
-        if name.endswith("_giudizio") and w["lorda_pct"] > 250:
-            alarms.append(f"LEVA: {name} ha posizioni per il {w['lorda_pct']}% del capitale (il massimo è 300%).")
+        if name.endswith("_giudizio") and w["lorda_pct"] > LEVERAGE_ALARM_PCT:
+            most = f"{judgment.MAX_LEVERAGE * 100:.0f}%"
+            alarms.append(f"LEVA: {name} ha posizioni per il {w['lorda_pct']}% del capitale (il massimo è {most}).")
         side_risk = max(w["rischio_long_pct"], w["rischio_short_pct"])
         if side_risk > 3:
             alarms.append(f"CORRELATO: {name} rischia {side_risk}% del capitale su un lato solo (tetto E05: 3%).")

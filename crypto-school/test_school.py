@@ -53,7 +53,7 @@ def open_long(s: dict, name: str = "falco", symbol: str = "SOL", stop: float = 9
 def test_new_state_has_four_wallets_of_ten_thousand():
     s = judgment.new_state("2026-11-26")
     assert list(s["wallets"]) == ["falco", "tartaruga", "spazzino", "ragioniere"]
-    assert all(w["cash"] == 10_000 and w["max_risk_pct"] == 2.0 for w in s["wallets"].values())
+    assert all(w["cash"] == 10_000 and judgment.preside_limit(w) is None for w in s["wallets"].values())
 
 
 def test_open_sizes_the_loss_at_the_stop_costs_included():
@@ -76,7 +76,7 @@ def test_open_sizes_the_loss_at_the_stop_costs_included():
         ({"symbol": "SOL", "side": "short", "stop": 95}, "parte sbagliata"),
         ({"symbol": "SOL", "side": "long", "stop": 99.5}, "tra 1% e 25%"),
         ({"symbol": "SOL", "side": "long", "stop": 70}, "tra 1% e 25%"),
-        ({"symbol": "SOL", "side": "long", "stop": 95, "risk_pct": 2.5}, "fuori dai limiti"),
+        ({"symbol": "SOL", "side": "long", "stop": 95, "risk_pct": 5.5}, "fuori dai limiti"),
         ({"symbol": "SOL", "side": "long", "stop": 95, "risk_pct": 0}, "fuori dai limiti"),
         ({"symbol": "SOL", "side": "long", "stop": 95, "target": 90}, "target"),
         ({"symbol": "SOL", "side": "long", "stop": "basso"}, "non sono numeri"),
@@ -99,29 +99,38 @@ def test_one_position_per_coin_and_at_most_four():
     assert "il massimo" in open_long(s, symbol="ADA", stop=0.45)["reason"]
 
 
-def test_positions_together_stay_under_three_times_the_wallet():
+def test_positions_together_stay_under_twenty_times_the_wallet():
+    """With stops at least 1% away, 5% of risk is about 3.8 times the wallet: the most, 20
+    times, binds once the positions already open are that large."""
     s = state_with()
-    open_long(s, symbol="BTC", stop=59_000, risk=2)  # 1.67% away: about 1.07 times the wallet
-    open_long(s, symbol="ETH", stop=1_970, risk=2)  # 1.5% away: would be about 1.1 times
-    e = open_long(s, symbol="SOL", stop=99, risk=2)  # 1% away: would be about 1.5 times, cut to fit
-    assert e["event"] == "aperta" and e["risk_usd"] < 200
-    worth = sum(p["units"] * s["prices"][p["symbol"]] for p in s["wallets"]["falco"]["positions"])
-    assert worth == pytest.approx(3 * judgment.equity(s["wallets"]["falco"], s["prices"]), rel=0.001)
-    assert "3 volte" in open_long(s, symbol="XRP", stop=0.98, risk=1)["reason"]
+    w = s["wallets"]["falco"]
+    w["positions"].append({"id": "falco-0", "symbol": "BTC", "side": "long", "units": 3.0, "entry": 60_000.0})
+    e = open_long(s, symbol="SOL", stop=99, risk=5)  # would be about 3.8 times: cut to fit
+    assert e["event"] == "aperta" and e["risk_usd"] < 500
+    worth = sum(p["units"] * s["prices"][p["symbol"]] for p in w["positions"])
+    assert worth == pytest.approx(20 * judgment.equity(w, s["prices"]), rel=0.001)
+    assert "20 volte" in open_long(s, symbol="XRP", stop=0.98, risk=1)["reason"]
+
+
+def test_an_agent_may_risk_up_to_five_percent_without_a_conviction():
+    s = state_with()
+    e = open_long(s, risk=5.0)
+    assert e["event"] == "aperta" and e["risk_pct"] == pytest.approx(5.0, rel=0.02)
+    assert "0-5%" in open_long(s, symbol="ETH", stop=1_900, risk=5.5)["reason"]
 
 
 def test_the_guardiano_halves_the_most_on_panic_days_only_today():
     s = state_with()
     s["market"] = {"day": "2026-11-26", "panic": True, "fragile": None}
-    e = open_long(s, risk=1.5)
+    e = open_long(s, risk=3.0)
     assert e["event"] == "respinto" and "panico" in e["reason"]
-    assert open_long(s, risk=1.0)["event"] == "aperta"
+    assert open_long(s, risk=2.5)["event"] == "aperta"
     s = state_with()
     s["market"] = {"day": "2026-11-25", "panic": True, "fragile": None}
-    assert open_long(s, risk=1.5)["event"] == "aperta"
+    assert open_long(s, risk=3.0)["event"] == "aperta"
     s = state_with()
     s["market"] = {"day": "2026-11-26", "panic": False, "fragile": True}
-    assert "FRAGILE" in open_long(s, risk=1.5)["reason"]
+    assert "FRAGILE" in open_long(s, risk=3.0)["reason"]
 
 
 def test_the_preside_can_lower_an_agents_most():
@@ -130,9 +139,59 @@ def test_the_preside_can_lower_an_agents_most():
     assert "Preside" in open_long(s, risk=1.0)["reason"]
     assert open_long(s, risk=0.5)["event"] == "aperta"
     with pytest.raises(ValueError):
-        judgment.set_limit(s, "falco", 3)
+        judgment.set_limit(s, "falco", 6)
     with pytest.raises(ValueError):
         judgment.set_limit(s, "cronista", 1)
+
+
+def test_wallets_saved_before_the_new_limits_get_them_unless_the_preside_lowered_them():
+    """Until 3/12/2026 every wallet stored the most of the time, 2%, in max_risk_pct: only
+    a lower figure there was the Preside's decision."""
+    s = state_with()
+    s["wallets"]["falco"]["max_risk_pct"] = 2.0
+    s["wallets"]["tartaruga"]["max_risk_pct"] = 1.0
+    assert open_long(s, risk=5.0)["event"] == "aperta"
+    e = open_long(s, name="tartaruga", risk=2.0)
+    assert e["event"] == "respinto" and "Preside" in e["reason"]
+
+
+def test_a_crash_past_every_stop_leaves_the_wallet_at_zero_and_the_books_add_up():
+    """Four longs at 5% with 1% stops are about 15 times the wallet: a candle that opens 8%
+    lower fills every stop at its open and loses more than the wallet. The exchange
+    would have liquidated it: the wallet ends at zero, never below."""
+    s = state_with()
+    for coin, stop in (("BTC", 59_400), ("ETH", 1_980), ("SOL", 99), ("XRP", 0.99)):
+        assert open_long(s, symbol=coin, stop=stop, risk=5.0)["event"] == "aperta"
+    crash = {c: [candle("2026-11-26 07:00", p * 0.92, p * 0.92, p * 0.9, p * 0.91)]
+             for c, p in s["prices"].items() if c != "ADA"}  # fmt: skip
+
+    events = judgment.mark(s, crash, {})
+
+    w = s["wallets"]["falco"]
+    assert w["positions"] == [] and w["cash"] == 0.0
+    assert events[-1]["event"] == "liquidato" and events[-1]["persi"] < 0
+    assert school.accounts(s) == []
+    assert "liquidato" in open_long(s, symbol="ADA", stop=0.45)["reason"]
+
+
+def test_the_exchange_closes_everything_at_the_maintenance_margin():
+    s = state_with()
+    open_long(s, stop=99, risk=5.0)  # about 3.8 times the wallet
+    w = s["wallets"]["falco"]
+    healthy = judgment.liquidate_if_due(w, {"SOL": 99.2}, "2026-11-26 08:00:00", "falco")
+    w["cash"] = 400.0  # as if other trades had lost the rest
+
+    events = judgment.liquidate_if_due(w, {"SOL": 99.2}, "2026-11-26 08:00:00", "falco")
+
+    assert healthy == []
+    assert w["positions"] == [] and w["cash"] == 0.0
+    assert events[0]["exit_reason"] == "liquidazione" and events[-1]["event"] == "liquidato"
+    assert events[-1]["persi"] > 0  # what was left went to the exchange
+
+
+def test_the_guardiano_reads_a_wallet_at_zero_without_breaking():
+    out = picture.wallet_risk(0.0, [10_000.0, 2_000.0], [], {}, {})
+    assert out["lorda_pct"] == 0.0 and out["calo_pct"] == -100.0
 
 
 def test_closing_books_price_costs_and_funding():
@@ -389,7 +448,7 @@ def test_a_morning_of_commands(tmp_path, fake_bingx):
     (folder / "stato.json").write_text((tmp_path / "stato.json").read_text())
     assert len(school.context(str(folder))["scritti"]) == 5
     falco = school._load(str(folder / "contesto-falco.json"))
-    assert falco["portafoglio_a_giudizio"]["rischio_massimo_oggi_pct"] in (1.0, 2.0)
+    assert falco["portafoglio_a_giudizio"]["rischio_massimo_oggi_pct"] in (2.5, 5.0)
     assert "ultime_operazioni" in falco["portafoglio_a_regole"]
     orders = tmp_path / "ordini.json"
     order = {"action": "open", "symbol": coin, "side": "long", "stop": price * 0.9, "risk_pct": 1, "reason": "prova"}

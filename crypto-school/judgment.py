@@ -8,11 +8,15 @@ two measures whether the agent's judgment adds or takes away.
 The engine holds every order to the same limits:
 - **Stop.** Every position has one, between 1% and 25% from the price. The target is
   optional.
-- **Risk.** At most 2% of the wallet is lost at the stop, costs included; 1% is the default.
-  The Guardiano's written rule halves the most to 1% on BTC's panic days and in the FRAGILE
-  state. The Preside can lower an agent's most at the monthly scrutiny.
-- **Size.** At most 4 positions, one per coin. All of them together are worth at most 3
+- **Risk.** At most 5% of the wallet is lost at the stop, costs included, 10% with a
+  conviction; 1% when the order names none. The Guardiano's written rule halves the most to
+  2.5% on BTC's panic days and in the FRAGILE state. The Preside can lower an agent's most
+  at the monthly scrutiny.
+- **Size.** At most 4 positions, one per coin. All of them together are worth at most 20
   times the wallet.
+- **Liquidation.** As on an exchange with cross margin: when the wallet falls to 1% of what
+  it holds open, everything is closed and what is left is lost. A wallet never goes under
+  zero. With the stops in place only a price jumping past them can take it there.
 - **Costs.** 0.055% fee and 0.1% slippage a side; funding paid or earned at each settlement.
 
 Prices are BingX's. Orders fill at the last price when they are executed. Every position is
@@ -31,16 +35,21 @@ from data import COINS
 
 CAPITAL = 10_000.0
 COST = 0.00055 + 0.001  # fee and slippage, a side: the same as the rules wallets
-MAX_RISK_PCT = 2.0
-CAUTIOUS_RISK_PCT = 1.0  # the most on panic days and in the FRAGILE state
+# The owner raised the limits on 3/12/2026: each agent must act like a trader who really
+# holds its 10,000 and chooses its own leverage through its risk and its stop. Before: 2%
+# at most, 5% with a conviction, and positions worth 3 times the wallet (5 with a conviction).
+MAX_RISK_PCT = 5.0
+CAUTIOUS_RISK_PCT = 2.5  # half the most, on panic days and in the FRAGILE state
+LEGACY_MAX_RISK_PCT = 2.0  # the most until 3/12/2026: every wallet stored it then
 DEFAULT_RISK_PCT = 1.0
 MAX_POSITIONS = 4
-MAX_LEVERAGE = 3.0
-# The conviction bet: when an agent feels it, by intuition or from the news, it may risk more
-# and use more leverage, inside limits that keep the school alive. The owner asked for it on
-# 2/12/2026: the agents must feel they can, and must, take risks to get what they want.
-CONVICTION_MAX_RISK_PCT = 5.0
-CONVICTION_MAX_LEVERAGE = 5.0  # the whole wallet's positions, while the conviction bet opens
+MAX_LEVERAGE = 20.0  # all the positions together, in times the wallet
+MAINTENANCE_MARGIN = 0.01  # under 1% of what is open the exchange closes it all
+# The conviction bet: when an agent feels it, by intuition or from the news, it may risk more,
+# inside limits that keep the school alive. The owner asked for it on 2/12/2026: the agents
+# must feel they can, and must, take risks to get what they want.
+CONVICTION_MAX_RISK_PCT = 10.0
+CONVICTION_MAX_LEVERAGE = MAX_LEVERAGE  # since 3/12/2026 a conviction raises the risk only
 CONVICTION_OPEN_MAX = 1  # conviction positions open at the same time
 CONVICTION_PER_WEEK = 2  # conviction bets opened in the last 7 days
 CONVICTION_WEEK_DAYS = 7
@@ -61,7 +70,7 @@ def ms(moment: str) -> int:
 def new_state(start: str) -> dict:
     def wallet() -> dict:
         return {"cash": CAPITAL, "positions": [], "closed": [], "equity": [], "next_id": 1,
-                "max_risk_pct": MAX_RISK_PCT, "funding": 0.0, "costs": 0.0}  # fmt: skip
+                "funding": 0.0, "costs": 0.0}  # fmt: skip
 
     return {"school": {"start": start, "capital": CAPITAL}, "prices": {}, "prices_at": "",
             "market": {}, "wallets": {a: wallet() for a in AGENTS}}  # fmt: skip
@@ -146,7 +155,32 @@ def mark(state: dict, candles: dict[str, list[Candle]], rates: dict[str, dict[in
                     events.append({"wallet": name, "event": "chiusa", **trade})
                     break
                 p["checked"] = text(c.ts)
+        latest = {s: cs[-1] for s, cs in candles.items() if cs}
+        prices = {**state.get("prices", {}), **{s: c.close for s, c in latest.items()}}
+        moment = max((c.ts for c in latest.values()), default=None)
+        when = text(moment) if moment else state.get("prices_at", "")
+        events += liquidate_if_due(wallet, prices, when, name)
     return events
+
+
+def liquidate_if_due(wallet: dict, prices: dict[str, float], when: str, name: str) -> list[dict]:
+    """Cross margin, as on an exchange: when the wallet is worth 1% or less of what it holds
+    open, every position is closed at these prices and what is left goes to the exchange. A
+    wallet whose closed trades took it under zero is brought back to zero: the exchange
+    would have liquidated it before. `liquidazione` keeps the books: what was left, or the
+    hole the exchange covered."""
+    value = equity(wallet, prices)
+    worth = sum(p["units"] * prices.get(p["symbol"], p["entry"]) for p in wallet["positions"])
+    if value > MAINTENANCE_MARGIN * worth or (not wallet["positions"] and value >= 0):
+        return []
+    events = []
+    for p in list(wallet["positions"]):
+        trade = close_position(wallet, p, prices.get(p["symbol"], p["entry"]), when, "liquidazione")
+        events.append({"wallet": name, "event": "chiusa", **trade})
+    left = wallet["cash"]
+    wallet["liquidazione"] = wallet.get("liquidazione", 0.0) + left
+    wallet["cash"] = 0.0
+    return [*events, {"wallet": name, "event": "liquidato", "quando": when, "persi": round(left, 2)}]
 
 
 def snapshot(state: dict, day: str) -> dict[str, float]:
@@ -166,11 +200,21 @@ def _reject(name: str, order: dict, why: str) -> dict:
     return {"wallet": name, "event": "respinto", "order": order, "reason": why}
 
 
+def preside_limit(wallet: dict) -> float | None:
+    """The most the Preside allows this agent at the scrutiny, or None. Until 3/12/2026 every
+    wallet stored the general most, 2%, in `max_risk_pct`: only a lower figure there was the
+    Preside's decision."""
+    if wallet.get("limite_preside") is not None:
+        return float(wallet["limite_preside"])
+    legacy = float(wallet.get("max_risk_pct", LEGACY_MAX_RISK_PCT))
+    return legacy if legacy < LEGACY_MAX_RISK_PCT else None
+
+
 def risk_limit(state: dict, wallet: dict, day: str) -> tuple[float, str]:
-    """The most a new position may risk, in % of the wallet, and why it is lower than 2%."""
-    top, why = min(MAX_RISK_PCT, float(wallet.get("max_risk_pct", MAX_RISK_PCT))), ""
-    if top < MAX_RISK_PCT:
-        why = " (limite deciso dal Preside allo scrutinio)"
+    """The most a new position may risk, in % of the wallet, and why it is lower than 5%."""
+    top, why, limit = MAX_RISK_PCT, "", preside_limit(wallet)
+    if limit is not None and limit < top:
+        top, why = limit, " (limite deciso dal Preside allo scrutinio)"
     market = state.get("market", {})
     if market.get("day") == day and (market.get("panic") or market.get("fragile")) and top > CAUTIOUS_RISK_PCT:
         top = CAUTIOUS_RISK_PCT
@@ -180,7 +224,8 @@ def risk_limit(state: dict, wallet: dict, day: str) -> tuple[float, str]:
 
 def _conviction_blocked(state: dict, wallet: dict, day: str, prices: dict[str, float]) -> str:
     """Why the wallet may not use a conviction bet today, or an empty string."""
-    if float(wallet.get("max_risk_pct", MAX_RISK_PCT)) < MAX_RISK_PCT:
+    limit = preside_limit(wallet)
+    if limit is not None and limit < MAX_RISK_PCT:
         return "il Preside ha abbassato il tuo limite allo scrutinio"
     market = state.get("market", {})
     if market.get("day") == day and (market.get("panic") or market.get("fragile")):
@@ -233,6 +278,8 @@ def open_position(state: dict, name: str, wallet: dict, order: dict, prices: dic
     symbol, side = str(order.get("symbol", "")).upper(), order.get("side")
     if symbol not in COINS:
         return _reject(name, order, f"moneta sconosciuta: {symbol}")
+    if equity(wallet, prices) <= 0:
+        return _reject(name, order, "il portafoglio è stato liquidato: è a zero")
     if side not in ("long", "short"):
         return _reject(name, order, "il lato deve essere long o short")
     if symbol not in prices:
@@ -326,7 +373,8 @@ def set_limit(state: dict, name: str, pct: float) -> None:
     """The Preside's decision at the monthly scrutiny: the most an agent may risk."""
     if name not in state["wallets"] or not 0.25 <= pct <= MAX_RISK_PCT:
         raise ValueError(f"agente o limite non valido: {name} {pct}")
-    state["wallets"][name]["max_risk_pct"] = pct
+    state["wallets"][name]["limite_preside"] = pct
+    state["wallets"][name].pop("max_risk_pct", None)
 
 
 # --- everyone's predictions, checked against the daily closes -------------------------------------

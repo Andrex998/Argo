@@ -62,8 +62,11 @@ la riunione di accoglienza, senza ordini):
 - **Il portafoglio a giudizio.** L'agente decide ogni mattina con la sua testa, dentro i
   limiti del motore:
   - lo stop è obbligatorio, tra l'1% e il 25% dal prezzo;
-  - si rischia al massimo il 2% a posizione, costi compresi;
-  - al massimo 4 posizioni, e tutte insieme valgono al massimo 3 volte il portafoglio.
+  - si rischia al massimo il 5% a posizione, costi compresi, il 10% con la convinzione
+    (dal 3/12/2026, per scelta del proprietario: prima il 2% e il 5%);
+  - al massimo 4 posizioni, e tutte insieme valgono al massimo 20 volte il portafoglio;
+  - se un crollo salta gli stop e il portafoglio scende all'1% di quello che ha aperto, il
+    motore lo liquida come un exchange: non va mai sotto zero.
 
 La differenza tra i due misura la consapevolezza dell'agente: se il suo giudizio aggiunge
 qualcosa alla regola, o se la cosa onesta è seguirla.
@@ -98,7 +101,7 @@ Il **lunedì** c'è il consiglio di classe:
 - al massimo 2 ipotesi nuove per la lista d'esame.
 
 Il **primo lunedì del mese** c'è lo scrutinio, con le pagelle. Il Preside decide quanto
-rischio può prendere ogni portafoglio a giudizio: 0,5%, 1% o 2%.
+rischio può prendere ogni portafoglio a giudizio: 1%, 2,5% o 5%.
 
 Alle **13:17** una seconda attività programmata, «Scuola Cripto · recupero», rifà la
 riunione solo se quella del mattino non c'è riuscita. Alle **18:17** c'è un'ultima occasione, «Scuola Cripto ·

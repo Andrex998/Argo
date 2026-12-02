@@ -1,5 +1,5 @@
-"""The conviction bet of the judgment wallets: more risk and more leverage when an agent
-feels it, by intuition or from the news, inside limits that keep the school alive.
+"""The conviction bet of the judgment wallets: more risk when an agent feels it, by
+intuition or from the news, inside limits that keep the school alive.
 
 From trading-desk/:  uv run --frozen pytest ../crypto-school/test_convinzione.py -q
 """
@@ -41,41 +41,41 @@ def run(s: dict, *orders: dict, name: str = "falco", now: datetime = NOW) -> lis
 # --- what it allows -------------------------------------------------------------------------------
 
 
-def test_senza_convinzione_il_rischio_resta_al_massimo_il_2_per_cento():
+def test_senza_convinzione_il_rischio_resta_al_massimo_il_5_per_cento():
     s = state_with()
 
-    (event,) = run(s, order(risk=5.0))
-
-    assert event["event"] == "respinto" and "0-2%" in event["reason"]
-
-
-def test_con_la_convinzione_si_puo_rischiare_fino_al_5_per_cento():
-    s = state_with()
-
-    (event,) = run(s, order(risk=5.0, convinzione=conviction()))
-
-    assert event["event"] == "aperta"
-    assert event["risk_pct"] == pytest.approx(5.0, rel=0.02)
-    assert event["convinzione"] is True
-
-
-def test_oltre_il_5_per_cento_neanche_la_convinzione_basta():
-    s = state_with()
-
-    (event,) = run(s, order(risk=5.5, convinzione=conviction()))
+    (event,) = run(s, order(risk=6.0))
 
     assert event["event"] == "respinto" and "0-5%" in event["reason"]
 
 
-def test_la_leva_della_convinzione_arriva_a_5_volte_il_capitale():
-    """With a 1% stop, 5% of risk would be 5 times the wallet: the most allowed."""
+def test_con_la_convinzione_si_puo_rischiare_fino_al_10_per_cento():
     s = state_with()
 
-    (event,) = run(s, order(stop=99.0, risk=5.0, convinzione=conviction(leverage=5)))
+    (event,) = run(s, order(risk=10.0, convinzione=conviction()))
 
     assert event["event"] == "aperta"
-    assert event["leva_vera"] <= 5.0
-    assert event["leva_vera"] > 3.0  # beyond the 3 times of an ordinary order
+    assert event["risk_pct"] == pytest.approx(10.0, rel=0.02)
+    assert event["convinzione"] is True
+
+
+def test_oltre_il_10_per_cento_neanche_la_convinzione_basta():
+    s = state_with()
+
+    (event,) = run(s, order(risk=10.5, convinzione=conviction()))
+
+    assert event["event"] == "respinto" and "0-10%" in event["reason"]
+
+
+def test_con_lo_stop_all_1_per_cento_il_10_per_cento_fa_circa_7_6_volte_il_capitale():
+    """The loss at a 1% stop is 1.31% of the price with the costs in and out: 1,000 USDT
+    buy about 763 SOL at 100, 7.6 times the wallet, well under the most of 20."""
+    s = state_with()
+
+    (event,) = run(s, order(stop=99.0, risk=10.0, convinzione=conviction(leverage=7.6)))
+
+    assert event["event"] == "aperta"
+    assert event["leva_vera"] == pytest.approx(7.63, abs=0.02)
 
 
 def test_si_registra_la_leva_calcolata_dall_agente_accanto_a_quella_vera():
@@ -186,7 +186,7 @@ def test_lo_stato_delle_convinzioni_dice_se_si_possono_usare_e_come_sono_andate(
     record = judgment.conviction_status(s, wallet, DAY)
 
     assert record["disponibile"] is True
-    assert record["rischio_massimo_pct"] == 5.0 and record["leva_massima"] == 5.0
+    assert record["rischio_massimo_pct"] == 10.0 and record["leva_massima"] == 20.0
     assert record["usate_ultimi_7_giorni"] == 1
     assert record["chiuse"] == 2 and record["risultato_usdt"] == -200.0
     assert record["r_totale"] == pytest.approx(-0.4)

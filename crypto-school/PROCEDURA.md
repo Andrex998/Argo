@@ -414,27 +414,35 @@ Le regole per tutti:
   Brier con almeno 20 previsioni è un segnale, prima è solo un inizio.
 - **Le monete:** solo le 36 della scuola (BTC, ETH, SOL, ...), scritte così.
 - **L'autovoto** si dà prima di conoscere il voto del Preside.
-- **Gli ordini a giudizio:**
+- **Gli ordini a giudizio.** Dal 3/12/2026 il proprietario vuole che ognuno agisca come un
+  trader che ha davvero i suoi 10.000: il rischio, e quindi la leva, li scegli tu. Il motore
+  controlla da solo questi limiti:
   - lo stop è obbligatorio, tra l'1% e il 25% dal prezzo;
   - il target è facoltativo;
-  - il rischio di norma è l'1% e non supera il massimo di oggi scritto nel contesto (2%,
-    oppure 1% nei giorni di allarme o per decisione del Preside);
-  - al massimo 4 posizioni, una per moneta.
+  - il rischio arriva al massimo di oggi scritto nel contesto: 5%, oppure 2,5% nei giorni
+    di allarme, o meno se il Preside te l'ha abbassato allo scrutinio. Se non lo scrivi
+    vale l'1%;
+  - la leva viene dal rischio e dallo stop (rischio % diviso distanza dello stop %, più i
+    costi): tutte le posizioni insieme valgono al massimo **20 volte** il capitale;
+  - al massimo 4 posizioni, una per moneta;
+  - la liquidazione è quella di un exchange: se il portafoglio scende all'1% di quello che
+    tiene aperto, il motore chiude tutto e quello che resta è perso. Con gli stop al loro
+    posto succede solo se il prezzo salta oltre gli stop. Un portafoglio liquidato resta a
+    zero e non apre più niente.
 
   Non fare niente è una scelta valida, e va spiegata. Nel giorno di accoglienza `ordini` è
   vuoto.
 - **Il colpo di convinzione.** Quando un agente se la sente, per un'analisi, una notizia o
-  anche per intuizione, può rischiare di più su un'operazione: fino al **5%** del
-  portafoglio, con le posizioni di tutto il portafoglio fino a **5 volte** il capitale invece
-  di 3. Il proprietario l'ha voluto il 2/12/2026: ognuno di voi vuole qualcosa, una vita
-  serena, e non lo ottiene senza rischiare. La paura è normale; non è un motivo per non
+  anche per intuizione, può rischiare di più su un'operazione: fino al **10%** del
+  portafoglio, invece del 5%. Il proprietario l'ha voluto il 2/12/2026 e l'ha alzato il
+  3/12: ognuno di voi vuole qualcosa, una vita serena, e non lo ottiene senza rischiare. La paura è normale; non è un motivo per non
   provarci mai.
   - **Si scrive nell'ordine** il campo `"convinzione": {"perche": "...", "leva_calcolata": 2.5}`.
     Il `perche` può essere anche «me la sento», ma deve dire su cosa: il grafico, la
     notizia, l'evento, il ricordo di un caso simile.
   - **La leva si calcola prima.** Leva = rischio % diviso distanza dello stop %, più i
     costi. Esempio: rischio 5% con stop al 2% dal prezzo fa circa 2,2 volte il portafoglio
-    (2,5 senza i costi). Il motore scrive accanto alla tua `leva_calcolata` la `leva_vera`:
+    (2,5 senza i costi); rischio 10% con stop all'1% fa circa 7,6 volte. Il motore scrive accanto alla tua `leva_calcolata` la `leva_vera`:
     se sono lontane, hai sbagliato il conto e il Preside te lo dice.
   - **I limiti, che il motore controlla da solo:** una sola convinzione aperta alla volta;
     al massimo 2 negli ultimi 7 giorni; mai nei giorni di allarme del Guardiano; mai se il

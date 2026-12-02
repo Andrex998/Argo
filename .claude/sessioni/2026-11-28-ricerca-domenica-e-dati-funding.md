@@ -713,3 +713,28 @@ solo («Consenti a priori e basta!»).
   - il battito con l'avviso;
   - il file della rotta accanto a `MONDO.md`;
   - un piano B per l'exchange.
+
+## Aggiornamento delle 00:50 del 3/12: la scuola rischia di più
+
+- **La richiesta del proprietario:** «ognuno opera con la leva che vuole in base al rischio
+  che vuole correre», «al massimo leva x20», «ognuno di loro ha un capitale da 10.000 euro:
+  dobbiamo agire con la sicurezza di avere 10.000 euro». Riguarda i portafogli a giudizio
+  della scuola (soldi finti), non il patto dei soldi veri. Ha scelto 5% e 10%.
+- **Cosa è cambiato nel motore (`crypto-school/judgment.py`):**
+  - rischio fino al 5% per operazione (prima 2%), 10% con la convinzione (prima 5%);
+  - nei giorni di allarme del Guardiano il massimo è la metà: 2,5% (prima 1%);
+  - tutte le posizioni insieme fino a 20 volte il capitale (prima 3, 5 con la convinzione);
+  - la liquidazione, come su un exchange a margine incrociato: all'1% di quello che è
+    aperto si chiude tutto, e il portafoglio non va mai sotto zero; un portafoglio a zero
+    non apre più niente. Nei conti (`school.accounts`) c'è la voce `liquidazione`;
+  - il limite del Preside sta in `limite_preside`. I portafogli salvati prima con
+    `max_risk_pct` a 2,0 prendono il 5%; un valore più basso resta una decisione del Preside;
+  - allo scrutinio il Preside assegna 1%, 2,5% o 5% (prima 0,5%, 1% o 2%).
+- **Le regole scritte:** `PROCEDURA.md`, `README.md`, `preside.md`, `agenti/guardiano.md`
+  (l'allarme LEVA scatta oltre 15 volte).
+- **La pagina:** versione 13, con i nuovi limiti.
+- **Le prove:** 108 su 108 nella scuola; ruff pulito; la pagina si carica senza errori.
+- **Non cambiati:** i portafogli a regole, che sono il metro di confronto, e il patto dei
+  soldi veri (500 €, Falco, rischio 1,5%, leva al massimo 3).
+- **Da tenere d'occhio:** l'allarme CORRELATO (oltre il 3% sugli stop di un lato, esame E05)
+  scatterà più spesso: è un allarme, non un divieto.

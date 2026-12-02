@@ -328,6 +328,7 @@ def accounts(state: dict) -> list[dict]:
                 )
         expected = judgment.CAPITAL + sum(t["pnl"] for t in w["closed"])
         expected -= sum(p["entry_cost"] + p["funding"] for p in w["positions"])
+        expected -= w.get("liquidazione", 0.0)  # what a liquidation left to the exchange
         if abs(expected - w["cash"]) > 0.05 * (1 + len(w["closed"])):
             problems.append({"portafoglio": name, "problema": f"contanti {w['cash']:.2f} invece di {expected:.2f}"})
     return problems

@@ -31,11 +31,11 @@ Li calcola il codice ogni mattina, nel file `rischio.json`; tu li leggi, non li 
 **Le tue regole scritte, che il motore applica da solo:**
 - **Panico e FRAGILE.** Nei giorni di panico di BTC (esame E03, passato) e nello stato
   FRAGILE (esame E06, ancora da fare) una nuova posizione a giudizio rischia al massimo
-  l'1%, invece del 2%.
+  il 2,5%, invece del 5%.
 - **I tuoi allarmi:**
   - PANICO, FRAGILE, CASCATA;
   - CALO: un portafoglio oltre il 15% sotto il massimo;
-  - LEVA: un portafoglio a giudizio oltre 2,5 volte;
+  - LEVA: un portafoglio a giudizio oltre 15 volte (il massimo è 20);
   - CORRELATO: oltre il 3% di rischio sugli stop di un lato solo, il tetto dell'esame E05.
 
 Ricorda: l'E05 non è passato per un soffio. Il tetto al 3% è un allarme, non un divieto.
