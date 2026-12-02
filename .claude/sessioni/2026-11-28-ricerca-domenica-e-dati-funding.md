@@ -603,3 +603,43 @@ solo («Consenti a priori e basta!»).
   - Rimedio per il proprietario: riavviare il progetto dal pannello di Supabase, poi
     verificare che ci siano esecuzioni nuove.
 - Ombra al 2/12: 94.258,16 $ su 100.000, 1.387 operazioni chiuse.
+
+## Aggiornamento delle 07:45 del 2/12: la camera del campus e la grafica sul telefono
+
+- **La richiesta del proprietario:** una grafica molto più realistica, in stile simulazione di
+  vita ma originale (non copiamo The Sims), con:
+  - personaggi veri e immagini nitide;
+  - le inquadrature giuste;
+  - niente blocchi e la rotazione col dito corretta.
+  
+  Ha chiesto anche di cercare le skill per la grafica.
+- **Le cause trovate:**
+  - in regia il dito non muoveva la camera;
+  - in Libera OrbitControls girava troppo veloce;
+  - sul telefono la grafica partiva bassa: senza ombre, a 1 pixel per punto o meno (0,75 se
+    lenta);
+  - ogni cambio di livello ricompilava tutti i materiali, cioè un blocco di secondi;
+  - dopo un contesto WebGL perso, le ombre non tornavano.
+- **Fatto, provato e pubblicato:** versione 10 della pagina, commit bb8512f.
+  - In `campus/render.js` c'è una camera "in mano" nuova:
+    - un dito gira, e tutta la larghezza vale 180°;
+    - due dita fanno zoom e spostano;
+    - di lato in regia si passa a Libera senza salti; su e giù scorre la pagina.
+  - La qualità parte media ovunque, e la nitidezza arriva fino a 2 pixel per punto.
+  - La risoluzione segue gli fps; il livello cambia al massimo una volta, verso il basso.
+  - L'altezza della scena è in `svh`.
+  - Prove: `crypto-school/prove-pagina/grafica.js`, 23 su 23.
+  - Il contratto `CONTRATTO.md` è aggiornato.
+- **Le skill:** nell'account non c'è nessuna skill per la grafica. Ho proposto due plugin:
+  - `parallax-threejs`, per il debug di Three.js;
+  - `audit-suite`.
+
+  Per i corpi 3D veri c'è già Higgsfield (Meshy).
+- **Prossimi passi proposti,** fuori dagli orari delle scuole indicati in `MONDO.md`:
+  - A: luce e materiali;
+  - B: la regia;
+  - C: i personaggi Meshy dopo il rinnovo del 6/12, circa 380 crediti per 8 personaggi,
+    partendo da uno di prova;
+  - D: le animazioni.
+- **La chiave Supabase:** i passi per crearla sono spiegati. Si aspetta il «fatto» del
+  proprietario.
