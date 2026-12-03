@@ -816,3 +816,27 @@ solo («Consenti a priori e basta!»).
 - **Proposta aperta:** farle diventare un limite del motore (`studente_apply_orders`, che
   chiamerebbe RugCheck prima di comprare). Le migrazioni non sono ancora applicate, quindi
   è il momento giusto. Lavoro medio, da fare dopo le 9:30.
+
+## 3/12, ore 13: controllo delle operazioni su tutto l'ecosistema (solo lettura)
+
+- **Le attività programmate falliscono dal mattino del 2/12** per
+  `ROUTINE_RUN_FAILURE_REASON_USAGE_LIMIT_REACHED`. Sono ferme la Scuola Cripto (ultima
+  riunione 1/12), la Mini Scuola Forex (ultimo diario 1/12), la prova sull'oro (1/12 sera),
+  la sentinella e la revisione del 2/12.
+- **Scuola Cripto:**
+  - i 4 portafogli a giudizio non hanno mai operato (10.000 ciascuno);
+  - a regole: Falco 0 operazioni; Spazzino +8,92; Ragioniere 8 posizioni aperte; Tartaruga
+    RUNE aperta;
+  - gli stop delle posizioni aperte non sono controllati dal 1/12.
+- **Desk del PC:**
+  - lo spot è a 991,27 con 2 operazioni (stop il 18/11);
+  - i perpetui sono a 1.000, senza operazioni dal 27/11;
+  - alle 13:00 un forte calo (27 monete su 33 con volume, in discesa), ma lo short su ETH è
+    stato bloccato: il login di Claude Code sul PC è scaduto, gli analisti non rispondono e
+    senza lo Skeptic il Chief non apre;
+  - il desk dei perpetui mostra lo stop massimo all'8% e il fermo al 15%, i valori di prima
+    del 24/11: codice vecchio sul PC, o il `.env` li rimette.
+- **Desk delle memecoin:**
+  - è fermo dalle 21:14 UTC del 2/12 (pg_cron); il riavvio aspetta il PAT;
+  - le 12 strategie da 1.000 sono spente e insieme valgono 6.622,88;
+  - l'ombra è a 94.017,37 su 100.000.
