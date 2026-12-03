@@ -797,3 +797,22 @@ solo («Consenti a priori e basta!»).
   trovato). Va provato dal PC.
 - **Proposta aperta al proprietario:** un secondo desk dei perpetui in paper su Kraken,
   accanto a quello su Bybit, per non perdere tempo se arriva il preavviso.
+
+## Mattina del 3/12: le tre regole fisse delle memecoin
+
+- **La richiesta:** il proprietario ha mandato le «regole fondamentali per le memecoin
+  Solana» (un post di @ElioWIF): mint authority revocata, freeze authority revocata,
+  primi 10 portafogli sotto il 30% circa.
+- **Il desk delle memecoin** (`memecoin-desk/edge-function/v2/logic.ts`):
+  - scarta già sempre le monete con mint o freeze authority attive;
+  - nella modalità `argo56`, se RugCheck non dice niente su una delle due, la moneta può
+    passare lo stesso, purché la pool o i primi 10 siano noti;
+  - il limite sui primi 10 vale solo dove la strategia lo imposta (`max_top10_pct`,
+    `gate_top10_max_pct`).
+  - Non toccato: è un esperimento in corso, e serve il sì del proprietario.
+- **Lo studente (la Volpe):** in `studente/PROCEDURA.md` c'è la sezione nuova «Le tre
+  regole fisse». Le tre regole devono essere vere tutte e tre; se una non si può
+  verificare, non si compra. È stato tolto il vecchio «30-40%».
+- **Proposta aperta:** farle diventare un limite del motore (`studente_apply_orders`, che
+  chiamerebbe RugCheck prima di comprare). Le migrazioni non sono ancora applicate, quindi
+  è il momento giusto. Lavoro medio, da fare dopo le 9:30.

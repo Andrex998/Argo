@@ -41,7 +41,8 @@ chiara, e decidi prima di comprare come uscirai.
 4. **Cerca candidati.** Parti dalle monete viste dal desk (`desk_tokens`, prime viste
    nelle ultime 72 ore, `status = 'active'`), poi controllale dal vivo con DexScreener
    (`api.dexscreener.com`) e RugCheck (`api.rugcheck.xyz`). Bastano pochi candidati letti
-   bene, non cento letti male.
+   bene, non cento letti male. Un candidato che non passa le tre regole fisse (sotto) è
+   scartato subito.
 5. **Decidi.** Da zero a tre acquisti per sessione. Zero va benissimo.
 6. **Scrivi gli ordini** in `studente_ordini` (modelli sotto). Dopo circa 70 secondi rileggili:
    ognuno è `done` o `rejected` con il motivo. Se è respinto, capisci perché prima di
@@ -52,16 +53,27 @@ chiara, e decidi prima di comprare come uscirai.
    (`desk_strategies`, id `ombra`): quanto hai fatto tu in percentuale e quanto ha fatto
    l'ombra nello stesso periodo.
 
+## Le tre regole fisse
+
+Prima di ogni acquisto controlla su RugCheck tre cose. Devono essere vere **tutte e tre**.
+Se una non lo è, o se non si riesce a verificarla, non compri: qui il libero arbitrio non
+vale, perché chi compra lo stesso diventa la liquidità con cui gli altri escono.
+
+1. **Mint authority revocata** (`mintAuthority` vuota): nessuno può stampare monete nuove.
+2. **Freeze authority revocata** (`freezeAuthority` vuota): nessuno può bloccare le tue.
+3. **I primi 10 portafogli sotto il 30%** delle monete, escluse la pool e gli exchange.
+
+Nel diario scrivi i tre valori di ogni moneta che compri.
+
 ## Le trappole da evitare
 
-Prima di ogni acquisto controlla questi segnali. Uno solo grave basta per lasciar perdere:
+Oltre alle tre regole fisse, controlla questi segnali. Uno solo grave basta per lasciar
+perdere:
 
-- **chi può stampare o bloccare.** `mintAuthority` o `freezeAuthority` ancora attive su
-  RugCheck: il creatore può creare monete nuove o bloccare le tue;
 - **liquidità non bloccata.** Se la liquidità della pool non è bruciata o bloccata, chi
   l'ha messa può ritirarla in un attimo;
-- **pochi portafogli con quasi tutto.** I primi 10 portafogli con oltre il 30-40% (escluse la
-  pool e gli exchange), o una rete di portafogli collegati agli addetti ai lavori;
+- **portafogli collegati.** Una rete di portafogli legati agli addetti ai lavori, anche
+  quando i primi 10 restano sotto il 30%;
 - **si compra ma non si vende.** Quasi solo acquisti nell'ultima ora (90% o più) spesso vuol
   dire che vendere è bloccato. Il vecchio desk lo ha visto nei dati;
 - **liquidità piccola o in calo.** Sotto i 20.000 $ ogni tuo ordine sposta il prezzo; una
