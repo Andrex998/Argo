@@ -840,3 +840,28 @@ solo («Consenti a priori e basta!»).
   - è fermo dalle 21:14 UTC del 2/12 (pg_cron); il riavvio aspetta il PAT;
   - le 12 strategie da 1.000 sono spente e insieme valgono 6.622,88;
   - l'ombra è a 94.017,37 su 100.000.
+
+## 3/12, ore 17: aggiornare il PC e ricollegare Claude Code
+
+- Richiesta: «Aggiorniamo tutto e colleghiamo Claude code al pc».
+- Da qui il PC non si raggiunge. A questa chat non è collegata nessuna cartella del PC e
+  tra gli ambienti non ce n'è uno del PC. La sessione «Vai» ha perso il suo collegamento
+  al PC: alle 16:49 risulta «environment deleted».
+- Stato dal vivo alle 16:56 (`pcdesk_live`): i due desk girano in paper.
+  - Perpetui: 0 operazioni. Fermo al 15% e stop massimo all'8%, non il 25% e il 12% del
+    codice e del patto: sul PC il codice è vecchio. La cartella del PC
+    (`Desktop\argo-1\argo-desk`) non è un clone git, quindi lì `git pull` non funziona.
+  - Gli analisti dei perpetui sono fermi: il login di Claude Code sul PC è scaduto.
+  - Spot (Kraken): 991,27, nessun errore degli analisti segnato.
+- Il login: sul PC serve `claude auth login`. `claude setup-token` non basta, perché il desk
+  toglie apposta le variabili `CLAUDE*` e `ANTHROPIC_*` prima di avviare Claude Code
+  (`clean_env` in `desk/agents/claude_code.py` e `autostart.ps1`).
+- Al proprietario ho dato un messaggio da incollare in una sessione Claude sul PC:
+  1. copia di sicurezza;
+  2. copia dei file del ramo senza toccare `.env`, `data` e `.venv`;
+  3. `uv sync` e le prove;
+  4. riavvio con le icone FERMA/AVVIA;
+  5. controllo dei limiti 25% e 12%;
+  6. prima prova di `research/desk_contro_regola.py`.
+- Da fare dopo il suo «fatto»: controllare da qui `pcdesk_live`, cioè `max_drawdown_pct` 25
+  per i perpetui e nessun `analysts_error`.
