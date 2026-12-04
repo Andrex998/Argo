@@ -865,3 +865,31 @@ solo («Consenti a priori e basta!»).
   6. prima prova di `research/desk_contro_regola.py`.
 - Da fare dopo il suo «fatto»: controllare da qui `pcdesk_live`, cioè `max_drawdown_pct` 25
   per i perpetui e nessun `analysts_error`.
+
+## 4/12, ore 23: scuole ferme per il limite di Fable, Opus di riserva
+
+- **Il PC.** Alle 23:11 era ancora come prima: perpetui con fermo al 15% e analisti con il
+  login scaduto.
+  - Proposto il riquadro «Aggiorna il desk ARGO sul PC» (task_8e24997e), da avviare con un
+    clic dall'app Claude sul PC. Contiene tutto il lavoro: copia di sicurezza, codice nuovo
+    copiato senza toccare `.env`, `data` e `.venv`, prove, login, riavvio e controllo
+    «desk contro regola». Non è ancora stato avviato.
+  - Remote Control: il PC WS-11 ha la cartella argo-desk nell'elenco, ma non la offre alle
+    sessioni nel cloud («not_available», senza motivo). Di solito serve aggiornare l'app
+    Claude sul PC.
+- **Le scuole.** Dal 2/12 tutte le loro attività programmate falliscono con
+  USAGE_LIMIT_REACHED. Il motivo, letto nella sessione fallita: «You've hit your Fable
+  limit · resets Dec 5, 11am (UTC)». Le attività senza modello indicato usano Fable, che ha
+  un limite settimanale suo. Questa chat usa Opus 5.5 e funziona.
+- **Scelta del proprietario: «Opus di riserva».**
+  - Restano su Fable: le riunioni del mattino (Scuola Cripto alle 06:47, Mini Scuola Forex
+    alle 08:23), la palestra, la ricerca e la revisione.
+  - Passano a Opus 5.5 (`claude-opus-5-5`):
+    - Scuola Cripto · recupero (13:17);
+    - Scuola Cripto · recupero della sera (18:17);
+    - Mini Scuola Forex · recupero (15:41);
+    - Scuola Cripto · sera (20:41);
+    - Sentinella delle scuole (09:13 e 21:13);
+    - Prova personale sull'oro · aggiornamento.
+  - Quando Fable finisce, i recuperi fanno le riunioni con Opus.
+- **Prova.** Alle 23:14 ho lanciato a mano l'aggiornamento dell'oro: parte con Opus 5.5.
