@@ -26,21 +26,36 @@ La pagina **Scuola Cripto** mostra tutto:
 È qui: https://claude.ai/artifact/WEB5jaWNy37UBRKYuscQne. Il sorgente è in
 [pagina/scuola-cripto.html](pagina/scuola-cripto.html).
 
-Otto attività programmate fanno girare la scuola, tutte con l'ora italiana:
+Dodici attività programmate fanno girare la scuola, tutte con l'ora italiana:
 
 | Attività | Quando | Cosa fa |
 | --- | --- | --- |
 | Scuola Cripto | ogni giorno alle 06:47 | la riunione del mattino ([PROCEDURA.md](PROCEDURA.md)) |
+| Scuola Cripto · riserva Opus | ogni giorno alle 07:03 | la riunione con Opus 5.5, solo se quella delle 06:47 con Fable non è partita (aggiunta il 4/12/2026) |
 | Scuola Cripto · recupero | ogni giorno alle 13:17 | la riunione, solo se quella del mattino non c'è stata |
 | Scuola Cripto · recupero della sera | ogni giorno alle 18:17 | la riunione, solo se non c'è stata né la mattina né alle 13:17 (aggiunta il 28/11/2026, dopo la riunione saltata del 27/11) |
 | Scuola Cripto · palestra | la domenica alle 11:13 | la palestra ([PALESTRA.md](PALESTRA.md)) |
+| Scuola Cripto · palestra · riserva Opus | la domenica alle 14:29 | la palestra con Opus 5.5, solo se quella del giorno non è completa |
 | Scuola Cripto · ricerca | la domenica alle 16:23 | la ricerca: ogni agente studia una sua domanda sul web ([RICERCA.md](RICERCA.md)); accesa il 28/11/2026 |
+| Scuola Cripto · ricerca · riserva Opus | la domenica alle 19:09 | la ricerca con Opus 5.5, solo se quella del giorno non è completa |
 | Scuola Cripto · sera | ogni giorno alle 20:41 | il controllo della sera ([SERA.md](SERA.md)) |
 | Scuola Cripto · revisione | il 2 di ogni mese alle 10:23 | il revisore esterno ([REVISIONE.md](REVISIONE.md)), con un messaggio sul telefono |
+| Scuola Cripto · revisione · riserva Opus | il 2 di ogni mese alle 14:39 | la revisione con Opus 5.5, solo se quella del mese non è completa, con un messaggio sul telefono |
 | Sentinella delle scuole | ogni giorno alle 09:13 e alle 21:13 | controlla che le due scuole abbiano lavorato ([SENTINELLA.md](SENTINELLA.md)), con un messaggio sul telefono |
 
-Le sessioni avviate dalle attività non possono spegnerle da sole: alla fine del trimestre
-vanno spente a mano, e la pagina lo ricorda.
+Le quattro attività principali (la riunione delle 06:47, la palestra, la ricerca e la
+revisione) usano il modello Fable, che ha un suo limite settimanale: quando è finito, la
+corsa fallisce subito, senza scrivere niente. Dal 4/12/2026 tutte le altre usano Opus 5.5,
+e ognuna delle quattro ha una «riserva Opus»:
+- quella della riunione, alle 07:03, guarda la diretta (`live/ora`): se oggi la riunione
+  non è partita, la fa lei;
+- quelle della palestra, della ricerca e della revisione partono qualche ora dopo e
+  lavorano solo se il lavoro del giorno non è completo, come i recuperi.
+
+I recuperi delle 13:17 e delle 18:17 restano come ultima rete per la riunione.
+
+Le sessioni avviate dalle attività non hanno gli strumenti per leggere o spegnere le
+attività programmate: alla fine del trimestre vanno spente a mano, e la pagina lo ricorda.
 
 ## L'obiettivo comune
 
@@ -103,9 +118,11 @@ Il **lunedì** c'è il consiglio di classe:
 Il **primo lunedì del mese** c'è lo scrutinio, con le pagelle. Il Preside decide quanto
 rischio può prendere ogni portafoglio a giudizio: 1%, 2,5% o 5%.
 
-Alle **13:17** una seconda attività programmata, «Scuola Cripto · recupero», rifà la
-riunione solo se quella del mattino non c'è riuscita. Alle **18:17** c'è un'ultima occasione, «Scuola Cripto ·
-recupero della sera». Le attività usano lo stesso abbonamento delle chat: se un lavoro
+Alle **07:03** la «Scuola Cripto · riserva Opus» fa la riunione con Opus 5.5, ma solo se
+quella delle 06:47 con Fable non è partita (aggiunta il 4/12/2026, dopo i giorni di scuola
+ferma di inizio dicembre per il limite settimanale di Fable). Alle **13:17** «Scuola Cripto
+· recupero» rifà la riunione solo se non c'è ancora. Alle **18:17** c'è un'ultima occasione,
+«Scuola Cripto · recupero della sera». Le attività usano lo stesso abbonamento delle chat: se un lavoro
 pesante consuma il limite d'uso, vengono rifiutate (è successo il 27 e il 28/11/2026).
 
 ## Perché fidarsi dei risultati

@@ -893,3 +893,44 @@ solo («Consenti a priori e basta!»).
     - Prova personale sull'oro · aggiornamento.
   - Quando Fable finisce, i recuperi fanno le riunioni con Opus.
 - **Prova.** Alle 23:14 ho lanciato a mano l'aggiornamento dell'oro: parte con Opus 5.5.
+
+## 5/12, ore 00:45: quando Fable non riesce, parte Opus da solo
+
+- **La richiesta.** «Quando non riesce con FABLE deve attivarsi Opus 5.5».
+- **Cinque «riserve Opus»**, tutte con il modello `claude-opus-5-5`. Lavorano solo quando
+  serve, altrimenti si fermano dopo una lettura del database:
+
+  | Riserva | Quando | Lavora solo se |
+  | --- | --- | --- |
+  | Scuola Cripto · riserva Opus (trig_01W2stSiYMc3QJKHSBm7iGuV) | ogni giorno 07:03 | `riunione/<oggi>` non c'è e `live/ora` non ha la data di oggi |
+  | Mini Scuola Forex · riserva Opus (trig_01Jkvu3BaxPxUoCWrHXfDLDg) | ogni giorno 08:41 | `diario/<oggi>` non c'è e il `live/ora` forex non ha la data di oggi |
+  | Scuola Cripto · palestra · riserva Opus (trig_01KhNYscRcht2mnUdfKd8oqc) | domenica 14:29 | `palestra/<oggi>` non è completo |
+  | Scuola Cripto · ricerca · riserva Opus (trig_01PL53Q3poqD7gftfxNKPLdP) | domenica 19:09 | `ricerca/<oggi>` non è completo, o ha `rifare` |
+  | Scuola Cripto · revisione · riserva Opus (trig_01NDyNXaTsLSyudkceRGKauG) | il 2 del mese, 14:39 | `revisione/<mese>` non è completo |
+
+- **La prova che ha cambiato il piano.** La prima versione guardava con `list_triggers` se
+  la corsa con Fable era fallita. Alle 00:39 ho lanciato a mano la riserva forex: la
+  sessione ha risposto che non aveva né `get_trigger` né `list_triggers`. Le sessioni
+  avviate dalle attività programmate non hanno gli strumenti delle attività. Quindi:
+  - le riserve guardano il database della scuola: la diretta `live/ora`, che la riunione e
+    la giornata forex riscrivono appena cominciano, oppure il documento del giorno;
+  - quelle sessioni non possono nemmeno spegnere le attività: i README dicono di nuovo
+    «vanno spente a mano»;
+  - l'aggiornamento dell'oro non può spegnersi da solo dopo il 13/12: ho aggiunto la riga
+    al promemoria del 14/12.
+- **Altre modifiche.**
+  - «Scuola Cripto»: le quattro riserve cripto sono nell'elenco da spegnere a fine
+    trimestre.
+  - «Promemoria · fusione delle scuole» (14/12) passa a Opus, con la riga sull'oro.
+  - «Spegnere la Mini Scuola Forex» (trig_019gdGagbzXX2AUrLBhV7tAV) non si può modificare
+    da questa chat, perché scrive nella sessione session_01WVrQuMeJss5jp4rb7ivoVt. Spegne
+    solo la Mini Scuola Forex: recupero e riserva forex vanno spenti a mano o dalla chat
+    della fusione (FUSIONE.md, punto 5).
+  - Aggiornati PROCEDURA.md §11, i README della scuola cripto e della forex e FUSIONE.md.
+- **La prova vera è stamattina, 5/12.** Il limite di Fable torna alle 12:00 italiane, quindi
+  le corse delle 06:47 e delle 08:23 dovrebbero fallire. Le riserve delle 07:03 e delle
+  08:41 dovrebbero fare riunione e giornata. La Sentinella delle 09:13 lo dice sul telefono.
+- **I promemoria in questa chat non arrivano.** «Prova dei promemoria»
+  (trig_01WV5R8n5iroLLwXUDCSuiJB) fallisce ogni notte con ACCESS_DENIED. Probabilmente
+  anche «Verifica della sfida del 28/11» del 7/12 non partirà: se quel giorno non arriva
+  niente, basta scrivere «verifica la sfida».

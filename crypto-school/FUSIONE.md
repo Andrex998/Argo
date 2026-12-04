@@ -35,9 +35,10 @@ il corso è finito, e i due diplomati portano con sé quello che hanno imparato.
    calibrazione. I quaderni passano nel database della Scuola Cripto.
 4. **La riunione.** Due posizioni in più nel giro privato, e due voti in più nella
    chiusura del Preside. Il Macro porta la macro (Fed, dollaro, oro) accanto al Cronista.
-5. **La scuola forex si spegne.** Il 4/1/2027, dopo il diploma, si spengono le sue due
-   attività programmate, Mini Scuola Forex e il suo recupero. La sua pagina resta come
-   archivio.
+5. **La scuola forex si spegne.** Il 4/1/2027, dopo il diploma, si spengono le sue tre
+   attività programmate: Mini Scuola Forex, il suo recupero e la sua riserva Opus. Vanno
+   spente a mano o dalla chat della fusione, perché le sessioni della scuola non hanno lo
+   strumento per farlo. La sua pagina resta come archivio.
 6. **La pagina.** Due personaggi in più nell'aula 3D, i loro portafogli, i loro quaderni.
 7. **Le prove.** Le prove del motore e della pagina, e una riunione di prova prima del
    5/1/2027.

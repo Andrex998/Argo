@@ -720,25 +720,26 @@ stato del motore.
 
 ## 11. La fine del trimestre
 
-Dopo aver salvato l'ultimo giorno, spegni le otto attività programmate con
+Dopo aver salvato l'ultimo giorno, spegni queste attività programmate con
 `update_trigger` e `enabled: false`:
-- Scuola Cripto;
+- Scuola Cripto e Scuola Cripto · riserva Opus;
 - Scuola Cripto · recupero;
 - Scuola Cripto · recupero della sera;
-- Scuola Cripto · palestra;
-- Scuola Cripto · ricerca;
+- Scuola Cripto · palestra e Scuola Cripto · palestra · riserva Opus;
+- Scuola Cripto · ricerca e Scuola Cripto · ricerca · riserva Opus;
 - Scuola Cripto · sera;
-- Scuola Cripto · revisione;
+- Scuola Cripto · revisione e Scuola Cripto · revisione · riserva Opus;
 - Sentinella delle scuole.
+
+Le quattro riserve Opus ci sono dal 4/12/2026: fanno il lavoro con Opus 5.5 quando la
+corsa con il modello Fable non è riuscita.
 
 L'id dell'attività che ti ha avviato è nel messaggio d'avvio, insieme agli altri.
 
 Se lo strumento `update_trigger` non c'è, metti nell'`avviso` di `classe/stato`: «Il
-trimestre è finito: spegnete le attività programmate Scuola Cripto, Scuola Cripto ·
-recupero, Scuola Cripto · recupero della sera, Scuola Cripto · palestra, Scuola Cripto · ricerca, Scuola Cripto · sera, Scuola Cripto · revisione e
-Sentinella delle scuole». Lo stesso vale per ogni
-giorno dopo il 21/2/2027 in cui la sessione parte ancora: in quei giorni non fare
-nient'altro.
+trimestre è finito: spegnete le attività programmate della Scuola Cripto (comprese le
+riserve Opus) e la Sentinella delle scuole». Lo stesso vale per ogni giorno dopo il
+21/2/2027 in cui la sessione parte ancora: in quei giorni non fare nient'altro.
 
 ## Il recupero
 
