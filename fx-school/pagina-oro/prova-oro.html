@@ -1,0 +1,250 @@
+<title>Prova sull'Oro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* Layout: one phone-width column, like the Trade tab of a mobile trading terminal:
+     the result on top, the account rows, the position, the price track, then "try a price". */
+  :root {
+    color-scheme: dark;
+    --bg: #0d1117; --panel: #151b23; --rule: #252d39; --ink: #e8ecf1; --muted: #8a94a3;
+    --up: #4aa3ff; --down: #ff5f57; --gold: #e3b341; --warn: #f0883e;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45;
+         padding-block: 14px 28px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+  .up { color: var(--up); } .down { color: var(--down); }
+  h1 { font-size: 1rem; font-weight: 600; margin: 0; letter-spacing: .01em; }
+  h2 { font-size: .72rem; font-weight: 600; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .pill { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--muted); }
+  .pill.live { color: var(--up); border-color: color-mix(in srgb, var(--up) 45%, transparent); }
+  .pill.dead { color: var(--down); border-color: color-mix(in srgb, var(--down) 45%, transparent); }
+  .result { text-align: center; padding: 6px 0 2px; }
+  .result .big { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: clamp(2rem, 11vw, 2.9rem); font-weight: 600; line-height: 1.1; }
+  .result .big small { font-size: .45em; font-weight: 500; color: var(--muted); }
+  .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; }
+  dl.rows { margin: 0; display: grid; grid-template-columns: 1fr auto; row-gap: 7px; column-gap: 12px; }
+  dl.rows dt { color: var(--muted); } dl.rows dd { margin: 0; text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .pos { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
+  .pos .sym { font-weight: 600; } .pos .side { color: var(--up); font-weight: 500; } .pos .side.sell { color: var(--down); }
+  .pos .pl { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; font-size: 1.05rem; text-align: right; }
+  .pos .path { grid-column: 1 / -1; color: var(--muted); font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: .9rem; }
+  .track { position: relative; height: 30px; margin: 4px 6px 10px; }
+  .track .line { position: absolute; left: 0; right: 0; top: 14px; height: 2px; background: var(--rule); border-radius: 2px; }
+  .track .fill { position: absolute; top: 13px; height: 4px; border-radius: 2px; }
+  .track i { position: absolute; top: 6px; width: 2px; height: 18px; margin-left: -1px; border-radius: 1px; }
+  .track i.now { top: 9px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid var(--bg); }
+  ul.legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
+  ul.legend li { display: contents; }
+  ul.legend .k { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  ul.legend .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+  ul.legend .v { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  ul.legend .sub { grid-column: 1 / -1; margin-top: -4px; padding-left: 17px; font-size: .86rem; color: var(--muted); }
+  .try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .try input { width: 7.5em; font: inherit; font-family: var(--mono); padding: 7px 9px; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  .try button { font: inherit; font-family: var(--mono); font-size: .88rem; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+  .try button:hover { border-color: var(--muted); }
+  .try input:focus-visible, .try button:focus-visible { outline: 2px solid var(--up); outline-offset: 2px; }
+  #esito { margin: 10px 0 0; min-height: 1.45em; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .sizes { display: flex; flex-direction: column; gap: 10px; }
+  .size { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding-top: 10px; border-top: 1px solid var(--rule); }
+  .size:first-child { border-top: 0; padding-top: 0; }
+  .size .pl { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+  .size .detail { grid-column: 1 / -1; color: var(--muted); font-size: .86rem; }
+  .notes { font-size: .84rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+  .notes p { margin: 0; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+</style>
+
+<main>
+  <div class="top">
+    <h1>XAUUSD <span class="muted" style="font-weight:400">· prova con soldi finti</span></h1>
+    <span id="stato" class="pill">carico…</span>
+  </div>
+  <div id="corpo"><p class="empty">Carico la tua operazione sull'oro…</p></div>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const isNum = (v) => typeof v === "number" && isFinite(v);
+  const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : null);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // Italian numbers with the thousands dot always shown: 3.658,62
+  function fmt(v, d = 2, sign = false) {
+    if (!isNum(v)) return "—";
+    const [int, dec] = Math.abs(v).toFixed(d).split(".");
+    const body = int.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (dec ? "," + dec : "");
+    return (v < 0 ? "−" : sign && v > 0 ? "+" : "") + body;
+  }
+  const tone = (v) => (!isNum(v) || v === 0 ? "" : v > 0 ? "up" : "down");
+  function romeTime(utc) {
+    const t = new Date(String(utc || "").replace(" ", "T") + "Z");
+    if (isNaN(t)) return "";
+    return t.toLocaleString("it-IT", { timeZone: "Europe/Rome", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+  // 3700 | 3.700 | 3700,5 | 3654.5: a dot is a thousands mark only before exactly three digits
+  function typedPrice(raw) {
+    raw = String(raw || "").trim();
+    const txt = raw.includes(",") ? raw.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(raw) ? raw.replace(/\./g, "") : raw;
+    const v = txt === "" ? NaN : Number(txt);
+    return isFinite(v) && v > 0 ? v : null;
+  }
+  const STATE = { "in attesa": ["in attesa", ""], aperta: ["aperta", "live"], "chiusa dal broker": ["chiusa dal broker", "dead"], rifiutata: ["rifiutata", "dead"],
+                  "chiusa all'obiettivo": ["chiusa all'obiettivo", "live"], "chiusa in protezione": ["chiusa in protezione", ""] };
+
+  let G = null, typed = "";
+
+  // the same sums as fx-school/prova.py, for any price
+  function at(px) {
+    const O = G.ordine, P = G.piano, entry = isNum(G.entrata) ? G.entrata : G.prezzo;
+    if (!isNum(entry) || !isNum(P.once) || !isNum(px)) return null;
+    const sgn = O.lato === "short" ? -1 : 1, profit = sgn * (px - entry) * P.once - (isNum(P.costo_spread) ? P.costo_spread : 0);
+    return { profit, equity: (isNum(O.conto) ? O.conto : 0) + profit, out: isNum(P.prezzo_stop_out) && sgn * (px - P.prezzo_stop_out) <= 0 };
+  }
+
+  function message(text) { $("corpo").innerHTML = `<p class="empty">${esc(text)}</p>`; }
+
+  function render() {
+    const pill = $("stato");
+    if (!G || !obj(G.ordine) || !obj(G.piano)) { pill.textContent = "nessun dato"; pill.className = "pill"; message("Non c'è ancora nessuna operazione salvata."); return; }
+    const O = G.ordine, P = G.piano, st = STATE[G.stato] || [String(G.stato || "?"), ""];
+    pill.textContent = st[0]; pill.className = "pill " + st[1];
+    const open = G.stato === "aperta", waiting = G.stato === "in attesa", short = O.lato === "short";
+    const px = isNum(G.prezzo) ? G.prezzo : null, entry = isNum(G.entrata) ? G.entrata : null, so = isNum(P.prezzo_stop_out) ? P.prezzo_stop_out : null;
+    const exits = obj(O.uscite) || {};
+    const target = isNum(exits.obiettivo) ? exits.obiettivo : isNum(G.obiettivo) ? G.obiettivo : null;
+    const guard = isNum(exits.protezione) ? exits.protezione : null;
+    const equity = isNum(G.capitale) ? G.capitale : null, margin = isNum(P.margine) ? P.margine : null;
+    const free = equity !== null && margin !== null ? equity - margin : null;
+    const atTarget = target !== null ? at(target) : null, atOut = so !== null ? at(so) : null;
+    const atGuard = guard !== null ? at(guard) : null;
+    const toOut = px !== null && so !== null ? (short ? so - px : px - so) : null;
+
+    // the price track: every mark placed on one scale
+    const marks = [so, entry, px, target, guard].filter(isNum);
+    let track = "";
+    if (marks.length >= 2) {
+      const lo0 = Math.min(...marks), hi0 = Math.max(...marks), pad = (hi0 - lo0) * 0.04 || 1, lo = lo0 - pad, hi = hi0 + pad;
+      const x = (v) => ((v - lo) / (hi - lo) * 100).toFixed(2);
+      const fill = entry !== null && px !== null ? `<span class="fill" style="left:${x(Math.min(entry, px))}%;width:${(Math.abs(px - entry) / (hi - lo) * 100).toFixed(2)}%;background:var(--${(short ? entry - px : px - entry) >= 0 ? "up" : "down"})"></span>` : "";
+      track = `<div class="track" role="img" aria-label="Prezzi a confronto sulla stessa scala"><span class="line"></span>${fill}
+        ${so !== null ? `<i style="left:${x(so)}%;background:var(--down)"></i>` : ""}
+        ${entry !== null ? `<i style="left:${x(entry)}%;background:var(--muted)"></i>` : ""}
+        ${target !== null ? `<i style="left:${x(target)}%;background:var(--gold)"></i>` : ""}
+        ${guard !== null ? `<i style="left:${x(guard)}%;background:var(--warn)"></i>` : ""}
+        ${px !== null ? `<i class="now" style="left:${x(px)}%;background:var(--ink)"></i>` : ""}</div>`;
+    }
+    const row = (color, label, value, sub) => `<li><span class="k"><span class="dot" style="background:var(--${color})"></span>${label}</span><span class="v">${value}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</li>`;
+
+    // the same order at smaller sizes, each followed on its own by fx-school/prova.py
+    const spreadOz = isNum(P.costo_spread) && isNum(P.once) && P.once > 0 ? P.costo_spread / P.once : 0;
+    const others = (Array.isArray(G.confronti) ? G.confronti : []).filter(obj);
+    const sizeRow = (s, mine) => {
+      const dpd = isNum(s.dollari_per_dollaro) ? s.dollari_per_dollaro : null;
+      const dead = s.stato === "chiusa dal broker", wait = s.stato === "in attesa";
+      const goal = target !== null && entry !== null && dpd !== null ? (short ? entry - target : target - entry) * dpd - spreadOz * dpd : null;
+      const state = dead ? ` <span class="pill dead">chiusa dal broker</span>` : wait ? ` <span class="pill">in attesa</span>` : "";
+      return `<div class="size"><div><b class="num">${fmt(s.lotti, 2)}</b> lotti${mine ? ` <span class="muted">· la tua</span>` : ""}${state}</div>
+        <div class="pl ${tone(s.profitto)}">${wait ? "—" : fmt(s.profitto, 2, true)}</div>
+        <div class="detail">Patrimonio ${fmt(s.capitale, 0)} $ · chiusura forzata a ${fmt(s.prezzo_stop_out)}${goal !== null && !dead ? ` · a ${fmt(target, 0)}: ${fmt(goal, 0, true)} $` : ""}</div></div>`;
+    };
+    const mine = { lotti: O.lotti, stato: G.stato, profitto: G.profitto, capitale: equity, prezzo_stop_out: so, dollari_per_dollaro: P.dollari_per_dollaro };
+    const sizes = others.length ? `<section class="panel" aria-label="La stessa idea con un'altra taglia">
+        <h2>La stessa idea, con un'altra taglia</h2>
+        <div class="sizes">${sizeRow(mine, true)}${others.map((s) => sizeRow(s, false)).join("")}</div>
+        <p class="muted" style="font-size:.84rem;margin:10px 0 0">Stessa entrata e stesso conto da ${fmt(O.conto, 0)} $. Con meno lotti si guadagna meno, ma la chiusura forzata è molto più lontana.${guard !== null || exits.obiettivo ? " Le taglie più piccole non hanno le tue uscite: restano aperte, per vedere cosa avrebbe fatto tenere." : ""}${isNum(G.mercato_prezzo) && !open && !waiting ? ` Prezzo di mercato adesso: ${fmt(G.mercato_prezzo)}.` : ""}</p>
+      </section>` : "";
+
+    $("corpo").innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="result">
+        <div class="big ${tone(G.profitto)}">${waiting ? "—" : fmt(G.profitto, 2, true)} <small>USD</small></div>
+        <div class="muted">${waiting ? `Si apre alla riapertura del mercato${O.apre_dal_utc ? ", " + esc(romeTime(O.apre_dal_utc)) : ""}` : open ? "Profitto adesso, spread già tolto" : `Risultato finale${G.chiusa_utc ? `, chiusa il ${esc(romeTime(G.chiusa_utc))}` : ""}`}</div>
+      </div>
+
+      <section class="panel" aria-label="Il conto">
+        <dl class="rows">
+          <dt>Saldo</dt><dd>${fmt(O.conto)}</dd>
+          <dt>Patrimonio</dt><dd>${fmt(equity)}</dd>
+          <dt>Margine</dt><dd>${fmt(margin)}</dd>
+          <dt>Margine libero</dt><dd class="${free !== null && free < 0 ? "down" : ""}">${fmt(free)}</dd>
+          <dt>Livello margine</dt><dd class="${isNum(G.livello_margine_pct) && G.livello_margine_pct < 80 ? "down" : ""}">${fmt(G.livello_margine_pct)}%</dd>
+        </dl>
+      </section>
+
+      <section class="panel" aria-label="La posizione">
+        <h2>Posizione</h2>
+        <div class="pos">
+          <div><span class="sym">XAUUSD</span>, <span class="side ${short ? "sell" : ""}">${short ? "sell" : "buy"} ${fmt(O.lotti, 2)}</span></div>
+          <div class="pl ${tone(G.profitto)}">${waiting ? "—" : fmt(G.profitto, 2, true)}</div>
+          <div class="path">${fmt(entry ?? px)} → ${fmt(px)}${G.prezzo_utc ? ` · prezzo delle ${esc(romeTime(G.prezzo_utc))}` : ""}</div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="I prezzi che contano">
+        <h2>I prezzi che contano</h2>
+        ${track}
+        <ul class="legend">
+          ${row("ink", "Prezzo adesso", fmt(px), isNum(G.massimo) ? `Dall'apertura: massimo ${fmt(G.massimo)}, minimo ${fmt(G.minimo)}` : "")}
+          ${row("muted", "La tua entrata", fmt(entry), `Ogni dollaro di movimento vale ${fmt(P.dollari_per_dollaro, 0)} $`)}
+          ${target !== null ? row("gold", exits.obiettivo ? "Chiudi in guadagno a" : "Il tuo obiettivo", fmt(target), G.stato === "chiusa all'obiettivo" ? `Toccato il ${esc(romeTime(G.chiusa_utc))}` : atTarget ? `Se ci arriva: ${fmt(atTarget.profit, 0, true)} $, patrimonio ${fmt(atTarget.equity, 0)} $` : "") : ""}
+          ${guard !== null ? row("warn", "La tua protezione", fmt(guard), G.stato === "chiusa in protezione" ? `Toccata il ${esc(romeTime(G.chiusa_utc))}` : atGuard ? `Se torna qui chiudi con ${fmt(atGuard.profit, 0, true)} $${px !== null ? `: mancano ${fmt(Math.max(0, short ? guard - px : px - guard))} $ di prezzo` : ""}` : "") : ""}
+          ${row("down", "Chiusura forzata", fmt(so), G.stato === "chiusa dal broker" ? `Toccata il ${esc(romeTime(G.chiusa_utc))}` : `${toOut !== null ? `Mancano ${fmt(Math.max(0, toOut))} $ di prezzo. ` : ""}${atOut ? `Lì il broker chiude tutto e perdi circa ${fmt(Math.abs(atOut.profit), 0)} $` : ""}`)}
+        </ul>
+      </section>
+
+      ${sizes}
+
+      ${open || waiting ? `<section class="panel" aria-label="Prova un prezzo">
+        <h2>Prova un prezzo</h2>
+        <div class="try">
+          <label for="prezzo">Se l'oro fosse a</label>
+          <input id="prezzo" inputmode="decimal" autocomplete="off" placeholder="${esc(fmt(px ?? entry, 0))}">
+          ${[3700, 3750, 3800].map((v) => `<button type="button" data-px="${v}">${fmt(v, 0)}</button>`).join("")}
+        </div>
+        <p id="esito" aria-live="polite"></p>
+      </section>` : ""}
+
+      <div class="notes">
+        ${G.aggiornata_utc ? `<p>Conti rifatti il ${esc(romeTime(G.aggiornata_utc))} (ora italiana).</p>` : ""}
+        <p>Non è in tempo reale: i conti si rifanno tre volte al giorno, alle 8:37, 14:37 e 21:37, dal lunedì al sabato. Nel mezzo scrivi tu il prezzo che vedi nel riquadro qui sopra.</p>
+        ${exits.dal_utc ? `<p>Le tue uscite valgono dal ${esc(romeTime(exits.dal_utc))} e si controllano sulle candele da 5 minuti. Se una candela le tocca tutte e due, vale la protezione.</p>` : ""}
+        ${obj(G.storico) ? `<p>Sul passato (${esc(G.storico.periodo || "")}, ${fmt(G.storico.giorni, 0)} giorni provati): una posizione così è stata chiusa dal broker entro 1 giorno nel ${fmt(G.storico.entro_1_pct, 0)}% dei casi, entro 5 giorni nel ${fmt(G.storico.entro_5_pct, 0)}%.</p>` : ""}
+        <p>Nessun ordine vero: conto finto da ${fmt(O.conto, 0)} $ con leva 1:${esc(O.leva)}. Gli interessi della notte (swap) non sono contati.</p>
+      </div>
+      </div>`;
+
+    const inp = $("prezzo");
+    if (inp) {
+      inp.value = typed;
+      const show = () => {
+        typed = inp.value;
+        const v = typedPrice(inp.value), r = v === null ? null : at(v), out = $("esito");
+        out.className = r && !r.out ? tone(r.profit) : r ? "down" : "";
+        out.textContent = !r ? "" : r.out ? "A questo prezzo il broker avrebbe già chiuso tutto." : `${fmt(r.profit, 2, true)} $ · patrimonio ${fmt(r.equity, 2)} $`;
+      };
+      inp.addEventListener("input", show);
+      document.querySelectorAll(".try button").forEach((b) => b.addEventListener("click", () => { inp.value = b.textContent; show(); }));
+      show();
+    }
+  }
+
+  async function start() {
+    const use = window.claude && typeof window.claude.use === "function" ? window.claude.use.bind(window.claude) : null;
+    let db = null;
+    try { db = use ? await use("db") : null; } catch (e) { db = null; }
+    if (!db) { $("stato").textContent = "non disponibile"; message("I dati non sono disponibili in questa vista. Apri la pagina dal tuo account Claude."); return; }
+    const slow = setTimeout(() => message("I dati tardano ad arrivare. Riapri la pagina tra poco."), 10000);
+    db.doc("prova/oro").onSnapshot(
+      (snap) => { clearTimeout(slow); G = snap.exists ? snap.data() : null; render(); },
+      () => { clearTimeout(slow); $("stato").textContent = "errore"; message("Non riesco a leggere i dati adesso. Riapri la pagina tra poco."); }
+    );
+  }
+  start();
+})();
+</script>
