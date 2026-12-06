@@ -997,3 +997,15 @@ Restano dalla revisione: i difetti del desk (da spiegare uno a uno prima di tocc
   Serve che l'utente aggiunga il connettore alle attività «Scuola Cripto», le sue riserve e i recuperi
   dalla pagina delle attività programmate su claude.ai, se la pagina lo permette. L'attività di prova
   è stata cancellata.
+
+## 6/12 notte: Bigdata.com automatico con la chiave API
+
+- L'utente ha salvato la chiave come segreto di rete dell'ambiente «argo» (host `mcp.bigdata.com`,
+  intestazione `x-api-key`): il proxy la aggiunge da solo, nel codice non c'è.
+- `crypto-school/bigdata.py` (con `test_bigdata.py`): una ricerca al mattino, 4 pezzi di testo,
+  salva `LAVORO/bigdata.json`; sotto 100 crediti non cerca; ogni errore = niente file e il Cronista
+  usa il web. `PROCEDURA.md` punto 4 lancia questo comando al posto della ricerca dello strumento.
+- Costi misurati: 24 crediti la prima ricerca (6 pezzi, con pagine web), 8 la seconda (4 pezzi).
+  Saldo 797 -> 765. Il saldo si aggiorna con qualche secondo di ritardo, quindi `crediti_dopo`
+  nel file può essere ancora quello di prima.
+- Da fare: controllare la riunione del 7/12 (file creato, notizie nel briefing, crediti spesi).
