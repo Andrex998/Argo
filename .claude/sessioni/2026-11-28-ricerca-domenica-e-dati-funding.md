@@ -984,3 +984,16 @@ aggiunto all'ambiente, ma il collegamento va fatto dall'utente e vale dalla pros
 Restano dalla revisione: i difetti del desk (da spiegare uno a uno prima di toccarli) e gli altri delle scuole
 (prezzi forex fino a 3 ore vecchi, stop ignorato nella candela d'ingresso, tetto del panico saltato se
 `giorno` non gira, conti sbagliati nella lista operazioni di Spazzino e Ragioniere).
+
+## 6/12 notte: Bigdata.com e il Cronista
+
+- In questa chat Bigdata.com funziona (strumenti `mcp__Bigdata_com__*`), provato con una ricerca vera.
+- `PROCEDURA.md` punto 4 e `agenti/cronista.md`: prima del Cronista la riunione cerca lo strumento
+  `bigdata_search`; se c'è fa al massimo 3 ricerche e salva `LAVORO/bigdata.json`; se non c'è salta
+  il passo e il Cronista lavora col web come prima.
+- **Provato: le sessioni programmate oggi NON vedono Bigdata.** Una sessione di prova lanciata da
+  un'attività programmata ha risposto «BIGDATA NO». Le attività create da qui non possono portare
+  connettori (`mcp_connections` vuoto, parametro `connectors` rifiutato per questa organizzazione).
+  Serve che l'utente aggiunga il connettore alle attività «Scuola Cripto», le sue riserve e i recuperi
+  dalla pagina delle attività programmate su claude.ai, se la pagina lo permette. L'attività di prova
+  è stata cancellata.
