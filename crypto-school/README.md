@@ -202,6 +202,7 @@ Il primo trimestre va dal 26/11/2026 al 21/2/2027: [programma.md](programma.md).
 | `RICERCA.md` | La ricerca della domenica: ogni agente studia una sua domanda sul web. |
 | `eventi.py`, `eventi.json` | Lo studio degli eventi: cosa hanno fatto i prezzi nei giorni dopo un tipo di evento (le decisioni della Fed, i crolli, le impennate), contro tutti gli altri giorni. |
 | `agenda.py`, `agenda.json` | L'agenda: gli eventi futuri con una data ufficiale (banche centrali, dati americani). Ogni mattina il motore dice quelli dei prossimi 7 giorni; prima di un evento importante ogni agente scrive una previsione, e il motore tiene il conto a parte di quante ne azzecca. |
+| `bigdata.py` | Le notizie di Bigdata.com per il Cronista: ogni mattina una ricerca sulle ultime 24 ore, salvata in un file che il Cronista legge per primo. La chiave non è nel codice: la aggiunge il proxy dell'ambiente. Ogni ricerca costa crediti (circa 32), quindi il comando controlla prima il saldo, non riprova dopo un errore e avvisa quando i crediti stanno per finire. |
 | `pc-ufficio/` | Il salvataggio ogni ora dell'open interest dal PC dell'ufficio, senza Claude ([LEGGIMI.md](pc-ufficio/LEGGIMI.md)). |
 | `storia.py` | Rifà i conti dei quattro portafogli a regole sugli anni passati. Le monete con la storia del funding incompleta restano fuori, e il risultato le elenca. |
 | `SERA.md` | Il controllo della sera e la riunione straordinaria. |

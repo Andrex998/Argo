@@ -3,9 +3,9 @@
 import json
 from pathlib import Path
 
-import agenda
 import pytest
 
+import agenda
 import judgment
 
 EVENTS = [
