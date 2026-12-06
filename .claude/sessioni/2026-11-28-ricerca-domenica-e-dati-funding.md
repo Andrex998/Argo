@@ -998,20 +998,14 @@ Restano dalla revisione: i difetti del desk (da spiegare uno a uno prima di tocc
   dalla pagina delle attività programmate su claude.ai, se la pagina lo permette. L'attività di prova
   è stata cancellata.
 
-## 6/12 notte (altra chat): la chiave di Bigdata.com e la riunione del mattino
+## 6/12 notte: Bigdata.com automatico con la chiave API
 
-- **Chiave salvata dall'utente** col modulo sicuro, sull'ambiente `argo`: host `mcp.bigdata.com`,
-  intestazione `x-api-key`. La aggiunge il proxy a ogni richiesta; non è in nessun file. Le attività
-  programmate della scuola girano nello stesso ambiente (controllato sulla riunione del 6/12), quindi
-  la vedono anche loro: così si aggira il fatto che non possono portare connettori.
-- **Provata con una sola ricerca** (`smart`, 6 pezzi, «Bitcoin and crypto market news in the last 24
-  hours»): 5 articoli. Saldo 797 → 765: **32 crediti (US$0,32)**, scalati in due tempi (24 dopo un
-  minuto, altri 8 dopo tre). Leggere il saldo (`bigdata_help`) è gratis. Il conto va a gettoni di testo
-  restituito (1143 di notizie premium, 756 di web), quindi meno pezzi costano meno.
-- **`crypto-school/bigdata.py`** (15 prove in `test_bigdata.py`, senza rete): parla col server MCP in
-  HTTP, legge il saldo, fa le prime `SEARCHES` ricerche di `THEMES`, salva `LAVORO/bigdata.json` per il
-  Cronista e stampa un riassunto. Sotto 40 crediti non cerca; sotto 150 mette un `avviso`. Dopo un
-  errore non riprova mai (ogni ricerca costa).
-- **`PROCEDURA.md` punto 4**: non si cerca più lo strumento del connettore, si lancia il comando.
-- Prove: scuola cripto 127 passate, `ruff check` pulito (aggiunti `agenda` e `bigdata` ai moduli di
-  casa, riordinato un import in `test_agenda.py`).
+- L'utente ha salvato la chiave come segreto di rete dell'ambiente «argo» (host `mcp.bigdata.com`,
+  intestazione `x-api-key`): il proxy la aggiunge da solo, nel codice non c'è.
+- `crypto-school/bigdata.py` (con `test_bigdata.py`): una ricerca al mattino, 4 pezzi di testo,
+  salva `LAVORO/bigdata.json`; sotto 100 crediti non cerca; ogni errore = niente file e il Cronista
+  usa il web. `PROCEDURA.md` punto 4 lancia questo comando al posto della ricerca dello strumento.
+- Costi misurati: 24 crediti la prima ricerca (6 pezzi, con pagine web), 8 la seconda (4 pezzi).
+  Saldo 797 -> 765. Il saldo si aggiorna con qualche secondo di ritardo, quindi `crediti_dopo`
+  nel file può essere ancora quello di prima.
+- Da fare: controllare la riunione del 7/12 (file creato, notizie nel briefing, crediti spesi).

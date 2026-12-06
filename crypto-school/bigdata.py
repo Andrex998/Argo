@@ -1,17 +1,8 @@
-"""The news of Bigdata.com for the Cronista: agency and newspaper articles of the last 24 hours.
+"""Bigdata.com news for the Cronista: one search a morning, saved as plain data.
 
-The morning meeting runs it before the Cronista's briefing:
-    python3 crypto-school/bigdata.py LAVORO/bigdata.json
-It writes the list of the news to the file and prints one line of summary; when Bigdata.com
-does not answer, or the credits are about to end, it writes nothing, prints {"error": ...}
-and the Cronista works with the web as always.
-
-The API key is not here and must never be: the cloud environment's network proxy adds it
-(header x-api-key) to every request to mcp.bigdata.com. Each search costs credits of the
-user's account: one search of 6 pieces took 32 credits (US$0.32) on 6/12/2026, charged in
-two steps within a few minutes (24, then 8), so the balance read right after a search is not
-yet the final one. Reading the balance is free. The searches are few, never repeated after
-an error, and stop before the balance runs out.
+Usage: python bigdata.py LAVORO/bigdata.json
+The key never lives here: the environment's proxy adds it to the requests for mcp.bigdata.com.
+When anything goes wrong no file is written and the meeting goes on with the web, as before.
 """
 
 from __future__ import annotations
@@ -20,122 +11,96 @@ import json
 import sys
 import urllib.error
 import urllib.request
-from collections.abc import Callable
-from pathlib import Path
 
 URL = "https://mcp.bigdata.com/"
-# One theme per search, the most useful first: the meeting does the first SEARCHES of them.
-THEMES = (
-    "Bitcoin and crypto market news in the last 24 hours",
-    "Federal Reserve, US dollar and Treasury yields news in the last 24 hours",
-    "Cryptocurrency regulation and exchange news in the last 24 hours",
-)
-SEARCHES = 1  # searches of every morning
-CHUNKS = 6  # pieces of text per search: the cost grows with the text that comes back
-RESERVE = 40.0  # credits: under this balance no search is made (one search took 32)
-LOW = 150.0  # credits: under this balance the summary carries a warning for the user
-TIMEOUT = 90  # seconds
-
-Post = Callable[[dict], str]
+QUERY = "Bitcoin and crypto market news in the last 24 hours"
+MAX_CHUNKS = 4  # a search is paid by the text it returns: about 4 credits a chunk on 6/12/2026
+FLOOR_CREDITS = 100  # below this balance the school stops spending and goes back to the web
+TIMEOUT_S = 90
+FIELDS = ("titolo", "fonte", "ora", "url", "testo")
 
 
 class BigdataError(Exception):
-    """Bigdata.com did not answer, refused, or has no credits left: the meeting does without it."""
+    """Bigdata did not answer, or answered something the school cannot use."""
 
 
-def _post(payload: dict) -> str:
-    request = urllib.request.Request(
-        URL,
-        data=json.dumps(payload).encode(),
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json, text/event-stream",
-            "MCP-Protocol-Version": "2025-06-18",
-        },
-    )
+def parse(body: str) -> dict:
+    """The JSON-RPC answer inside a server-sent-events body, or a plain JSON body."""
+    lines = [line[6:] for line in body.splitlines() if line.startswith("data: ")]
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-            return response.read().decode()
-    except (urllib.error.URLError, TimeoutError) as e:
-        raise BigdataError(f"Bigdata.com non risponde: {e}") from e
+        answer = json.loads(lines[-1] if lines else body)
+    except (json.JSONDecodeError, IndexError) as error:
+        raise BigdataError(f"risposta non leggibile: {body[:200]!r}") from error
+    if "error" in answer or answer.get("result", {}).get("isError"):
+        raise BigdataError(f"Bigdata ha risposto con un errore: {str(answer)[:300]}")
+    content = answer.get("result", {}).get("structuredContent")
+    if not isinstance(content, dict):
+        raise BigdataError("risposta senza dati")
+    return content
 
 
-def parse(raw: str) -> dict:
-    """The structured content of a tool's answer, which comes as plain JSON or as one server-sent event."""
-    events = [line[5:] for line in raw.splitlines() if line.startswith("data:")]
+def call(tool: str, arguments: dict) -> dict:
+    """One tool call to Bigdata's server; the proxy puts the real key in place of the dummy."""
+    payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+               "params": {"name": tool, "arguments": arguments}}
+    request = urllib.request.Request(URL, data=json.dumps(payload).encode(), headers={
+        "x-api-key": "set-by-the-proxy", "content-type": "application/json",
+        "accept": "application/json, text/event-stream"})
     try:
-        body = json.loads(events[-1] if events else raw)
-    except ValueError as e:
-        raise BigdataError(f"Bigdata.com ha risposto senza JSON: {raw[:160]!r}") from e
-    if "error" in body:
-        raise BigdataError(f"Bigdata.com: {str(body['error'].get('message'))[:160]}")
-    result = body.get("result") or {}
-    if result.get("isError"):
-        texts = [c.get("text", "") for c in result.get("content", []) if c.get("type") == "text"]
-        raise BigdataError(f"Bigdata.com: {' '.join(texts)[:160]}")
-    return result.get("structuredContent") or {}
-
-
-def call(tool: str, arguments: dict, post: Post = _post) -> dict:
-    payload = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": arguments}}
-    return parse(post(payload))
+        with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+            return parse(response.read().decode())
+    except (urllib.error.URLError, TimeoutError) as error:
+        raise BigdataError(f"Bigdata non raggiungibile: {error}") from error
 
 
 def news(found: dict) -> list[dict]:
-    """The articles of one search, as the Cronista reads them. The source is the newspaper, not Bigdata."""
-    return [
-        {
-            "titolo": article.get("headline", ""),
-            "fonte": (article.get("source") or {}).get("name", ""),
-            "ora": article.get("timestamp", ""),  # UTC
-            "url": article.get("url", ""),
-            "testo": "\n\n".join(chunk.get("text", "") for chunk in article.get("chunks", [])),
-        }
-        for article in found.get("results", [])
-    ]
+    """The search results as the Cronista reads them; a result missing a field is left out."""
+    items = []
+    for result in found.get("results") or []:
+        item = {"titolo": result.get("headline"), "fonte": (result.get("source") or {}).get("name"),
+                "ora": result.get("timestamp"), "url": result.get("url"),
+                "testo": "\n".join(c.get("text", "") for c in result.get("chunks") or []).strip()}
+        if all(isinstance(item[field], str) and item[field] for field in FIELDS):
+            items.append(item)
+    return items
 
 
-def collect(searches: int = SEARCHES, post: Post = _post) -> dict:
-    """Checks the balance, then does the first `searches` themes; each article is kept once."""
-    payg = call("bigdata_help", {}, post).get("payg") or {}
-    balance = payg.get("balance")
-    if not isinstance(balance, (int, float)) or payg.get("outOfCredits") or balance < RESERVE:
-        raise BigdataError(f"Bigdata.com: crediti finiti o quasi (saldo {balance}), nessuna ricerca fatta")
-    seen: dict[str, dict] = {}
-    tokens = 0
-    themes = THEMES[: max(0, searches)]
-    for theme in themes:
-        request = {"search_mode": "smart", "query": {"text": theme, "max_chunks": CHUNKS}}
-        found = call("bigdata_search", {"request": request}, post)
-        tokens += sum((found.get("metadata") or {}).get("usage", {}).values())
-        for item in news(found):
-            seen.setdefault(item["url"], item)
-    warning = ""
-    if balance < LOW:
-        warning = f"Bigdata.com: prima delle ricerche di oggi restavano {int(balance)} crediti, stanno per finire."
-    return {
-        "notizie": list(seen.values()),
-        "ricerche": len(themes),
-        "crediti_prima": balance,
-        "gettoni": tokens,
-        "avviso": warning,
-    }
+def credits(call=call) -> float:
+    balance = (call("bigdata_help", {}).get("payg") or {}).get("balance")
+    if not isinstance(balance, (int, float)) or isinstance(balance, bool):
+        raise BigdataError("saldo dei crediti non leggibile")
+    return float(balance)
 
 
-def main(argv: list[str], post: Post = _post) -> int:
-    out = Path(argv[0])
-    searches = int(argv[1]) if len(argv) > 1 else SEARCHES
+def morning(call=call) -> dict | None:
+    """Today's news with the balance before and after, or None when the balance is too low."""
+    before = credits(call)
+    if before < FLOOR_CREDITS:
+        return None
+    request = {"search_mode": "smart", "query": {"text": QUERY, "max_chunks": MAX_CHUNKS}}
+    items = news(call("bigdata_search", {"request": request}))
+    if not items:
+        raise BigdataError("la ricerca non ha dato notizie utilizzabili")
+    return {"notizie": items, "crediti_prima": before, "crediti_dopo": credits(call)}
+
+
+def main(path: str) -> int:
     try:
-        got = collect(searches, post)
-    except BigdataError as e:
-        print(json.dumps({"error": str(e)}, ensure_ascii=False))
+        today = morning()
+    except BigdataError as error:
+        print(f"Bigdata saltato: {error}", file=sys.stderr)
         return 1
-    out.write_text(json.dumps(got["notizie"], ensure_ascii=False, indent=1))
-    print(json.dumps({**got, "notizie": len(got["notizie"])}, ensure_ascii=False))
+    if today is None:
+        print(f"Bigdata saltato: saldo sotto {FLOOR_CREDITS} crediti.", file=sys.stderr)
+        return 1
+    with open(path, "w", encoding="utf-8") as out:
+        json.dump(today, out, ensure_ascii=False, indent=1)
+    print(f"{len(today['notizie'])} notizie, crediti {today['crediti_prima']:g} -> "
+          f"{today['crediti_dopo']:g}")
     return 0
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        sys.exit("uso: python3 bigdata.py <file di uscita> [quante ricerche]")
-    sys.exit(main(sys.argv[1:]))
+    if len(sys.argv) != 2:
+        sys.exit("uso: python bigdata.py <file di uscita>")
+    sys.exit(main(sys.argv[1]))
