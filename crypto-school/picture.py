@@ -14,7 +14,8 @@ The Guardiano's written states, from the library's exams E03 and E06:
 - **CASCATA.** The open interest of all the coins down 15% in a day, with BTC down 8%.
 
 On a panic day and in the FRAGILE state the most a new position of a judgment wallet may
-risk is 1% instead of 2% (judgment.risk_limit).
+risk is judgment.CAUTIOUS_RISK_PCT instead of judgment.MAX_RISK_PCT (judgment.risk_limit): the alarm's
+text is built from that number, so the two cannot disagree.
 """
 
 from __future__ import annotations
@@ -266,13 +267,14 @@ def risk(state: dict, results: dict[str, dict], pic: dict) -> dict:
         by_rules, by_judgment = wallets[f"{name}_regole"]["capitale"], wallets[f"{name}_giudizio"]["capitale"]
         compare[name] = {"regole": by_rules, "giudizio": by_judgment, "differenza": round(by_judgment - by_rules, 2)}
     m, alarms, notes = pic["mercato"], [], []
+    cautious = f"{judgment.CAUTIOUS_RISK_PCT:g}".replace(".", ",")  # as an Italian number: 2,5
     if m["panico"]:
-        alarms.append("PANICO: ieri BTC ha chiuso sotto la media a 50 giorni con la volatilità nel quinto più alto "
-                      "dell'anno. Oggi le nuove posizioni a giudizio rischiano al massimo l'1%.")  # fmt: skip
+        alarms.append("PANICO: ieri BTC ha chiuso sotto la media a 50 giorni con la volatilità nel quinto più "
+                      f"alto dell'anno. Oggi le nuove posizioni a giudizio rischiano al massimo il {cautious}%.")
     if m["fragile"]:
         alarms.append(f"FRAGILE: funding in eccesso al {m['caldo_percentile_180g']}° percentile e open interest "
                       f"di BTC {m['oi_btc_14g_pct']:+}% in 14 giorni. Oggi le nuove posizioni a giudizio rischiano "
-                      "al massimo l'1%.")  # fmt: skip
+                      f"al massimo il {cautious}%.")  # fmt: skip
     elif m["fragile"] is None:
         missing = []
         if m["oi_btc_14g_pct"] is None:

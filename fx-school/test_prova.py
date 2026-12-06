@@ -248,3 +248,20 @@ def test_dal_momento_delle_uscite_si_guardano_le_candele_da_5_minuti():
     ]  # fmt: skip
     assert merged[2].high == 3696.0  # the 5-minute candle, not the hourly one
     assert prova.series(TRADE, hourly, fine) == hourly  # no exits: hourly candles as before
+
+
+def test_se_le_candele_non_arrivano_piu_all_apertura_la_prova_si_ferma():
+    late = [_c("2026-12-20 10:00:00", 3700.0, 3701.0, 3699.0, 3700.0)]
+    reaching = [_c("2026-11-29 22:00:00", 3650.0, 3651.0, 3649.0, 3650.0)] + late
+
+    assert prova.reaches(TRADE, reaching) is True
+    assert prova.reaches(TRADE, late) is False  # the entry would move to a later candle
+
+
+def test_anche_le_candele_da_5_minuti_devono_arrivare_all_ora_delle_uscite():
+    hourly = [_c("2026-11-29 22:00:00", 3650.0, 3651.0, 3649.0, 3650.0)]
+    fine_late = [_c("2026-12-15 00:00:00", 3700.0, 3701.0, 3699.0, 3700.0)]
+    fine_ok = [_c("2026-11-30 00:55:00", 3690.0, 3694.0, 3689.0, 3693.0)] + fine_late
+
+    assert prova.reaches(TRADE | {"uscite": EXITS}, hourly, fine_ok) is True
+    assert prova.reaches(TRADE | {"uscite": EXITS}, hourly, fine_late) is False

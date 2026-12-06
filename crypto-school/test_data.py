@@ -100,3 +100,21 @@ def test_anche_per_la_palestra_gli_ultimi_giorni_mancanti_fermano_tutto(monkeypa
 
     with pytest.raises(data.DataError, match="funding di BTC"):
         data.funding("BTC", START, END, from_last_hole=True)
+
+
+def test_i_prezzi_a_zero_negativi_o_non_numeri_non_passano(monkeypatch):
+    rows = [{"symbol": "BTC-USDT", "lastPrice": "0"}, {"symbol": "ETH-USDT", "lastPrice": "-3"},
+            {"symbol": "SOL-USDT", "lastPrice": "nan"}, {"symbol": "LINK-USDT", "lastPrice": "12.5"}]  # fmt: skip
+    monkeypatch.setattr(data, "_get", lambda path, params: rows)
+
+    prices = data.tickers()
+
+    assert prices == {"LINK": 12.5}  # a coin with a bad price is a coin without a price
+
+
+def test_una_candela_con_un_prezzo_impossibile_ferma_tutto(monkeypatch):
+    bad = [{"time": START, "open": "100", "high": "101", "low": "0", "close": "100", "volume": "5"}]
+    monkeypatch.setattr(data, "_get", lambda path, params: bad)
+
+    with pytest.raises(data.DataError, match="BTC"):
+        data.klines("BTC", "1h", START, START + H)

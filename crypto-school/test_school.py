@@ -735,3 +735,31 @@ def test_a_proposed_contest_has_its_own_deadline_and_leverage():
     assert events[0]["exit_reason"] == "fine della gara" and events[0]["closed"] == "2026-11-28 05:00:00"
     with pytest.raises(ValueError):
         gara.new_state("2026-11-28 05:00:00", 20)
+
+
+def test_l_allarme_di_panico_dice_il_rischio_che_il_motore_applica():
+    daily, rates = market()
+    today = rules.day_of(daily["BTC/USDT"][-1].ts + DAY)
+    pic = picture.picture(daily, rates, {}, {"BTC": 1.0}, today)
+    pic["mercato"] |= {"panico": True, "fragile": True, "caldo_percentile_180g": 95, "oi_btc_14g_pct": 20.0}
+
+    numbers = picture.risk(state_with(), {}, pic)
+
+    cap = f"{judgment.CAUTIOUS_RISK_PCT:g}".replace(".", ",") + "%"
+    alarms = [a for a in numbers["allarmi"] if a.startswith(("PANICO", "FRAGILE"))]
+    assert len(alarms) == 2 and numbers["rischio_massimo_oggi"] == judgment.CAUTIOUS_RISK_PCT
+    assert all(f"al massimo il {cap}" in a for a in alarms)
+
+
+def test_il_semaforo_conta_anche_la_perdita_del_primo_giorno():
+    start = "2026-01-10"
+    eve, first = rules.ms_of(start) - DAY, rules.ms_of(start)
+    btc = [Candle(eve, 100.0, 100.0, 100.0, 100.0, 1.0), Candle(first, 100.0, 100.0, 100.0, 100.0, 1.0)]
+    lost = {start: 9_000.0, "2026-01-11": 9_000.0}  # a tenth lost on day one, then flat
+    results = {n: {"curve": dict(lost), "n_trades": 1} for n in judgment.AGENTS}
+
+    out = school.traffic_lights(state_with(), results, btc, start, "2026-01-11", {})
+
+    falco = out["portafogli"]["falco_regole"]
+    assert falco["rendimento_pct"] == pytest.approx(-10.0)
+    assert falco["calo_massimo_pct"] == pytest.approx(10.0)

@@ -118,6 +118,18 @@ def series(trade: dict, hourly: list[Candle], fine: list[Candle]) -> list[Candle
     return [c for c in hourly if c.start < hour] + [c for c in fine if c.start >= hour]
 
 
+def reaches(trade: dict, hourly: list[Candle], fine: list[Candle] | None = None) -> bool:
+    """Whether the candles still go back to the opening (and the 5-minute ones to the hour the exits
+    were set in). Nothing is stored: once the data window has moved past those moments the sums
+    would start from a later candle and rewrite the trade's history."""
+    if not hourly or min(c.start for c in hourly) > trade["apre_dal_utc"]:
+        return False
+    exits = trade.get("uscite") or {}
+    if not exits:
+        return True
+    return bool(fine) and min(c.start for c in fine) <= exits["dal_utc"][:13] + ":00:00"
+
+
 def fine_size(since: str, now: datetime) -> int:
     """How many 5-minute candles reach back to the hour `since` falls in, with a margin."""
     start = datetime.strptime(since[:13], "%Y-%m-%d %H").replace(tzinfo=UTC)
@@ -128,10 +140,16 @@ def main(path: str) -> None:
     with open(path, encoding="utf-8") as f:
         trade = json.load(f)
     market = trade["mercato"]
-    candles = school.fetch([market], "1h", HOURS)[market]
+    candles = hourly = school.fetch([market], "1h", HOURS)[market]
+    fine = None
     if trade.get("uscite"):
         size = fine_size(trade["uscite"]["dal_utc"], datetime.now(UTC))
-        candles = series(trade, candles, school.fetch([market], FINE, size)[market])
+        fine = school.fetch([market], FINE, size)[market]
+        candles = series(trade, hourly, fine)
+    if not reaches(trade, hourly, fine):
+        sys.exit("La prova è troppo vecchia: i prezzi disponibili non arrivano più al giorno "
+                 "dell'apertura, e rifare i conti cambierebbe la sua storia. Resta valido l'ultimo "
+                 "aggiornamento.")  # fmt: skip
     last = candles[-1]
     state = mark(trade, candles)
     if state["stato"] == "in attesa":

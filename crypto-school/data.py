@@ -9,6 +9,7 @@ research code (perps.replay, trend.signals) runs on them unchanged.
 from __future__ import annotations
 
 import json
+import math
 import time
 import urllib.error
 import urllib.parse
@@ -38,6 +39,11 @@ class DataError(Exception):
 def market(coin: str) -> str:
     """The exchange's symbol: SOL -> SOL-USDT, FTM -> S-USDT."""
     return f"{ALIAS.get(coin, coin)}-USDT"
+
+
+def _real(price: float | None) -> bool:
+    """A price an exchange can really quote: a finite number above zero."""
+    return price is not None and math.isfinite(price) and price > 0
 
 
 def pair(coin: str) -> str:
@@ -77,8 +83,12 @@ def klines(coin: str, interval: str, start_ms: int, end_ms: int) -> list[Candle]
         for k in rows:
             ts = int(k["time"])
             if start_ms <= ts and ts + step <= end_ms:
-                out[ts] = Candle(ts, float(k["open"]), float(k["high"]), float(k["low"]),
-                                 float(k["close"]), float(k["volume"]))  # fmt: skip
+                o, h, lo, c = (float(k[f]) for f in ("open", "high", "low", "close"))
+                if not all(_real(p) for p in (o, h, lo, c)):
+                    when = time.strftime("%Y-%m-%d %H:%M", time.gmtime(ts / 1000))
+                    raise DataError(f"BingX: la candela di {coin} delle {when} UTC ha un prezzo impossibile "
+                                    f"({o}, {h}, {lo}, {c}): i conti non si fanno su dati sbagliati")  # fmt: skip
+                out[ts] = Candle(ts, o, h, lo, c, float(k["volume"]))
         cursor = stop
     return [out[t] for t in sorted(out)]
 
@@ -146,7 +156,8 @@ def tickers() -> dict[str, float]:
     """The last price of every coin of the class, from one request."""
     rows = _get("/openApi/swap/v2/quote/ticker", {}) or []
     last = {r["symbol"]: float(r["lastPrice"]) for r in rows if r.get("lastPrice")}
-    return {c: last[market(c)] for c in COINS if market(c) in last}
+    # a zero, negative or non-numeric price is no price: the engine then refuses to act on that coin
+    return {c: last[market(c)] for c in COINS if _real(last.get(market(c)))}
 
 
 def open_interest(coin: str) -> float:

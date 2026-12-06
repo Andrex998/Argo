@@ -964,3 +964,23 @@ solo («Consenti a priori e basta!»).
   intera, tiene la vista del campus 3 secondi, e di notte mostra due dormienti per ogni vista larga.
   La prova «non salta quando si prende la camera» ora misura il salto tra l'ultimo fotogramma in regia
   e il primo in libera. `grafica.js`: 23 su 23.
+
+## 6/12 notte: quattro correzioni alle scuole
+
+Dalla revisione del codice, corretti i quattro punti scelti con l'utente, con le prove scritte prima:
+
+- **Allarme PANICO e FRAGILE** (`crypto-school/picture.py`): il testo diceva «l'1%», il motore applica
+  `judgment.CAUTIOUS_RISK_PCT` (2,5%). Ora il testo legge il numero dal motore.
+- **Prezzi impossibili** (`crypto-school/data.py`): un prezzo a zero, negativo o non numero non passa più.
+  Una candela così ferma tutto con `DataError`, una moneta così esce dal listino del giorno.
+- **Semaforo** (`crypto-school/school.py`): la curva delle regole parte dal capitale iniziale del giorno
+  prima, così conta anche la perdita del primo giorno.
+- **Prova dell'oro** (`fx-school/prova.py`): se le candele non arrivano più al giorno dell'apertura, la
+  prova si ferma con un messaggio chiaro invece di riscrivere la sua storia.
+
+Prove: scuola cripto 112 passate, scuola forex 73 passate, ruff pulito. Bigdata: host `mcp.bigdata.com`
+aggiunto all'ambiente, ma il collegamento va fatto dall'utente e vale dalla prossima chat.
+
+Restano dalla revisione: i difetti del desk (da spiegare uno a uno prima di toccarli) e gli altri delle scuole
+(prezzi forex fino a 3 ore vecchi, stop ignorato nella candela d'ingresso, tetto del panico saltato se
+`giorno` non gira, conti sbagliati nella lista operazioni di Spazzino e Ragioniere).

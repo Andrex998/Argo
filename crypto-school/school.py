@@ -185,13 +185,15 @@ def day(state_path: str, oi_path: str, out_dir: str, now: datetime) -> dict:
 def traffic_lights(state: dict, results: dict, btc_daily: list, start_day: str, today: str, before: dict) -> dict:
     """The eight wallets' lights against BTC held and cash, from the class's start."""
     curves, trades = {}, {}
+    eve = rules.day_of(rules.ms_of(start_day) - DAY_MS)
     for name in judgment.AGENTS:
-        curves[f"{name}_regole"] = dict(results[name]["curve"])
+        # the rules curve starts with the first day's close: without the eve at the starting capital a
+        # loss made on day one would not count in the return or in the drawdown
+        curves[f"{name}_regole"] = {eve: judgment.CAPITAL, **results[name]["curve"]}
         trades[f"{name}_regole"] = results[name].get("n_trades", 0)
         wallet = state["wallets"][name]
         curves[f"{name}_giudizio"] = {e["date"]: e["value"] for e in wallet["equity"] if e["date"] >= start_day}
         trades[f"{name}_giudizio"] = len(wallet["closed"])
-    eve = rules.day_of(rules.ms_of(start_day) - DAY_MS)
     closes = {rules.day_of(c.ts): c.close for c in btc_daily}
     base = closes.get(eve)
     btc = {d: round(judgment.CAPITAL * c / base, 2) for d, c in closes.items() if base and d >= eve}
