@@ -24,6 +24,11 @@
   // (higher than the contract's 35/25/35 for wide shots: low angles put the garden's trees in front of the north wing)
   const ANGLES = [[Math.PI / 4, 35], [0, 25], [-Math.PI / 4, 35]], WIDE = [[Math.PI / 4, 40], [0, 34], [-Math.PI / 4, 40]];
   const CYCLE = ["wide", "medium", "close"];
+  // the night stays readable on a phone: people and rooms must be seen under the moon and the lamps
+  const HEMI_NIGHT = 0.36, MOON_NIGHT = 0.6, EXPO_NIGHT = 1.0;
+  // the whole-campus view shows no one: hold it briefly, then go to the people
+  const CAMPUS_HOLD = 3, SLEEPERS_PER_CAMPUS = 2;
+  const HUDDLE_M = 4, HUDDLE_MAX = 3;
 
   const R = {
     scene: null, camera: null, renderer: null,
@@ -299,11 +304,11 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     const lit = fr ? safe(() => W().litOf(fr), 0) || 0 : 0;
     roomBoost = U.damp(roomBoost, night * (inside ? 0.35 + 0.65 * lit : lit * 0.5), 3, wdt);
     hemi.color.lerp(PAL.warmFill, 0.45 * roomBoost);
-    hemi.intensity = U.lerp(HEMI_DAY, 0.16, night) + 0.5 * roomBoost;
+    hemi.intensity = U.lerp(HEMI_DAY, HEMI_NIGHT, night) + 0.5 * roomBoost;
     sun.color.copy(PAL.sunD).lerp(PAL.sunL, U.smooth(12, 3, dAlt)).convertSRGBToLinear();
     sun.intensity = SUN_DAY * (1 - night);
-    moon.intensity = 0.25 * night;
-    renderer.toneMappingExposure = U.lerp(1.05, 0.82, night) + 0.28 * roomBoost;
+    moon.intensity = MOON_NIGHT * night;
+    renderer.toneMappingExposure = U.lerp(1.05, EXPO_NIGHT, night) + 0.28 * roomBoost;
     updateReflections(tmp.rz.copy(u.uZen.value).convertSRGBToLinear(), tmp.rh.copy(hor).convertSRGBToLinear(),
       tmp.rg.copy(PAL.grD).lerp(PAL.grN, night).convertSRGBToLinear().multiplyScalar(REFL_GROUND * (1 - 0.6 * night)),
       tmp.rw.copy(u.uGlow.value).convertSRGBToLinear(), u.uSun.value, u.uSunA.value * (1 - night));
@@ -658,7 +663,7 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
       else if (pr >= 3) kind = (aspect() < 1 ? ["close", "medium"] : ["close", "medium", "close", "wide"])[p3n++ % (aspect() < 1 ? 2 : 4)];
       else if (pr === 2) kind = "medium";
       else if (pr === 1) kind = /pens|thought|riflett/i.test(String(req.reason || "")) ? "close" : "medium";
-      else kind = "wide";
+      else kind = "medium";   // idle with someone to show: the people, not the whole room
     }
     let room = typeof req.room === "string" ? req.room : null;
     if (!room && keys.length) { const pt = subjectPts(keys)[0]; room = pt ? roomAt(pt.x, pt.z) : null; }
@@ -718,6 +723,19 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     const p = P(); if (!p || !room) return [];
     return C.KEYS.filter((k) => { const f = safe(() => p.positionOf(k), null); return f && roomAt(f.x, f.z) === room; });
   }
+  // the people standing closest together among `keys` (at most HUDDLE_MAX within HUDDLE_M of one of them):
+  // a shot of everyone in a large room is as far as a wide one
+  function huddle(keys) {
+    const p = P(), at = (k) => safe(() => p.positionOf(k), null);
+    let best = [];
+    for (const k of keys) {
+      const f = at(k); if (!f) continue;
+      const near = keys.map((o) => { const g = o !== k && at(o); return g ? [Math.hypot(g.x - f.x, g.z - f.z), o] : null; })
+        .filter((q) => q && q[0] <= HUDDLE_M).sort((x, y) => x[0] - y[0]).slice(0, HUDDLE_MAX - 1).map((q) => q[1]);
+      if (!best.length || near.length + 1 > best.length) best = [k, ...near];
+    }
+    return best;
+  }
   function vary() {
     lastVary = clockT;
     const s = shot, next = CYCLE[(CYCLE.indexOf(s.kind) + 1) % 3];
@@ -730,10 +748,11 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
   }
   function idleStep() {
     const room = busiestRoom();
-    if (room) take({ room, shot: "wide", priority: 0, idle: true });
+    // frame the people of the busiest room, not the whole room: on a phone a wide shot makes them specks
+    if (room) take({ room, keys: huddle(agentsIn(room)), shot: "medium", priority: 0, idle: true });
     // all asleep: a sleeper seen from inside the dim dorm, then the campus under its street lamps
-    else if (nightDorm++ % 2) take({ shot: "campus", priority: 0, idle: true });
-    else { const k = C.KEYS[(nightDorm >> 1) % C.KEYS.length]; take({ room: "dorm_" + k, keys: [k], shot: "close", priority: 0, idle: true }); }
+    else if (nightDorm++ % (SLEEPERS_PER_CAMPUS + 1) === SLEEPERS_PER_CAMPUS) take({ shot: "campus", priority: 0, idle: true });
+    else { const k = C.KEYS[(nightDorm - 1 - Math.floor((nightDorm - 1) / (SLEEPERS_PER_CAMPUS + 1))) % C.KEYS.length]; take({ room: "dorm_" + k, keys: [k], shot: "close", priority: 0, idle: true }); }
   }
   // the same subject again keeps its framing and renews the hold; anything else is a new shot
   function takePending() {
@@ -756,7 +775,7 @@ void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * uGain; vec2 q = (vUv - 0.5)
     if (pending && clockT - pending.t > 12) pending = null;
     const age = clockT - shot.start;
     if (pending && preempts(pending, age) && clockT - lastCut >= (pending.priority >= 3 ? 0.8 : 1.5)) takePending();
-    else if (shot.idle && shot.kind === "campus" && age >= 6 && clockT - lastReq >= 6) idleStep();
+    else if (shot.idle && shot.kind === "campus" && age >= CAMPUS_HOLD && clockT - lastReq >= CAMPUS_HOLD) idleStep();
     else if (clockT - lastReq >= 60 && clockT - idleAt >= 60 && !shot.manual) { idleAt = clockT; take({ shot: "campus", priority: 0, idle: true, holdS: 6 }); }
     else if (age >= Math.max(shot.hold, 14) && clockT - lastVary >= 14 && !shot.manual && shot.kind !== "campus") vary();
     const s = shot;

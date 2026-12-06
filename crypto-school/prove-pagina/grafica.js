@@ -95,12 +95,16 @@ async function phone(b) {
   const box2 = await p.evaluate(() => { const r = document.querySelector('#campus-stage canvas').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   const ax = box2.x + box2.w / 2, ay = box2.y + box2.h / 2;
 
-  const a0 = await state(p);
+  // the director moves the view by itself (it tracks people): the jump is measured between the last frame
+  // in regia and the first one in libera, not between two moments a second apart
+  await p.evaluate(() => { const g = (window.__grab = { last: null, first: null }); const tick = () => { const s = Campus.render._state();
+    if (s.mode === 'regia') g.last = s.target; else if (!g.first) g.first = s.target; if (!g.first) requestAnimationFrame(tick); }; tick(); });
   await touchDrag(cdp, [[ax - 60, ay, ax + 60, ay + 3]], 10, 300);
   await p.waitForTimeout(700);
-  const a1 = await state(p);
+  const a1 = await state(p), grab = await p.evaluate(() => window.__grab);
+  const jump = grab.last && grab.first ? Math.hypot(grab.first.x - grab.last.x, grab.first.z - grab.last.z) : NaN;
   check('regia: un trascinamento di lato prende la camera (Libera)', a1.mode === 'libera' && a1.touchAction === 'none', 'modo ' + a1.mode);
-  check('il centro della vista non salta quando si prende la camera', Math.hypot(a1.T.x - a0.T.x, a1.T.z - a0.T.z) < 0.6, 'spostamento ' + Math.hypot(a1.T.x - a0.T.x, a1.T.z - a0.T.z).toFixed(2) + ' m');
+  check('il centro della vista non salta quando si prende la camera', jump < 0.6, 'spostamento ' + jump.toFixed(2) + ' m');
 
   await touchDrag(cdp, [[ax - 0.25 * a1.w, ay, ax + 0.25 * a1.w, ay]], 12, 400);
   await p.waitForTimeout(700);

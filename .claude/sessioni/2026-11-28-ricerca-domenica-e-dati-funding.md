@@ -934,3 +934,33 @@ solo («Consenti a priori e basta!»).
   (trig_01WV5R8n5iroLLwXUDCSuiJB) fallisce ogni notte con ACCESS_DENIED. Probabilmente
   anche «Verifica della sfida del 28/11» del 7/12 non partirà: se quel giorno non arriva
   niente, basta scrivere «verifica la sfida».
+
+## 6/12 sera: riserve verificate, Falco 3D di prova, revisione del codice, notte e regia del campus
+
+- **Riserve Opus:** il 5/12 hanno fatto loro riunione cripto (07:03) e giornata forex (08:41); il 6/12
+  Fable è tornato e le riserve si sono fermate da sole. Mancano i giorni 2, 3 e 4/12.
+- **Higgsfield:** rinnovato, 600 crediti. Il Falco 3D di prova (Meshy v7, 15.000 triangoli, scheletro a
+  24 ossa, 44 crediti) è il job `ae3384f5-3e65-49df-8864-093d2756bb9d`. Provato in una copia locale del
+  campus: rende bene, ma stacca dallo stile degli altri, pesa 10 MB e non ha movimenti. Non è nella
+  pagina. Il proprietario per ora non vuole altri personaggi né altri crediti.
+- **Analisi dei risultati:** 37 previsioni verificate, 28 giuste; «sotto» 17 su 17, «sopra» 11 su 20.
+  Palestra: direzione giusta 79 su 160. Nessuna prova di bravura: il mercato è sceso del 29%.
+- **Revisione del codice (solo lettura, niente corretto):**
+  - desk: un ordine live non confermato resta senza traccia; le entrate di prova usano la chiusura
+    dell'ultima candela anche se vecchia; lo stop per drawdown non resta bloccato fino a `desk resume`;
+    una liquidazione in un buco si perde se la lettura fallisce; il filtro open interest lascia passare
+    quando la lettura fallisce; `DESK_CAPITAL` cambiato dopo il primo avvio non ha effetto; apertura e
+    chiusura non sono atomiche; «non può più perdere» non è vero; due numeri sbagliati nel README.
+  - scuole: il testo degli allarmi PANICO e FRAGILE dice 1% ma il motore applica 2,5%
+    (`picture.py` 270-275 e 16-17); forex esegue a prezzi vecchi fino a 3 ore; stop non controllato
+    nella candela d'entrata (cripto, forex, SLV); `prova.py` cambia la sua storia quando le candele
+    non arrivano più all'apertura (da fine dicembre); prezzi a zero o mancanti non controllati nella
+    scuola cripto; il tetto del panico salta se `giorno` non è girato; il semaforo parte dalla fine
+    del primo giorno; lista operazioni di Spazzino e Ragioniere con P&L sbagliato.
+  - Le prove: desk 462 passate; `pytest crypto-school` 108, `pytest fx-school` 71 (insieme no: due
+    `school.py`).
+- **Campus, versione 14 pubblicata:** notte più chiara (`HEMI_NIGHT`, `MOON_NIGHT`, `EXPO_NIGHT` in
+  `render.js`); la regia a riposo inquadra il gruppetto più vicino (`huddle`) invece della stanza
+  intera, tiene la vista del campus 3 secondi, e di notte mostra due dormienti per ogni vista larga.
+  La prova «non salta quando si prende la camera» ora misura il salto tra l'ultimo fotogramma in regia
+  e il primo in libera. `grafica.js`: 23 su 23.
