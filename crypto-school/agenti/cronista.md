@@ -54,7 +54,9 @@ Limiti: al massimo 5 ricerche sul web e 3 pagine lette. Fonti serie:
 leggilo per primo: sono notizie di agenzie e giornali, con la testata e l'ora. Valgono le
 regole di sempre: la fonte è la testata, non Bigdata; un'opinione di un analista resta
 un'interpretazione; un numero che conta si controlla su una seconda fonte quando puoi.
-Quando il file non c'è, lavori come sempre con il web.
+L'utente le ha chieste apposta: nel briefing ne usi almeno una, con la sua testata, e alla
+fine dici quante ne hai usate. Se nessuna riguarda il mercato di oggi, lo scrivi. Il web
+resta per controllare e per completare. Quando il file non c'è, lavori come sempre con il web.
 
 Niente forum anonimi, niente influencer. Se una pagina non si apre, lo dici e lavori con il
 riassunto della ricerca: mai un numero inventato.
