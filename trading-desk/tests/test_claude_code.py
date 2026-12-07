@@ -5,19 +5,21 @@ import argparse
 import ctypes
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import time
 
 import pytest
 
-from desk import cli
+from desk import cli, snapshot
 from desk.agents import claude_code
 from desk.agents.budget import AnalystBudget
 from desk.agents.claude_code import ClaudeCodeLLM, find_claude, run_program
 from desk.agents.llm import AgentUnavailable
 from desk.config import Settings
 from desk.models import NewsReport, Verdict
+from desk.store import Store
 from tests.conftest import breakout
 from tests.test_desk import NEWS, SYMBOL, journal, llm, make_desk, verdict
 
@@ -340,19 +342,72 @@ def test_a_quick_program_answers_normally(tmp_path):
 # --- starting the desk -------------------------------------------------------------------------
 
 
-def test_without_claude_code_the_launcher_falls_back_to_rules(tmp_path, monkeypatch, capsys):
+LAUNCHER = argparse.Namespace(rules_only=False, rules_if_no_key=True)  # as start.bat starts it
+
+
+def without_claude_code(tmp_path, monkeypatch) -> Settings:
+    """A desk that asks for Claude Code on a PC where it is not installed."""
     monkeypatch.setenv("PATH", str(tmp_path))  # no claude on PATH
     monkeypatch.setenv("APPDATA", str(tmp_path))  # nor in npm's folder
     monkeypatch.setenv("HOME", str(tmp_path))  # nor where the installer puts it
-    cfg = Settings(
+    return Settings(
         _env_file=None,
         data_dir=tmp_path / "data",
         analysts="claude-code",
         claude_code_path=str(tmp_path / "missing.exe"),
     )
-    desk = cli.trading_desk(cfg, argparse.Namespace(rules_only=False, rules_if_no_key=True))
+
+
+def test_without_claude_code_the_launcher_falls_back_to_rules(tmp_path, monkeypatch, capsys):
+    desk = cli.trading_desk(without_claude_code(tmp_path, monkeypatch), LAUNCHER)
     assert desk.llm is None and desk.store.get("analysts") == "solo regole"
     assert "Claude Code non trovato" in capsys.readouterr().out
+
+
+def test_analysts_that_did_not_start_are_said_where_the_owner_looks(tmp_path, monkeypatch):
+    cfg = without_claude_code(tmp_path, monkeypatch)
+
+    desk = cli.trading_desk(cfg, LAUNCHER)
+
+    said = journal(desk)
+    assert "analisti non partiti (Claude Code non trovato" in said
+    assert "apre a taglia piena ogni segnale" in said
+    failure = desk.store.get_json("analysts_error")
+    assert failure["agent"] == "DESK" and "Claude Code non trovato" in failure["error"]
+    account = snapshot.build(cfg.db_path, cfg, now=1.0)["account"]
+    assert "Claude Code non trovato" in account["analysts_error"]  # on the dashboard too
+
+
+def test_a_budget_that_cannot_be_opened_is_said_too(tmp_path, program, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    def unreadable(data_dir):
+        raise sqlite3.OperationalError("unable to open database file")
+
+    monkeypatch.setattr(AnalystBudget, "shared", unreadable)
+
+    desk = cli.trading_desk(settings(tmp_path, program), LAUNCHER)
+
+    assert desk.llm is None and desk.store.get("analysts") == "solo regole"
+    assert "analisti non partiti (conteggio delle analisi non leggibile" in journal(desk)
+    assert desk.store.get_json("analysts_error")["agent"] == "DESK"
+
+
+@pytest.mark.parametrize(("agent", "kept"), [("DESK", False), ("SKEPTIC", True)])
+def test_a_good_start_clears_only_the_failure_of_an_earlier_start(
+    tmp_path, program, monkeypatch, agent, kept
+):
+    monkeypatch.chdir(tmp_path)
+    cfg = settings(tmp_path, program)
+    cfg.data_dir.mkdir(parents=True, exist_ok=True)
+    earlier = {"ts": 1.0, "agent": agent, "error": "guasto"}
+    Store(cfg.db_path).set_json("analysts_error", earlier)
+
+    desk = cli.trading_desk(cfg, LAUNCHER)
+
+    assert type(desk.llm).__name__ == "ClaudeCodeLLM"
+    # An analyst's own failure stays until an analyst answers: the login may still be down.
+    assert bool(desk.store.get_json("analysts_error")) is kept
 
 
 @pytest.mark.parametrize(

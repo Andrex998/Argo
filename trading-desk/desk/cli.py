@@ -62,6 +62,22 @@ def print_event(ts: float, agent: str, symbol: str, message: str) -> None:
     print(f"{datetime.fromtimestamp(ts):%d/%m %H:%M:%S} {tag} {subject}{message}", flush=True)
 
 
+def _without_analysts(desk: Desk, why: str) -> Desk:
+    """The analysts were asked for and did not start. Say it where the owner looks, in the
+    journal, on the dashboard and on the page, not only in a window nobody reads: from here
+    on the desk takes every setup the rules find, at full size."""
+    why = scrub(why, 200)
+    desk.say(
+        "DESK",
+        f"analisti non partiti ({why}): il desk decide con le sole regole. Senza il loro "
+        "filtro apre a taglia piena ogni segnale che passa i controlli di rischio. Sistema "
+        "la causa e riavvia il desk per riaverli.",
+        kind="config",
+    )
+    desk.store.set_json("analysts_error", {"ts": desk.clock(), "agent": "DESK", "error": why})
+    return desk
+
+
 def trading_desk(cfg: Settings, args: argparse.Namespace) -> Desk:
     """Build a desk that can place orders. Real money needs both DESK_MODE=live and --live,
     and is never possible on perpetuals."""
@@ -108,6 +124,8 @@ def trading_desk(cfg: Settings, args: argparse.Namespace) -> Desk:
     kind = PerpsDesk if perps_desk else Desk
     desk = kind(cfg, market, broker, Store(cfg.db_path), echo=print_event)
     desk.store.set("analysts", "solo regole")
+    if desk.store.get_json("analysts_error").get("agent") == "DESK":
+        desk.store.set("analysts_error", "")  # an earlier start's failure: this one says its own
     if getattr(args, "rules_only", False):
         return desk
     if cfg.analysts == "off":
@@ -126,8 +144,7 @@ def trading_desk(cfg: Settings, args: argparse.Namespace) -> Desk:
             label = cfg.model
     except AgentUnavailable as e:
         if getattr(args, "rules_if_no_key", False):
-            print(f"Analisti spenti ({e}): il desk decide con le sole regole.")
-            return desk
+            return _without_analysts(desk, str(e))
         raise SystemExit(
             f"Analisti non disponibili: {e}. Imposta ANTHROPIC_API_KEY in .env, oppure "
             "DESK_ANALYSTS=claude-code per usare l'abbonamento Claude attraverso Claude "
@@ -137,8 +154,7 @@ def trading_desk(cfg: Settings, args: argparse.Namespace) -> Desk:
         desk.budget = AnalystBudget.shared(cfg.data_dir)
     except sqlite3.Error as e:
         desk.llm = None
-        print(f"Analisti spenti (conteggio delle analisi non leggibile: {e}): solo regole.")
-        return desk
+        return _without_analysts(desk, f"conteggio delle analisi non leggibile: {e}")
     desk.store.set("analysts", label)
     print(
         f"Analisti attivi con {label}: al massimo {cfg.analyst_max_per_hour} mercati all'ora "

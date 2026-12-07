@@ -667,6 +667,10 @@ trading**: prezzi veri, soldi finti. Non usa chiavi API e si rifiuta di partire 
 
 **Come si avvia.** Doppio clic su `start-perps.bat` (Windows) oppure `./start-perps.sh`
 (Mac, Linux): usa gli analisti se sono accesi e disponibili, altrimenti le sole regole.
+Se gli analisti erano accesi ma non sono partiti (Claude Code non trovato, conteggio delle
+analisi non leggibile), il desk lo scrive nel diario e sulla dashboard: da quel momento apre
+a taglia piena ogni segnale che passa i controlli di rischio, finché non si riavvia. Vale
+anche per il desk spot.
 Si apre una seconda finestra, "ARGO DESK PERPETUI", con la sua dashboard
 su `http://127.0.0.1:8788`; se la porta è occupata ne prende un'altra e la scrive. Il
 desk spot continua a girare come prima. I due desk hanno ciascuno il suo database

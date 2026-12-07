@@ -130,7 +130,7 @@ def _documents(db_path: Path, cfg: Settings, now: float) -> dict[str, dict]:
         "quote": st["quote"],
         "timeframe": st["timeframe"],
         "analysts": analysts,
-        "analysts_error": analysts_error,  # the last analyst's failure, until one answers
+        "analysts_error": analysts_error,  # why they did not start, or the last failure
         "capital": _num(capital),
         "equity": _num(equity),
         "cash": _num(st["cash"]),

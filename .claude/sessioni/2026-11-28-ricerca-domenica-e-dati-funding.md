@@ -1043,3 +1043,41 @@ Restano:
   aperto (andrebbe scritto `halted`); prezzo di riempimento live non controllato (NaN); tasso di
   funding NaN che avvelena il conto perps; minimo zero dopo un buco che liquida un long perps.
 - `research/riskier.py` ha `HALT = 15.0` mentre i perps oggi usano 25%: è un vecchio studio, lasciato.
+
+## 7/12: Bigdata nella riunione, ritocchi del gruppo 2, desk aggiornato sul PC
+
+Fatto (commit 213ef05, 6e75b70 e quello di questa sezione):
+- **Scuola**: il Cronista deve usare le notizie di `LAVORO/bigdata.json` (o dire perché no) e
+  l'avviso del verbale dice quante e i crediti. Riunione del 7/12: completa, 4 notizie su 4.
+  L'avviso dice «crediti 765 prima, 765 dopo», ma il saldo letto alle 14:40 era 754: la ricerca
+  costa circa 11 crediti e il saldo «dopo» viene letto troppo presto. **Da correggere.**
+- **Gruppo 2, fatti**: frase del pareggio onesta; avviso quando `DESK_CAPITAL` non è quello con
+  cui il desk è partito; numeri del README; **avviso quando gli analisti erano accesi ma non sono
+  partiti** (`cli._without_analysts`: diario con `kind="config"` e `analysts_error` con agente
+  `DESK`, quindi anche dashboard e pagina; un avvio successivo lo cancella, l'errore di un
+  analista vero resta finché uno risponde). Test del desk: 509 passati, 2 saltati.
+- **PC**: codice 6e75b70 installato dalla chat «Aggiorna il desk ARGO su questo PC»
+  (session_01WVrQuLrFvvAbvbDS2noSt2). Letto dal vivo su Supabase alle 14:41: spot 991,27 e
+  perpetui 1.000, tutti e due in paper, nessuna posizione, nessun blocco, limite perps al 25%.
+  Sul desk dei perpetui `analysts_error` mostra ancora il vecchio «login scaduto»: resta finché
+  un analista risponde.
+
+Cose scoperte:
+- **I promemoria di questa chat non funzionano** (`send_later`, attività legate a questa
+  sessione): falliscono con ACCESS_DENIED. Il 7/12 sono saltati il controllo delle 9:35, la
+  «Verifica della sfida del 28/11» e la «Prova dei promemoria». Vanno fatti a mano.
+- **`send_message` verso la chat del PC è rifiutato** (dispositivo non fidato): i messaggi per
+  il PC li deve incollare Andrea.
+- **Sul PC l'attività «ARGO salva open interest» non esiste**: il salvataggio orario
+  dell'open interest di BingX è fermo. Andrea ha il messaggio da incollare nella chat del PC
+  (cercare `SALVA-OI.bat`, provarlo, creare l'attività con `schtasks`, dire quante ore mancano).
+- Il 7/12 mattina il limite d'uso ha fatto saltare la Mini Scuola Forex (8:23 e riserva 8:41)
+  e la Sentinella delle 9:13, dopo le due revisioni grosse della notte. Niente lavori con molti
+  agenti nelle ore prima delle scuole.
+
+Restano:
+- **Gruppo 2**: liquidazione persa se la lettura del buco fallisce (`_liquidated_in_gap`, ombra
+  `_liquidate`): da spiegare ad Andrea prima del commit. `_market_falling` da rivedere con lui.
+- **Gruppo 3**: come sopra, solo dopo spiegazione e via libera.
+- Saldo Bigdata letto troppo presto nel verbale; verifica della sfida del 28/11 a mano;
+  Andrea deve cancellare la vecchia chiave su platform.bigdata.com.
