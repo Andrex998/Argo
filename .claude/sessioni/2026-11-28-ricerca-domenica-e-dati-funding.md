@@ -1009,3 +1009,37 @@ Restano dalla revisione: i difetti del desk (da spiegare uno a uno prima di tocc
   Saldo 797 -> 765. Il saldo si aggiorna con qualche secondo di ritardo, quindi `crediti_dopo`
   nel file può essere ancora quello di prima.
 - Da fare: controllare la riunione del 7/12 (file creato, notizie nel briefing, crediti spesi).
+
+## 6-7/12 notte: desk, gruppo 1 dei difetti (commit 71ea4e2)
+
+Spiegato all'utente e approvato («Ok salva»). Tutto resta paper; sul PC arriva solo con la scheda
+«Aggiorna il desk ARGO sul PC».
+
+- **Blocco per drawdown che resta**: oltre il limite, giudicato una volta per candela alla chiusura e
+  solo con prezzi freschi (`Desk._halt_on_drawdown`, chiamato da `cycle()`), il desk scrive `halted`
+  e resta fermo fino a `desk resume` (perps: `desk resume --market perps`, scritto nel diario).
+  `book()` non blocca più: un calo dentro la candela blocca le entrate solo finché dura.
+- **`desk resume`**: scrive prima il picco e poi toglie il fermo; non cambia niente se il desk non
+  era fermo né oltre il limite; dice quale desk. `roll_book` legge `halted` prima del picco e alza il
+  picco solo se sale; un blocco che si incrocia con un resume viene ritirato.
+- **Open interest**: lettura fallita = niente entrata; storico corto (None) entra come la regola C.
+- **Prezzo di adesso**: ogni entrata (anche senza analisti) è ricalcolata sul prezzo live; salta se
+  illeggibile, non valido o oltre 1R. I perps ridimensionano dopo il ricalcolo.
+- **Prezzi assurdi**: NaN/inf/zero/negativi da `CcxtMarket.price` sono errore; `risk.sized` rifiuta
+  una size non calcolabile.
+- **Backtest**: `Result.halted_at` dice quando il desk vero si sarebbe fermato; i numeri della
+  ricerca non cambiano.
+- Due revisioni avversarie (21 + 11 agenti): 8 + 5 punti confermati, tutti corretti con test.
+  Test del desk: 501 passati.
+
+Restano:
+- **Gruppo 2** (da fare): liquidazione persa se la lettura del buco fallisce (`_liquidated_in_gap`,
+  ombra `_liquidate`); budget/login degli analisti che cade in silenzio sulle sole regole; cambio di
+  `DESK_CAPITAL` ignorato dopo il primo avvio; frase «non può più perdere» da correggere; numeri
+  del README (1% contro 1,5%, 15% contro 25%: README riga 718 dice 15% per i perps, config 25%).
+  Anche `_market_falling`: un `MarketError` generico salta il filtro BTC (scelta voluta e testata,
+  da rivedere con l'utente).
+- **Gruppo 3** (solo dopo spiegazione e via libera): ordine live non confermato trattato come non
+  aperto (andrebbe scritto `halted`); prezzo di riempimento live non controllato (NaN); tasso di
+  funding NaN che avvelena il conto perps; minimo zero dopo un buco che liquida un long perps.
+- `research/riskier.py` ha `HALT = 15.0` mentre i perps oggi usano 25%: è un vecchio studio, lasciato.
