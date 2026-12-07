@@ -27,6 +27,7 @@ class PerpsDesk(Desk):
 
     market: PerpsData
     broker: PerpsBroker
+    RESUME = "desk resume --market perps"  # plain `desk resume` lifts the spot desk's halt
 
     def _shadow_books(self) -> list[leverage.Book]:
         return []  # this desk trades the perpetuals itself: there is nothing to shadow
@@ -325,17 +326,19 @@ class PerpsDesk(Desk):
         if veto := self._open_interest_veto(symbol):
             self.say("RISK", f"scartato: {veto}", symbol, "risk_rejected")
             return False
+        debated = self.debates
         size_factor = self._verdict(candidate, plan)
         if size_factor is None:
             return False
-        if self.llm:  # sized again: at the price after the debate, at the Chief's conviction
-            if (plan := self._repriced(plan)) is None:
-                return False
+        # Sized again at the price now, and at the Chief's conviction after a debate.
+        if (plan := self._repriced(plan)) is None:
+            return False
+        if self.debates != debated:
             book = self.book()  # the stops were checked during the debate
-            decision = perps.evaluate(plan, book, self.cfg, self.clock(), size_factor)
-            if not decision.approved:
-                self.say("RISK", f"respinto: {decision.reasons[0]}", symbol, "risk_rejected")
-                return False
+        decision = perps.evaluate(plan, book, self.cfg, self.clock(), size_factor)
+        if not decision.approved:
+            self.say("RISK", f"respinto: {decision.reasons[0]}", symbol, "risk_rejected")
+            return False
         note = f" ({'; '.join(decision.reasons)})" if decision.reasons else ""
         self.say(
             "RISK",
@@ -393,18 +396,21 @@ class PerpsDesk(Desk):
 
     def _open_interest_veto(self, symbol: str) -> str:
         """research/derivs.py's rule C, when `perps_oi_filter` is on: why the open interest
-        rules the entry out, or ''. Without a reading the entry goes ahead, as in the
-        research, and the journal says so."""
+        rules the entry out, or ''. A read that fails rules it out: in doubt the desk does
+        not open. A history too short to compare goes ahead, as in the research, and the
+        journal says so."""
         if not self.cfg.perps_oi_filter:
             return ""
         try:
             growth = self.market.open_interest_growth(symbol)
         except MarketError as e:
-            growth, why = None, f"non leggibili ({e})"
-        else:
-            why = "con uno storico troppo corto"
+            return f"posizioni aperte sul mercato non leggibili ({e}): entrata saltata"
         if growth is None:
-            self.say("RISK", f"posizioni aperte sul mercato {why}: entrata senza filtro", symbol)
+            self.say(
+                "RISK",
+                "posizioni aperte sul mercato con uno storico troppo corto: entrata senza filtro",
+                symbol,
+            )
         return perps.open_interest_veto(growth)
 
     def _enter(self, plan: ChartPlan, decision: risk.RiskDecision, book: risk.Book) -> bool:

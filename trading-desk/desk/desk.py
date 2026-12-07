@@ -7,6 +7,7 @@ and tagged with a `kind` so the dashboard can show it without parsing text.
 
 from __future__ import annotations
 
+import math
 import time
 import uuid
 from collections.abc import Callable, Iterator
@@ -36,6 +37,8 @@ OPENING = {"long": ("comprare", "si compra"), "short": ("aprire lo short", "si a
 
 
 class Desk:
+    RESUME = "desk resume"  # the command that lifts this desk's drawdown halt
+
     def __init__(
         self,
         cfg: Settings,
@@ -56,6 +59,7 @@ class Desk:
         # gives both desks one shared budget; this one counts for this desk alone.
         self.budget = AnalystBudget()
         self.debates = 0  # markets the analysts discussed in this cycle
+        self.judged_candle: float | None = None  # the candle whose close set the drawdown halt
         self.clock = clock
         self.echo = echo
         self.equity_interval = equity_interval
@@ -91,6 +95,35 @@ class Desk:
 
     def book(self) -> risk.Book:
         return value_book(self.store, self.market, self.clock())
+
+    def _halt_on_drawdown(self) -> None:
+        """Past the drawdown limit at a candle's close the desk stops, and stays stopped
+        until `desk resume`: a rebound of the account does not restart it on its own.
+        Judged once a candle, at its close, as the research measured the drawdown: a dip
+        inside the candle, or at a retry after a failed scan, only blocks the entries
+        while it lasts. A stop already set, by hand or by an earlier drawdown, keeps its
+        reason."""
+        period = getattr(self.market, "candle_ms", 0) / 1000
+        candle = self.clock() // period if period else None
+        if candle is not None and candle == self.judged_candle:
+            return
+        book = self.book()
+        if not book.fresh:
+            return  # no price to judge by: the next attempt does
+        self.judged_candle = candle
+        if book.halted or not (reason := risk.drawdown_breach(book, self.cfg)):
+            return
+        self.store.set("halted", reason)
+        if self.store.get_float("peak_equity") < book.peak_equity:
+            # `desk resume` lowered the peak between the reading and the halt: it wins.
+            self.store.set("halted", "")
+            return
+        self.say(
+            "RISK",
+            f"desk fermo fino a `{self.RESUME}`: {reason}. Le posizioni aperte restano gestite.",
+            kind="halted",
+            reason=reason,
+        )
 
     def _pulse(self) -> None:
         """Leave a sign of life and a point on the equity curve."""
@@ -371,6 +404,7 @@ class Desk:
         again within the same candle instead of waiting for the next one.
         """
         self.monitor()
+        self._halt_on_drawdown()
         self.debates = 0
         scanned = self._look_for_entries()
         self._pulse()
@@ -420,7 +454,7 @@ class Desk:
                 book, now = self.book(), self.clock()
             if size_factor is None:
                 continue
-            if self.llm and (plan := self._repriced(plan)) is None:
+            if (plan := self._repriced(plan)) is None:
                 continue
 
             decision = risk.evaluate(plan, book, self.cfg, now, size_factor)
@@ -530,8 +564,8 @@ class Desk:
         return self._debate(candidate, plan, now)
 
     def _repriced(self, plan: ChartPlan) -> ChartPlan | None:
-        """The plan moved to the price now. The analysts take minutes over a setup, and a
-        paper fill at the candle's close would not be what a real order gets after them.
+        """The plan moved to the price now. The scan and the analysts take minutes after the
+        candle closed, and a paper fill at its close would not be what a real order gets.
         Entry, stop and target shift together, so the risk per unit stays the same. None,
         with the reason in the journal, when the price cannot be read or has moved more
         than 1R meanwhile: the setup the analysts approved is no longer there."""
@@ -541,6 +575,14 @@ class Desk:
             self.say(
                 "EXECUTOR",
                 f"prezzo non leggibile dopo l'analisi, entrata saltata: {e}",
+                plan.symbol,
+                "error",
+            )
+            return None
+        if not math.isfinite(price) or price <= 0:
+            self.say(
+                "EXECUTOR",
+                f"prezzo non valido dall'exchange ({price}), entrata saltata",
                 plan.symbol,
                 "error",
             )
@@ -762,15 +804,22 @@ def roll_book(
     margin: float = 0.0,
 ) -> risk.Book:
     """The account as the gate sees it. A fresh valuation opens a new trading day and
-    raises the equity peak; a stale one moves neither."""
+    raises the equity peak; a stale one moves neither.
+
+    `desk resume` runs in another process and writes the new peak before it lifts the
+    halt. Reading in the opposite order, the halt first, means a valuation it interrupts
+    sees either the old halt or the new peak, never the old peak without the halt; and a
+    peak written only when it rises cannot put back the old one."""
+    halted = store.get("halted")
     peak = store.get_float("peak_equity")
     if fresh:
         today = datetime.fromtimestamp(now, UTC).date().isoformat()
         if store.get("day") != today:
             store.set("day", today)
             store.set("day_start_equity", equity)
-        peak = max(peak, equity)
-        store.set("peak_equity", peak)
+        if equity > peak:
+            peak = equity
+            store.set("peak_equity", peak)
 
     return risk.Book(
         equity=equity,
@@ -779,7 +828,7 @@ def roll_book(
         open_symbols=frozenset(p.symbol for p in positions),
         day_start_equity=store.get_float("day_start_equity"),
         peak_equity=peak,
-        halted=store.get("halted"),
+        halted=halted,
         cooldowns=store.cooldowns(now),
         fresh=fresh,
         margin=margin,

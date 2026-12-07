@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from desk import backtest, dashboard, demo, heartbeat, live, perps, radar, snapshot
+from desk import backtest, dashboard, demo, heartbeat, live, perps, radar, risk, snapshot
 from desk.agents import charts, scout
 from desk.agents.budget import AnalystBudget
 from desk.agents.claude_code import ClaudeCodeLLM, scrub
@@ -525,6 +525,13 @@ def cmd_backtest(cfg: Settings, args: argparse.Namespace) -> None:
     if result.benchmark_pct is not None:
         print(f"  BTC comprato e tenuto nello stesso periodo: {result.benchmark_pct:+.2f}%")
     print(f"  Drawdown massimo {result.max_drawdown_pct:.2f}% · commissioni {result.fees:.2f} {q}")
+    if result.halted_at is not None:
+        stopped = datetime.fromtimestamp(result.halted_at)
+        print(
+            f"  Il desk vero si sarebbe fermato il {stopped:%d/%m/%Y} (drawdown oltre il "
+            f"{cfg.max_drawdown_pct:g}%) fino a `desk resume`; il backtest invece riapre "
+            "appena il conto risale sopra il limite."
+        )
     factor = "n/d" if result.profit_factor is None else f"{result.profit_factor:.2f}"
     print(
         f"  Trade chiusi {len(result.trades)} · vinti {result.win_rate:.0f}% · "
@@ -633,11 +640,21 @@ def cmd_halt(cfg: Settings, args: argparse.Namespace) -> None:
 def cmd_resume(cfg: Settings, args: argparse.Namespace) -> None:
     store = Store(cfg.db_path)
     init_book(store, cfg)
-    value = value_perps_book if cfg.market == "perps" else value_book
+    on_perps = cfg.market == "perps"
+    name = "dei perpetui" if on_perps else "spot"
+    value = value_perps_book if on_perps else value_book
     book = value(store, open_market(cfg), time.time())
-    store.set("halted", "")
+    if not book.halted and not risk.drawdown_breach(book, cfg):
+        other = "`desk resume`" if on_perps else "`desk resume --market perps`"
+        print(f"Il desk {name} non era fermo: non ho cambiato niente. L'altro desk: {other}.")
+        return
+    # The peak first, then the halt: a desk running meanwhile then never sees the old
+    # peak without the halt, which would stop it again at once (see roll_book).
     store.set("peak_equity", book.equity)  # drawdown is measured from here again
-    print(f"Desk riattivato. Nuovo riferimento per il drawdown: {book.equity:.2f} {cfg.quote}.")
+    store.set("halted", "")
+    print(
+        f"Desk {name} riattivato. Nuovo riferimento per il drawdown: {book.equity:.2f} {cfg.quote}."
+    )
 
 
 def cmd_close_all(cfg: Settings, args: argparse.Namespace) -> None:

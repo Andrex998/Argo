@@ -33,6 +33,14 @@ def test_failed_breakout_loses_about_one_r(cfg):
     assert result.max_drawdown_pct > 0
 
 
+def test_the_backtest_says_when_the_live_desk_would_have_stopped(cfg):
+    cfg.max_drawdown_pct = 0.1  # one small losing trade is enough to reach it
+    result = backtest.run({"SOL/USDC": history([-0.02] * 6, surge=1)}, cfg)
+    (trade,) = result.trades
+    assert result.halted_at is not None and result.halted_at >= trade.exit_ts
+    assert backtest.run({"SOL/USDC": history([0.01] * 12)}, cfg).halted_at is None
+
+
 def test_entry_fills_at_the_open_after_the_signal(cfg):
     candles = history([0.01] * 12 + [-0.03] * 3)
     (trade,) = backtest.run({"SOL/USDC": candles}, cfg).trades

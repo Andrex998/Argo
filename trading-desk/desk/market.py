@@ -203,7 +203,13 @@ class CcxtMarket:
             raise market_error(e, symbol) from e
         if not last:
             raise MarketError(f"{symbol}: nessun prezzo disponibile")
-        return float(last)
+        try:
+            price = float(last)
+        except (TypeError, ValueError):
+            price = math.nan
+        if not math.isfinite(price) or price <= 0:  # the exchange's reply is not trusted
+            raise MarketError(f"{symbol}: prezzo non valido ({last!r})")
+        return price
 
     def lowest_since(self, symbol: str, since: float) -> float | None:
         """The lowest price traded since `since`, the candle still forming included.

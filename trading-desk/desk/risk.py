@@ -6,6 +6,7 @@ past these limits. Live trading and the backtest share every line.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -53,10 +54,8 @@ def blocked(book: Book, cfg: Settings) -> str:
     if not book.fresh:
         # The day's loss and the drawdown would be measured on old prices.
         return "prezzo di una posizione aperta non disponibile: limiti di perdita non verificabili"
-    if book.peak_equity > 0:
-        drawdown = (1 - book.equity / book.peak_equity) * 100
-        if drawdown >= cfg.max_drawdown_pct:
-            return f"drawdown {drawdown:.1f}% oltre il limite {cfg.max_drawdown_pct:.1f}%"
+    if reason := drawdown_breach(book, cfg):
+        return reason
     if book.day_start_equity > 0:
         day_loss = (1 - book.equity / book.day_start_equity) * 100
         if day_loss >= cfg.max_daily_loss_pct:
@@ -65,6 +64,17 @@ def blocked(book: Book, cfg: Settings) -> str:
             )
     if len(book.open_symbols) >= cfg.max_open_positions:
         return f"già {len(book.open_symbols)} posizioni aperte (massimo {cfg.max_open_positions})"
+    return ""
+
+
+def drawdown_breach(book: Book, cfg: Settings) -> str:
+    """The drawdown from the peak when it reached the limit, or ''. Only a fresh valuation
+    counts: an old price could show a loss that is not there, or hide one that is."""
+    if not book.fresh or book.peak_equity <= 0:
+        return ""
+    drawdown = (1 - book.equity / book.peak_equity) * 100
+    if drawdown >= cfg.max_drawdown_pct:
+        return f"drawdown {drawdown:.1f}% oltre il limite {cfg.max_drawdown_pct:.1f}%"
     return ""
 
 
@@ -113,6 +123,8 @@ def sized(
 ) -> RiskDecision:
     """Shrink `notional` to every cap it exceeds, saying which, and buy it at `price`.
     A size under the exchange's minimum is rejected."""
+    if not math.isfinite(notional):  # a price or an equity the exchange got wrong
+        return RiskDecision("REJECT", reasons=["size non calcolabile: dati non validi"])
     reasons = []
     for cap, label in caps:
         if notional > cap:

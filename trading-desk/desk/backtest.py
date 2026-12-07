@@ -35,6 +35,10 @@ class Result:
     trades: list[Trade] = field(default_factory=list)
     leverage: list[leverage.Book] = field(default_factory=list)  # the same trades, leveraged
     unleveraged: int = 0  # entries on coins outside `leverage_bases`: spot only
+    # When the drawdown first reached the limit: the live desk would have stopped there
+    # until `desk resume`. The replay does not wait for it: it refuses entries only while
+    # the drawdown is past the limit, as it always did, so the research stays comparable.
+    halted_at: float | None = None
 
     @property
     def return_pct(self) -> float:
@@ -80,6 +84,7 @@ def run(histories: dict[str, list[Candle]], cfg: Settings, start: int | None = N
     trades: list[Trade] = []
     shadows = leverage.books(cfg)
     unleveraged = 0
+    halted_at: float | None = None
 
     for ts in timeline:
         close_time = ts / 1000 + candle_s
@@ -180,6 +185,8 @@ def run(histories: dict[str, list[Candle]], cfg: Settings, start: int | None = N
         book = risk.Book(
             equity, cash, exposure, frozenset(positions), day_start, peak, cooldowns=cooldowns
         )
+        if halted_at is None and risk.drawdown_breach(book, cfg):
+            halted_at = close_time
         if risk.blocked(book, cfg):
             continue
         if cfg.regime_filter and leader in bars:
@@ -221,4 +228,5 @@ def run(histories: dict[str, list[Candle]], cfg: Settings, start: int | None = N
         trades=trades,
         leverage=shadows,
         unleveraged=unleveraged,
+        halted_at=halted_at,
     )

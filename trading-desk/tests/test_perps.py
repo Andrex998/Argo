@@ -502,16 +502,13 @@ def test_open_interest_must_grow_not_just_hold(pcfg):
     assert "posizioni aperte sul mercato ferme" in journal(desk)
 
 
-@pytest.mark.parametrize(
-    ("reading", "said"),
-    [(None, "storico troppo corto"), (MarketUnavailable("binanceusdm: timeout"), "non leggibili")],
-)
-def test_without_an_open_interest_reading_there_is_no_opinion(pcfg, reading, said):
+def test_without_an_open_interest_history_there_is_no_opinion(pcfg):
+    # A read that fails is another matter: no entry (tests/test_protezioni.py).
     desk, market, _ = perps_desk(pcfg, {SOL: dump(), BTC: falling()})
-    market.growth[SOL] = reading
+    market.growth[SOL] = None
     desk.cycle()
     assert [p.symbol for p in desk.store.perps_positions()] == [SOL]
-    assert said in journal(desk) and "entrata senza filtro" in journal(desk)
+    assert "storico troppo corto" in journal(desk) and "entrata senza filtro" in journal(desk)
 
 
 def test_the_open_interest_filter_can_be_switched_off(pcfg):
