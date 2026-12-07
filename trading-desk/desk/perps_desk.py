@@ -113,7 +113,8 @@ class PerpsDesk(Desk):
             moved = "alzato" if s > 0 else "abbassato"
             self.say(
                 "EXECUTOR",
-                f"stop {moved} a pareggio ({pos.stop:g}): questa operazione non può più perdere",
+                f"stop {moved} a pareggio ({pos.stop:g}): se scatta si esce circa in pari "
+                "(un salto improvviso del prezzo può superarlo)",
                 pos.symbol,
                 "stop_moved",
                 stop=pos.stop,

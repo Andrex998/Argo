@@ -219,7 +219,9 @@ def check_exit(
         return risk.Exit(reason, worse(s, pos.stop, open_))  # a gap fills at the open
 
     pos.best = better(s, pos.best, favourable)
-    if reached(s, pos.best, pos.entry_price + s * r):  # +1R: the trade can no longer lose
+    if reached(
+        s, pos.best, pos.entry_price + s * r
+    ):  # +1R: the stop goes to breakeven (a gap can still skip it)
         pos.stop = better(s, pos.stop, pos.entry_price * (1 + s * 2 * cfg.perps_fee_rate))
     if reached(s, pos.best, pos.target):  # target reached: let it run, trailing 1R behind
         pos.stop = better(s, pos.stop, pos.best - s * r)

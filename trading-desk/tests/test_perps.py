@@ -431,6 +431,8 @@ def test_breakeven_on_a_short_lowers_the_stop(pcfg):
     [moved] = desk.store.perps_positions()
     assert moved.stop == pytest.approx(pos.entry_price * (1 - 2 * pcfg.perps_fee_rate))
     assert "stop abbassato a pareggio" in journal(desk)
+    assert "circa in pari" in journal(desk)  # a jump in price can still skip the stop
+    assert "non può più perdere" not in journal(desk)
 
 
 def test_positions_survive_a_restart_and_close_all_settles_them(pcfg, tmp_path):

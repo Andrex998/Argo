@@ -120,6 +120,51 @@ def test_winner_is_sold_by_the_trailing_stop(cfg):
     assert trade.pnl > 0 and trade.r_multiple > 1.5
 
 
+def test_breakeven_is_told_without_promising_that_nothing_can_be_lost(cfg):
+    desk, market, _ = make_desk(cfg, {SYMBOL: breakout()})
+    desk.cycle()
+    (pos,) = desk.store.positions()
+
+    market.prices[SYMBOL] = pos.entry_price + 1.1 * pos.risk_per_unit
+    desk.monitor()
+
+    said = journal(desk)
+    assert "stop alzato a pareggio" in said and "circa in pari" in said
+    assert "non può più perdere" not in said
+
+
+def test_a_changed_starting_capital_is_told_not_ignored_in_silence(cfg, tmp_path):
+    market, clock = FakeMarket({SYMBOL: quiet()}), Clock()
+    Desk(cfg, market, PaperBroker(cfg), Store(tmp_path / "desk.db"), clock=clock)
+    cfg.capital = 5000.0
+
+    reopened = Desk(cfg, market, PaperBroker(cfg), Store(tmp_path / "desk.db"), clock=clock)
+
+    assert reopened.book().cash == pytest.approx(1000.0)  # the book keeps its own money
+    assert "DESK_CAPITAL è 5000" in journal(reopened)
+    assert "partito con 1000" in journal(reopened)
+
+
+def test_the_same_starting_capital_raises_no_warning(cfg, tmp_path):
+    market, clock = FakeMarket({SYMBOL: quiet()}), Clock()
+    Desk(cfg, market, PaperBroker(cfg), Store(tmp_path / "desk.db"), clock=clock)
+
+    reopened = Desk(cfg, market, PaperBroker(cfg), Store(tmp_path / "desk.db"), clock=clock)
+
+    assert "DESK_CAPITAL" not in journal(reopened)
+
+
+def test_a_book_from_before_the_check_takes_the_capital_of_today(cfg, tmp_path):
+    store = Store(tmp_path / "desk.db")
+    store.set("cash", 800.0)  # a book that never wrote its starting capital
+    store.set("peak_equity", 1000.0)
+
+    desk = Desk(cfg, FakeMarket({SYMBOL: quiet()}), PaperBroker(cfg), store, clock=Clock())
+
+    assert store.get_float("capital") == pytest.approx(cfg.capital)
+    assert "DESK_CAPITAL" not in journal(desk)
+
+
 def test_halted_desk_opens_nothing(cfg):
     desk, _, _ = make_desk(cfg, {SYMBOL: breakout()})
     desk.store.set("halted", "fermato a mano")

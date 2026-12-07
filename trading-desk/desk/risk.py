@@ -170,7 +170,9 @@ def check_exit(
 
     pos.highest = max(pos.highest, high)
     r = pos.risk_per_unit
-    if pos.highest >= pos.entry_price + r:  # +1R: the trade can no longer lose
+    if (
+        pos.highest >= pos.entry_price + r
+    ):  # +1R: the stop goes to breakeven (a gap can still skip it)
         pos.stop = max(pos.stop, pos.entry_price * (1 + 2 * cfg.fee_rate))
     if pos.highest >= pos.target:  # target reached: let it run, trailing 1R behind
         pos.stop = max(pos.stop, pos.highest - r)

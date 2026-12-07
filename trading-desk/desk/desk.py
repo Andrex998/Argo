@@ -31,6 +31,7 @@ Echo = Callable[[float, str, str, str], None]
 
 EQUITY_INTERVAL = 300.0  # seconds between equity points while nothing changes
 GAP_SECONDS = 300.0  # a shadow left unchecked longer than this has the gap's prices read
+CAPITAL_TOLERANCE = 0.005  # half a cent: below this two capitals are the same figure
 ORPHAN_SLACK = 60.0  # a shadow opened this long before its spot position belongs to an older one
 # How the journal says "open the trade": a long is bought, a short is sold first.
 OPENING = {"long": ("comprare", "si compra"), "short": ("aprire lo short", "si apre lo short")}
@@ -64,6 +65,7 @@ class Desk:
         self.echo = echo
         self.equity_interval = equity_interval
         init_book(store, cfg)
+        self._check_capital()
         self.shadows = self._shadow_books()
         self._settle_orphans()
 
@@ -92,6 +94,23 @@ class Desk:
         self.store.add("llm_cost", usage.cost)
 
     # --- the book -------------------------------------------------------------
+
+    def _check_capital(self) -> None:
+        """Say so when DESK_CAPITAL no longer matches the money this book started with:
+        the desk keeps its own accounts, and a new figure in .env does not change them."""
+        started = self.store.get_float("capital")
+        if abs(started - self.cfg.capital) < CAPITAL_TOLERANCE:
+            return
+        q = self.cfg.quote
+        self.say(
+            "DESK",
+            f"DESK_CAPITAL è {self.cfg.capital:g} {q} ma questo desk è partito con "
+            f"{started:g} {q}: il conto resta il suo e il nuovo valore non vale. Per ripartire "
+            f"con il nuovo capitale serve un database nuovo ({self.cfg.db_path.name}).",
+            kind="config",
+            capital=self.cfg.capital,
+            started=started,
+        )
 
     def book(self) -> risk.Book:
         return value_book(self.store, self.market, self.clock())
@@ -169,7 +188,8 @@ class Desk:
             elif stop_before <= pos.initial_stop < pos.stop:
                 self.say(
                     "EXECUTOR",
-                    f"stop alzato a pareggio ({pos.stop:g}): questa operazione non può più perdere",
+                    f"stop alzato a pareggio ({pos.stop:g}): se scatta si esce circa in pari "
+                    "(un salto improvviso del prezzo può superarlo)",
                     pos.symbol,
                     "stop_moved",
                     stop=pos.stop,
@@ -760,6 +780,8 @@ def init_book(store: Store, cfg: Settings) -> None:
         store.set("cash", cfg.capital)
         store.set("peak_equity", cfg.capital)
         store.set("session", uuid.uuid4().hex)  # lets the dashboard notice a fresh book
+    if not store.get("capital"):  # a book from before the capital was kept takes today's
+        store.set("capital", cfg.capital)
 
 
 def value_book(store: Store, market: Market, now: float) -> risk.Book:

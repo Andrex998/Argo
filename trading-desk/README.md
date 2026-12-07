@@ -273,7 +273,12 @@ chiave o la frase di recupero del wallet principale.
 - Lo stop sta a 3 ATR dall'entrata. A +1R sale a pareggio; raggiunto il target (3R)
   segue il prezzo a distanza di 1R, così i vincenti possono correre.
 - Persa il 3% in un giorno: niente nuove entrate fino al giorno dopo.
-- Sceso del 15% dal picco: il desk si ferma finché non lanci `desk resume`.
+- Sceso del 15% dal picco alla chiusura di una candela: il desk si ferma finché non lanci
+  `desk resume`, anche se poi il conto risale. Un calo dentro la candela blocca le entrate
+  solo finché dura.
+- Entra al prezzo del momento, non a quello di chiusura della candela: entrata, stop e
+  target si spostano insieme. Se il prezzo si è mosso di oltre 1R, o non si legge, o
+  l'exchange ne dà uno assurdo (zero, negativo, vuoto), non entra.
 - Dopo un'uscita in perdita, quel mercato resta escluso per 12 ore.
 - Niente operazioni in cui commissioni e slippage superano un terzo del rischio: con
   uno stop stretto su un exchange caro si perde anche avendo ragione.
@@ -672,9 +677,10 @@ Ogni comando accetta `--market perps`, per esempio `uv run desk status --market 
 - **Long e short.** Con BTC in salita apre solo posizioni al rialzo (long), con BTC in
   discesa solo al ribasso (short, che guadagna se il prezzo scende), con BTC laterale
   niente. Le regole al ribasso sono quelle al rialzo rovesciate.
-- **Il rischio resta l'1% del capitale allo stop.** La leva serve solo a impegnare meno
-  capitale: ogni posizione mette come margine al massimo l'11% del capitale e usa la
-  leva che basta per arrivare alla dimensione decisa dal rischio, mai oltre x3. Una
+- **Il rischio si decide allo stop: l'1,5% del capitale** (vedi sotto). La leva serve
+  solo a impegnare meno capitale: ogni posizione mette come margine al massimo l'11% del
+  capitale e usa la leva che basta per arrivare alla dimensione decisa dal rischio, mai
+  oltre x3. Una
   posizione vale al massimo il 33% del capitale, tutte insieme il 150%.
 - **Margine isolato.** Una posizione può perdere al massimo il suo margine. A x3 la
   liquidazione è a circa il 32% dall'entrata, molto oltre lo stop. Se il PC resta
@@ -683,8 +689,10 @@ Ogni comando accetta `--market perps`, per esempio `uv run desk status --market 
 - **Funding ogni 8 ore** (00, 08 e 16 UTC): con il tasso positivo i long pagano gli
   short, con il tasso negativo il contrario. Il diario scrive ogni pagamento e incasso.
 - **Soldi nuovi.** Entra solo se nelle ultime 24 ore sono cresciute le posizioni aperte
-  su quella moneta (open interest, contato in monete e non in dollari). Se Bybit non
-  dà il dato, entra senza filtro e lo scrive. `DESK_PERPS_OI_FILTER=false` lo spegne.
+  su quella moneta (open interest, contato in monete e non in dollari). Se il dato non
+  si legge (errore di Bybit), non entra e lo scrive. Se la moneta ha uno storico troppo
+  corto, entra senza filtro, come nella ricerca, e lo scrive.
+  `DESK_PERPS_OI_FILTER=false` lo spegne.
 - **Niente memecoin**, mai: solo le monete della lista della leva (`DESK_LEVERAGE_BASES`).
 - **Gli analisti, anche al ribasso.** Se sono accesi (`DESK_ANALYSTS` e in più
   `DESK_PERPS_ANALYSTS=true`, vedi sopra), ogni setup che passa le regole viene discusso
@@ -714,8 +722,9 @@ Ogni comando accetta `--market perps`, per esempio `uv run desk status --market 
   12 ore di pausa dopo una perdita.
 
 Da sapere:
-- Nella ricerca, con la misura piena e la regola C, il calo massimo è stato del 13,5%,
-  vicino al 15% che ferma il desk finché non lanci `desk resume --market perps`.
+- Nella ricerca, con la misura piena e la regola C, il calo massimo è stato del 13,5%.
+  Il desk dei perpetui si ferma al 25% di calo dal picco e resta fermo finché non lanci
+  `desk resume --market perps` (il diario scrive il comando giusto).
 - **Da dove legge.** Dal PC Binance non risponde, quindi il desk legge i perpetui di
   **Bybit** (`DESK_PERPS_EXCHANGE`; va anche `okx`). La ricerca dei 3 anni è stata
   fatta sui dati di Binance. I prezzi delle grandi monete sono quasi uguali sui diversi
@@ -807,7 +816,9 @@ Fallo solo dopo settimane di paper trading con risultati che capisci.
    disattivati, e se l'exchange lo permette limita la chiave al tuo indirizzo IP.
 2. In `.env`: `DESK_MODE=live`, le chiavi `DESK_EXCHANGE_API_*`, e in `DESK_CAPITAL` una
    cifra che puoi permetterti di perdere per intero. Il desk tiene una contabilità
-   propria e usa solo quel capitale, anche se sul conto c'è di più.
+   propria e usa solo quel capitale, anche se sul conto c'è di più. Il capitale vale al
+   primo avvio: se poi cambi `DESK_CAPITAL`, il desk tiene il suo conto e lo scrive nel
+   diario a ogni avvio.
 3. Lancia `uv run desk run --live`. Servono entrambe le cose, `DESK_MODE=live` e `--live`.
 
 Limiti da conoscere prima:
