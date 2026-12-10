@@ -430,3 +430,74 @@ def test_i_perpetui_ridimensionano_la_posizione_al_prezzo_di_adesso(pcfg):
     (pos,) = desk.store.perps_positions()
     cap = 1000.0 * pcfg.perps_cap_position_pct / 100  # il tetto per posizione, al prezzo nuovo
     assert pos.qty * pos.entry_price == pytest.approx(cap, rel=1e-3)
+
+
+# --- a gap in the checks that cannot be read -------------------------------------------------
+
+
+def test_un_buco_non_letto_si_rilegge_al_giro_dopo_e_liquida(pcfg):
+    desk, market, clock = perps_desk(pcfg, {SOL: dump(), BTC: falling()})
+    desk.cycle()
+    [pos] = desk.store.perps_positions()
+    clock.advance(8)  # il PC ha dormito e intanto il prezzo è passato dalla liquidazione
+
+    def unreadable(symbol, since):
+        raise MarketUnavailable("bybit: connessione assente")
+
+    market.highest_since = unreadable
+    desk.monitor()
+    desk.monitor()  # anche un secondo giro senza lettura non chiude il buco
+
+    assert desk.store.perps_positions()  # al prezzo di adesso la posizione è viva
+    said = perps_journal(desk)
+    assert said.count("non riesco a leggere i prezzi del periodo senza controlli") == 1
+
+    del market.highest_since  # la lettura torna a funzionare
+    market.highs[SOL] = pos.liquidation * 1.01
+    clock.advance(1 / 60)
+    desk.monitor()
+
+    assert desk.store.perps_positions() == []
+    [trade] = desk.store.perps_trades()
+    assert trade.reason == "liquidazione"
+    assert "mentre il desk non controllava" in perps_journal(desk)
+
+
+def test_una_leva_simulata_con_il_buco_non_letto_si_liquida_al_giro_dopo(cfg):
+    from tests.test_leverage import live_desk
+
+    desk, market, clock, symbol = live_desk(cfg)
+    desk.cycle()
+    x3, x20 = desk.shadows
+    clock.advance(8)
+
+    def unreadable(symbol, since):
+        raise MarketUnavailable("kraken: connessione assente")
+
+    market.lowest_since = unreadable
+    desk.monitor()
+    assert symbol in x20.legs and x20.legs[symbol].funding > 0  # il funding si paga lo stesso
+    said = "\n".join(e.message for e in desk.store.events(50))
+    assert said.count("non riesco a leggere i prezzi del periodo senza controlli") == 1
+
+    del market.lowest_since
+    market.lows[symbol] = x20.legs[symbol].liquidation * 0.99  # toccato durante il buco
+    clock.advance(1 / 60)
+    desk.monitor()
+
+    assert symbol not in x20.legs and x20.liquidations == 1
+    assert symbol in x3.legs
+
+
+def test_un_buco_non_letto_di_una_vecchia_posizione_non_vale_per_la_nuova(pcfg):
+    desk, market, clock = perps_desk(pcfg, {SOL: dump(), BTC: falling()})
+    desk.cycle()
+    [pos] = desk.store.perps_positions()
+    desk.unread_gaps[SOL] = pos.entry_ts - 3600  # rimasto da una posizione già chiusa
+    market.highs[SOL] = pos.liquidation * 1.01  # toccato prima che questa si aprisse
+    clock.advance(1 / 60)
+
+    desk.monitor()
+
+    assert desk.store.perps_positions()  # i prezzi di prima dell'apertura non contano
+    assert SOL not in desk.unread_gaps

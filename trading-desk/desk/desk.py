@@ -61,6 +61,9 @@ class Desk:
         self.budget = AnalystBudget()
         self.debates = 0  # markets the analysts discussed in this cycle
         self.judged_candle: float | None = None  # the candle whose close set the drawdown halt
+        # Gaps in the checks whose prices could not be read: key -> when the gap began. The
+        # next check reads them again from there, instead of taking them as watched.
+        self.unread_gaps: dict[str, float] = {}
         self.clock = clock
         self.echo = echo
         self.equity_interval = equity_interval
@@ -314,17 +317,19 @@ class Desk:
         watching or not, and the desk's stop could not have sold first.
         """
         now = self.clock()
-        gap_lows: dict[float, float | None] = {}
         for shadow in self.shadows:
             leg = shadow.legs.get(pos.symbol)
             if not leg:
                 continue
-            if leg.liquidation > 0 and now - leg.funded_until > self._gap_seconds():
+            key = f"x{shadow.level:g} {pos.symbol}"
+            since = self.unread_gaps.get(key, leg.funded_until or leg.opened)
+            if since < leg.opened:  # left by an earlier position on the same market
                 since = leg.funded_until or leg.opened
-                if since not in gap_lows:
-                    gap_lows[since] = self._lowest_since(pos.symbol, since)
-                low = gap_lows[since]
+                self.unread_gaps.pop(key)
+            if leg.liquidation > 0 and now - since > self._gap_seconds():
+                low = self._gap_extreme(self.market.lowest_since, key, since)
                 if low is not None and low <= leg.liquidation:
+                    self.unread_gaps.pop(key, None)
                     self._liquidate(
                         shadow, pos.symbol, f" mentre il desk non controllava (minimo {low:g})"
                     )
@@ -339,11 +344,27 @@ class Desk:
         """How long without a check counts as a gap worth reading the prices of."""
         return max(GAP_SECONDS, 3 * self.cfg.monitor_seconds)
 
-    def _lowest_since(self, symbol: str, since: float) -> float | None:
+    def _gap_extreme(self, read: Callable, key: str, since: float) -> float | None:
+        """The worst price traded in a gap in the checks, read with `read` (lowest or highest
+        since). When it cannot be read the gap is kept, from where it began, for the next
+        check to read again: the price now is still checked meanwhile, and the journal says
+        it once. `key` names the position: its symbol last."""
+        symbol = key.split()[-1]
         try:
-            return self.market.lowest_since(symbol, since)
-        except MarketError:
-            return None  # the price now is still checked; the gap stays unread
+            worst = read(symbol, since)
+        except MarketError as e:
+            if not any(k.split()[-1] == symbol for k in self.unread_gaps):  # once a market
+                self.say(
+                    "EXECUTOR",
+                    "non riesco a leggere i prezzi del periodo senza controlli, riprovo al "
+                    f"prossimo giro (una liquidazione in quel periodo non è ancora esclusa): {e}",
+                    symbol,
+                    "error",
+                )
+            self.unread_gaps[key] = since
+            return None
+        self.unread_gaps.pop(key, None)
+        return worst
 
     def _liquidate(self, shadow: leverage.Book, symbol: str, when: str = "") -> None:
         leg = shadow.legs[symbol]

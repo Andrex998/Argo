@@ -70,7 +70,11 @@ class PerpsDesk(Desk):
     def _catch_up(self, pos: PerpPosition, price: float, now: float) -> bool:
         """Settle what happened since the last check: a liquidation while the desk was not
         watching, then the funding due. Returns True when the position is gone."""
-        if now - pos.checked > self._gap_seconds() and self._liquidated_in_gap(pos):
+        since = self.unread_gaps.get(pos.symbol, pos.checked)
+        if since < pos.entry_ts:  # left by an earlier position on the same market
+            since = pos.checked
+            self.unread_gaps.pop(pos.symbol)
+        if now - since > self._gap_seconds() and self._liquidated_in_gap(pos, since):
             return True
         self._fund(pos, price, now)
         return False
@@ -91,7 +95,7 @@ class PerpsDesk(Desk):
         if exit_:
             self.close(pos, exit_.price, exit_.reason)
             return True
-        pos.checked = now
+        pos.checked = self.unread_gaps.get(pos.symbol, now)  # an unread gap is not watched
         self.store.save_perps_position(pos)
         self._tell_stop(pos, stop_before, trailing_before)
         return False
@@ -121,15 +125,12 @@ class PerpsDesk(Desk):
                 mode="breakeven",
             )
 
-    def _liquidated_in_gap(self, pos: PerpPosition) -> bool:
+    def _liquidated_in_gap(self, pos: PerpPosition, since: float) -> bool:
         """After a gap in the checks (PC asleep, desk stopped, no connection) the worst price
         traded during the gap counts as well: the exchange liquidates whether the desk is
         watching or not, and the desk's own stop could not have closed the position first."""
         read = self.market.lowest_since if pos.sign > 0 else self.market.highest_since
-        try:
-            worst = read(pos.symbol, pos.checked)
-        except MarketError:
-            return False  # the price now is still checked; the gap stays unread
+        worst = self._gap_extreme(read, pos.symbol, since)
         if worst is None or not perps.reached(-pos.sign, worst, pos.liquidation):
             return False
         extreme = "minimo" if pos.sign > 0 else "massimo"

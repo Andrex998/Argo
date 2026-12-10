@@ -1081,3 +1081,15 @@ Restano:
 - **Gruppo 3**: come sopra, solo dopo spiegazione e via libera.
 - Saldo Bigdata letto troppo presto nel verbale; verifica della sfida del 28/11 a mano;
   Andrea deve cancellare la vecchia chiave su platform.bigdata.com.
+
+## 10/12: Opus 5.5 sulle attività e liquidazione persa (gruppo 2, punto 4)
+
+- Su richiesta di Andrea («cambiare solo quello che facevamo con Fable con Opus») le 5 attività
+  senza modello (Scuola Cripto, Mini Scuola Forex, palestra, ricerca, revisione) ora hanno
+  `claude-opus-5-5`. Gli analisti del desk sul PC restano su Sonnet (Andrea non li vuole cambiare).
+- **Buco non letto**: se dopo un periodo senza controlli il prezzo peggiore non si legge, il desk
+  non dà più il periodo per controllato. `Desk.unread_gaps` (in memoria) tiene l'inizio del buco e
+  il giro dopo lo rilegge; il diario lo dice una volta per mercato. Vale per i perpetui
+  (`pos.checked` resta all'inizio del buco) e per le leve simulate dello spot (ogni livello legge
+  il suo). Un buco rimasto da una posizione chiusa non vale per la nuova. Test: 512 passati.
+- Scuola al giorno 15: 0 ordini «giudizio» in 15 giorni; «regole» Falco +2,7%, Ragioniere +2,3%.
