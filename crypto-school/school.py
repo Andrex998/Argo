@@ -7,7 +7,8 @@ trading-desk/, after `uv sync --frozen`:
   uv run --frozen python ../crypto-school/school.py <command> ...
 
   new STATE START           the judgment wallets, 10,000 USDT each, from START (a date)
-  mark STATE OI             prices now; funding, stops and targets on the hourly candles;
+  mark STATE OI             prices now; funding, stops and targets on the hourly candles
+                            (by the minute in the hour each position opened in);
                             today's open interest added to the record OI
   giorno STATE OI DIR       the rules wallets replayed from the start, the picture of the
                             market and the Guardiano's numbers: DIR/regole.json,
@@ -94,6 +95,22 @@ def _now_ms(now: datetime) -> int:
 # --- commands --------------------------------------------------------------------------------
 
 
+def position_candles(coin: str, positions: list[dict], end: int) -> list:
+    """The candles that check the positions on a coin: by the minute for the rest of the hour
+    each one opened in, then by the hour. Before 12/12/2026 the hour of the opening was skipped
+    whole, so a stop touched in it was missed."""
+    hour, minute = data.STEP_MS["1h"], data.STEP_MS["1m"]
+    out = {}
+    for p in positions:
+        checked, opened = judgment.ms(p["checked"]), judgment.ms(p["opened"])
+        hour_end = opened - opened % hour + hour
+        if checked < hour_end - minute:
+            out |= {c.ts: c for c in data.klines(coin, "1m", checked, min(end, hour_end))}
+    start = min(judgment.ms(p["checked"]) for p in positions)
+    out |= {c.ts: c for c in data.klines(coin, "1h", start, end)}
+    return [out[t] for t in sorted(out)]
+
+
 def mark(state_path: str, oi_path: str, now: datetime) -> dict:
     state, record = _load(state_path), _load(oi_path, {})
     end, today = _now_ms(now), now.date().isoformat()
@@ -101,7 +118,7 @@ def mark(state_path: str, oi_path: str, now: datetime) -> dict:
     candles, rates = {}, {}
     for coin in sorted({p["symbol"] for w in state["wallets"].values() for p in w["positions"]}):
         mine = [p for w in state["wallets"].values() for p in w["positions"] if p["symbol"] == coin]
-        candles[coin] = data.klines(coin, "1h", min(judgment.ms(p["checked"]) for p in mine), end)
+        candles[coin] = position_candles(coin, mine, end)
         rates[coin] = data.funding(coin, min(judgment.ms(p["funded"]) for p in mine), end)
     events = judgment.mark(state, candles, rates)
     state["prices"], state["prices_at"] = prices, judgment.text(end)
@@ -350,6 +367,7 @@ def audit(folder: str, now: datetime) -> dict:
             if not t["exit_reason"].startswith(("stop", "target")) or end - judgment.ms(t["closed"]) > 35 * DAY_MS:
                 continue
             at = judgment.ms(t["closed"])
+            at -= at % HOUR_MS  # an exit in the hour of the opening is at the minute: its hour holds it
             candle = next((c for c in data.klines(t["symbol"], "1h", at, at + HOUR_MS) if c.ts == at), None)
             if candle is None or not candle.low - 1e-9 <= t["exit"] <= candle.high + 1e-9:
                 found.append({"portafoglio": name, "operazione": t["id"], "problema": "uscita fuori dalla candela"})

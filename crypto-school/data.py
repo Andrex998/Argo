@@ -23,7 +23,7 @@ COINS = ["BTC", "ETH", "BNB", "SOL", "XRP", "ADA", "AVAX", "TRX", "LINK", "DOT",
          "BCH", "ATOM", "UNI", "ETC", "XLM", "NEAR", "FIL", "APT", "ARB", "OP", "INJ", "SEI", "SUI",
          "TIA", "ICP", "HBAR", "AAVE", "RNDR", "FTM", "IMX", "STX", "RUNE", "ORDI", "WLD"]  # fmt: skip
 ALIAS = {"FTM": "S", "MATIC": "POL", "RNDR": "RENDER"}
-STEP_MS = {"1h": 3_600_000, "4h": 14_400_000, "1d": 86_400_000}
+STEP_MS = {"1m": 60_000, "1h": 3_600_000, "4h": 14_400_000, "1d": 86_400_000}
 PAGE = 1000
 HOUR_MS = 3_600_000
 FUNDING_GAP_MS = 8 * HOUR_MS  # two settlements are never further apart than this

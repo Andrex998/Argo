@@ -257,6 +257,39 @@ def test_mark_reaches_the_target_and_remembers_what_it_checked():
     assert e["exit_reason"] == "target" and e["exit"] == 110
 
 
+def test_uno_stop_toccato_nell_ora_in_cui_si_apre_chiude_la_posizione(monkeypatch):
+    # aperta alle 06:20 con stop 95: alle 06:40 il prezzo scende a 90, poi torna su.
+    # Prima la candela oraria delle 06:00 si saltava tutta e la posizione restava aperta.
+    s = state_with()
+    order = {"action": "open", "symbol": "SOL", "side": "long", "stop": 95.0, "risk_pct": 1.0}
+    judgment.execute(s, {"falco": [order]}, s["prices"], datetime(2026, 11, 26, 6, 20, tzinfo=UTC))
+    minute = {at("2026-11-26 06:30:00"): (100, 100, 99, 99), at("2026-11-26 06:40:00"): (99, 99, 90, 96)}
+    asked = []
+
+    def klines(coin, interval, start_ms, end_ms):
+        asked.append(interval)
+        if interval == "1m":
+            return [Candle(t, *v, 1.0) for t, v in minute.items() if start_ms <= t and t + 60_000 <= end_ms]
+        return [c for c in [candle("2026-11-26 07:00:00", 100, 101, 99, 100)] if start_ms <= c.ts]
+
+    monkeypatch.setattr(data, "klines", klines)
+    positions = s["wallets"]["falco"]["positions"]
+    candles = school.position_candles("SOL", positions, at("2026-11-26 08:00:00"))
+    events = judgment.mark(s, {"SOL": candles}, {})
+    assert asked == ["1m", "1h"]
+    assert len(events) == 1 and events[0]["exit"] == 95 and events[0]["closed"] == "2026-11-26 06:40:00"
+
+
+def test_dopo_l_ora_di_apertura_non_si_chiedono_piu_i_minuti(monkeypatch):
+    s = state_with()
+    open_long(s)  # alle 06:00:00 in punto
+    s["wallets"]["falco"]["positions"][0]["checked"] = "2026-11-26 07:00:00"
+    asked = []
+    monkeypatch.setattr(data, "klines", lambda coin, interval, a, b: asked.append(interval) or [])
+    school.position_candles("SOL", s["wallets"]["falco"]["positions"], at("2026-11-26 09:00:00"))
+    assert asked == ["1h"]
+
+
 def test_funding_is_paid_at_each_settlement_once():
     s = state_with()
     open_long(s)

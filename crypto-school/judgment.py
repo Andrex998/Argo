@@ -20,8 +20,9 @@ The engine holds every order to the same limits:
 - **Costs.** 0.055% fee and 0.1% slippage a side; funding paid or earned at each settlement.
 
 Prices are BingX's. Orders fill at the last price when they are executed. Every position is
-checked against each hourly candle after the one it opened in: a stop or target touched
-closes it, at the level or at the candle's open when the price jumped past it.
+checked against the minute candles for the rest of the hour it opened in, then against each
+hourly candle: a stop or target touched closes it, at the level or at the candle's open when
+the price jumped past it.
 """
 
 from __future__ import annotations
