@@ -301,6 +301,8 @@ messaggio metti:
      **L'utente vuole che entrino nel briefing**: quando il file c'è, il Cronista ne usa almeno
      una, oppure dice perché nessuna riguarda il mercato di oggi. Nel verbale, nell'`avviso`,
      scrivi quante notizie di Bigdata ha usato il Cronista e i crediti prima e dopo.
+     Se il comando dice «non ancora scalati da Bigdata», scrivi così: non scrivere che
+     la ricerca non è costata niente.
      Non contano nel limite delle ricerche sul web. Se il file non c'è, ne fa a meno.
 
    Nel `testo` del briefing mette un paragrafo «Dalla scuola forex»: in 2-4 frasi, cosa

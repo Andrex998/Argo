@@ -47,9 +47,24 @@ def test_sotto_la_soglia_dei_crediti_non_si_cerca_niente():
 
 def test_la_mattina_porta_le_notizie_e_i_crediti_prima_e_dopo():
     call, calls = fake([773, 757], [RESULT])
-    today = bigdata.morning(call)
+    today = bigdata.morning(call, sleep=lambda s: None)
     assert (today["crediti_prima"], today["crediti_dopo"], len(today["notizie"])) == (773, 757, 1)
     assert calls == ["bigdata_help", "bigdata_search", "bigdata_help"]
+
+
+def test_se_bigdata_scala_i_crediti_in_ritardo_si_aspetta_e_si_rilegge():
+    call, calls = fake([727, 727, 727, 715], [RESULT])
+    waits = []
+    today = bigdata.morning(call, sleep=waits.append)
+    assert (today["crediti_prima"], today["crediti_dopo"]) == (727, 715)
+    assert len(waits) == 2
+
+
+def test_se_i_crediti_non_scendono_mai_il_dopo_resta_vuoto_e_non_uguale_al_prima():
+    call, calls = fake([727] * (1 + bigdata.AFTER_READS), [RESULT])
+    today = bigdata.morning(call, sleep=lambda s: None)
+    assert today["crediti_prima"] == 727 and today["crediti_dopo"] is None
+    assert calls.count("bigdata_help") == 1 + bigdata.AFTER_READS
 
 
 def test_una_ricerca_senza_notizie_utilizzabili_e_un_errore():

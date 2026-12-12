@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -17,6 +18,8 @@ QUERY = "Bitcoin and crypto market news in the last 24 hours"
 MAX_CHUNKS = 4  # a search is paid by the text it returns: about 4 credits a chunk on 6/12/2026
 FLOOR_CREDITS = 100  # below this balance the school stops spending and goes back to the web
 TIMEOUT_S = 90
+AFTER_READS = 4  # Bigdata takes the credits a little after the search: read the balance up to 4 times
+AFTER_WAIT_S = 20  # seconds between those reads, so at most about a minute in all
 FIELDS = ("titolo", "fonte", "ora", "url", "testo")
 
 
@@ -72,7 +75,22 @@ def credits(call=call) -> float:
     return float(balance)
 
 
-def morning(call=call) -> dict | None:
+def credits_after(before: float, call=call, sleep=time.sleep) -> float | None:
+    """The balance once Bigdata has taken the search, or None if it has not yet after a minute.
+
+    Read at once, the balance was still the one before the search (12/12/2026: 715 -> 715),
+    so the verbale said the search was free when it was not.
+    """
+    for read in range(AFTER_READS):
+        if read:
+            sleep(AFTER_WAIT_S)
+        balance = credits(call)
+        if balance < before:
+            return balance
+    return None
+
+
+def morning(call=call, sleep=time.sleep) -> dict | None:
     """Today's news with the balance before and after, or None when the balance is too low."""
     before = credits(call)
     if before < FLOOR_CREDITS:
@@ -81,7 +99,8 @@ def morning(call=call) -> dict | None:
     items = news(call("bigdata_search", {"request": request}))
     if not items:
         raise BigdataError("la ricerca non ha dato notizie utilizzabili")
-    return {"notizie": items, "crediti_prima": before, "crediti_dopo": credits(call)}
+    after = credits_after(before, call, sleep)
+    return {"notizie": items, "crediti_prima": before, "crediti_dopo": after}
 
 
 def main(path: str) -> int:
@@ -95,8 +114,9 @@ def main(path: str) -> int:
         return 1
     with open(path, "w", encoding="utf-8") as out:
         json.dump(today, out, ensure_ascii=False, indent=1)
-    print(f"{len(today['notizie'])} notizie, crediti {today['crediti_prima']:g} -> "
-          f"{today['crediti_dopo']:g}")
+    after = today["crediti_dopo"]
+    after = "non ancora scalati da Bigdata" if after is None else f"{after:g}"
+    print(f"{len(today['notizie'])} notizie, crediti {today['crediti_prima']:g} -> {after}")
     return 0
 
 
