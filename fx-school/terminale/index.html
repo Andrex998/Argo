@@ -1,0 +1,427 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+/* A MetaTrader 5 terminal, dark: market watch on the left, the chart in the middle, the toolbox below. */
+.mt5 {
+  --t-bg: #0c1117; --t-panel: #121922; --t-head: #18212c; --t-line: #243140; --t-grid: #1c2733;
+  --t-fg: #d3dbe4; --t-dim: #8696a8; --t-up: #26c281; --t-down: #ff5c5c; --t-sel: #1f4f8f;
+  --t-macro: #ffb020; --t-tecnico: #3ec7ff; --t-lotto: #b7e35a; --t-ref: #5d6b7b;
+  --t-ui: "Segoe UI", Tahoma, system-ui, sans-serif; --t-num: "Roboto Mono", "Consolas", ui-monospace, monospace;
+  background: var(--t-bg); color: var(--t-fg); font: 13px/1.4 var(--t-ui); border-radius: 8px;
+  border: 1px solid var(--t-line); overflow: hidden; color-scheme: dark;
+}
+.mt5 * { box-sizing: border-box; }
+.mt5-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px;
+  padding: 8px 12px; background: linear-gradient(#1b2632, #141c25); border-bottom: 1px solid var(--t-line); }
+.mt5-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: .01em; }
+.mt5-logo { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 4px;
+  background: linear-gradient(135deg, #2f7de1, #1b4f99); color: #fff; font-size: 11px; font-weight: 700; }
+.mt5-clock { color: var(--t-dim); font-size: 12px; }
+.mt5-clock b { color: var(--t-fg); font: 500 12px var(--t-num); }
+.mt5-lead { margin: 0; padding: 10px 12px; border-bottom: 1px solid var(--t-line); color: var(--t-fg); }
+.mt5-lead b { font: 600 13px var(--t-num); font-variant-numeric: tabular-nums; }
+.mt5-up { color: var(--t-up); } .mt5-down { color: var(--t-down); }
+.mt5-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 1px; background: var(--t-line); }
+.mt5-panel { background: var(--t-panel); min-width: 0; }
+.mt5-ptitle { margin: 0; padding: 5px 10px; background: var(--t-head); border-bottom: 1px solid var(--t-line);
+  font: 600 12px var(--t-ui); color: var(--t-dim); letter-spacing: .02em; }
+.mt5-scroll { overflow-x: auto; }
+.mt5-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.mt5-table th { position: sticky; top: 0; background: var(--t-head); color: var(--t-dim); font-weight: 500; text-align: right;
+  padding: 4px 8px; border-bottom: 1px solid var(--t-line); white-space: nowrap; }
+.mt5-table th:first-child, .mt5-table td:first-child { text-align: left; }
+.mt5-table td { padding: 4px 8px; border-bottom: 1px solid var(--t-grid); text-align: right; white-space: nowrap; font-family: var(--t-num); }
+.mt5-table td.txt { font-family: var(--t-ui); text-align: left; white-space: normal; min-width: 180px; }
+.mt5-table tbody tr:hover td { background: #172231; }
+.mt5-sym { display: inline-flex; align-items: center; gap: 6px; font-family: var(--t-ui); font-weight: 600; }
+.mt5-sym::before { content: ""; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; }
+.mt5-sym.up::before { border-bottom: 6px solid var(--t-up); } .mt5-sym.down::before { border-top: 6px solid var(--t-down); }
+.mt5-sym.flat::before { border-top: 3px solid var(--t-dim); border-left-width: 3px; border-right-width: 3px; }
+.mt5-note { margin: 0; padding: 6px 10px 10px; color: var(--t-dim); font-size: 11.5px; }
+.mt5-chartwrap { position: relative; padding: 6px 4px 2px; background: #05080b; min-height: 290px; }
+.mt5-chartbox { width: 100%; min-height: 270px; }
+.mt5-chartbox svg { display: block; }
+.mt5-chartbox .grid line { stroke: var(--t-grid); stroke-dasharray: 2 3; }
+.mt5-chartbox .axis text { fill: var(--t-dim); font: 11px var(--t-num); }
+.mt5-chartbox .axis path, .mt5-chartbox .axis line { stroke: var(--t-line); }
+.mt5-tip { position: absolute; pointer-events: none; background: #0f1620; border: 1px solid var(--t-line); border-radius: 4px;
+  padding: 6px 8px; font: 12px var(--t-num); color: var(--t-fg); box-shadow: 0 4px 14px rgba(0,0,0,.5); white-space: nowrap; }
+.mt5-legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px 10px 8px; font-size: 12px; color: var(--t-dim); }
+.mt5-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.mt5-legend span::before { content: ""; width: 14px; height: 2px; background: currentColor; }
+.mt5-legend .k-macro { color: var(--t-macro); } .mt5-legend .k-tecnico { color: var(--t-tecnico); } .mt5-legend .k-lotto { color: var(--t-lotto); }
+.mt5-legend .k-ref { color: var(--t-ref); } .mt5-legend .k-ref::before { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); }
+.mt5-toolbox { border-top: 1px solid var(--t-line); }
+.mt5-tabs { display: flex; flex-wrap: wrap; gap: 1px; background: var(--t-head); border-bottom: 1px solid var(--t-line); padding: 0 6px; }
+.mt5-tab { appearance: none; border: 0; background: transparent; color: var(--t-dim); font: 500 12px var(--t-ui); padding: 7px 12px; min-height: 32px;
+  cursor: pointer; border-bottom: 2px solid transparent; }
+.mt5-tab[aria-selected="true"] { color: var(--t-fg); border-bottom-color: #2f7de1; background: var(--t-panel); }
+.mt5-tab:focus-visible { outline: 2px solid #2f7de1; outline-offset: -2px; }
+.mt5-acc td { background: #0f151d; color: var(--t-fg); }
+.mt5-acc td:first-child { font-family: var(--t-ui); font-weight: 600; }
+.mt5-empty { margin: 0; padding: 12px; color: var(--t-dim); }
+.mt5-why { color: var(--t-dim); font-size: 12px; }
+.mt5-help { padding: 8px 12px 12px; border-top: 1px solid var(--t-line); color: var(--t-dim); font-size: 12.5px; }
+.mt5-help summary { cursor: pointer; color: var(--t-fg); }
+.mt5-help dl { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 0; }
+.mt5-help dt { color: var(--t-fg); } .mt5-help dd { margin: 0; }
+@media (max-width: 760px) {
+  .mt5-grid { grid-template-columns: minmax(0, 1fr); }
+  .mt5-help dl { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+
+<div class="mt5" id="terminale">
+  <header class="mt5-bar">
+    <div class="mt5-brand"><span class="mt5-logo" aria-hidden="true">MS</span>Terminale · Mini Scuola Forex</div>
+    <div class="mt5-clock">Prezzi della lezione: <b data-draw="ora" class="dash-skeleton">—</b> (ora italiana) · conti da 10.000 USD finti</div>
+  </header>
+
+  <p class="mt5-lead" id="sintesi">Il Macro è a <b data-draw="pat-macro" class="dash-skeleton" data-source="conti" data-field="patrimonio" data-where="allievo=Macro">—</b> USD (<b data-draw="rend-macro" class="dash-skeleton" data-source="conti" data-field="rendimento_pct" data-where="allievo=Macro">—</b>% dall'inizio), posizioni aperte: <b data-draw="pos-macro" class="dash-skeleton" data-source="conti" data-field="posizioni" data-where="allievo=Macro">—</b>. Il Tecnico è a <b data-draw="pat-tecnico" class="dash-skeleton" data-source="conti" data-field="patrimonio" data-where="allievo=Tecnico">—</b> USD (<b data-draw="rend-tecnico" class="dash-skeleton" data-source="conti" data-field="rendimento_pct" data-where="allievo=Tecnico">—</b>%), posizioni aperte: <b data-draw="pos-tecnico" class="dash-skeleton" data-source="conti" data-field="posizioni" data-where="allievo=Tecnico">—</b>. Il conto Lotto 1, che copia le loro operazioni a 1 lotto, è a <b data-draw="pat-lotto" class="dash-skeleton" data-source="conti" data-field="patrimonio" data-where="allievo=Lotto 1">—</b> USD (<b data-draw="rend-lotto" class="dash-skeleton" data-source="conti" data-field="rendimento_pct" data-where="allievo=Lotto 1">—</b>%).</p>
+
+  <div class="mt5-grid">
+    <section class="mt5-panel" id="osservazione-mercato">
+      <h2 class="mt5-ptitle">Osservazione mercato</h2>
+      <div class="mt5-scroll">
+        <table class="mt5-table" data-source="quotazioni" data-row-key="simbolo" aria-label="Osservazione mercato">
+          <thead><tr><th data-field="simbolo">Simbolo</th><th data-field="bid">Bid</th><th data-field="ask">Ask</th><th data-field="var_1g_pct">Var. 1g %</th><th data-field="var_20g_pct">Var. 20g %</th></tr></thead>
+          <tbody data-draw="watch"></tbody>
+        </table>
+      </div>
+      <p class="mt5-note">Prezzo della lezione ± metà spread, come li usa il motore della scuola. Le variazioni sono sulle candele giornaliere.</p>
+    </section>
+
+    <section class="mt5-panel" id="grafico">
+      <h2 class="mt5-ptitle">Patrimonio · Macro, Tecnico e Lotto 1 · D1</h2>
+      <div class="mt5-chartwrap">
+        <div class="mt5-chartbox dash-skeleton" data-draw="curve" data-source="equity" role="img" aria-label="Il patrimonio di Macro, Tecnico e del conto Lotto 1 a fine giornata, in USD"></div>
+      </div>
+      <div class="mt5-legend"><span class="k-macro">Macro</span><span class="k-tecnico">Tecnico</span><span class="k-lotto">Lotto 1</span><span class="k-ref">capitale iniziale 10.000 USD</span></div>
+    </section>
+  </div>
+
+  <section class="mt5-panel mt5-toolbox" id="strumenti">
+    <div class="mt5-tabs" role="tablist" aria-label="Casella strumenti">
+      <button type="button" class="mt5-tab" role="tab" id="tab-trading" aria-selected="true" aria-controls="trading">Trading</button>
+      <button type="button" class="mt5-tab" role="tab" id="tab-storico" aria-selected="false" aria-controls="storico" tabindex="-1">Storico</button>
+      <button type="button" class="mt5-tab" role="tab" id="tab-diario" aria-selected="false" aria-controls="diario" tabindex="-1">Diario</button>
+    </div>
+
+    <div id="trading" role="tabpanel" aria-labelledby="tab-trading">
+      <div class="mt5-scroll">
+        <table class="mt5-table" data-source="posizioni" data-row-key="ticket" aria-label="Posizioni aperte">
+          <thead><tr><th data-field="simbolo">Simbolo</th><th data-field="ticket">Ticket</th><th data-field="allievo">Conto</th><th data-field="aperta">Ora</th><th data-field="tipo">Tipo</th><th data-field="volume">Volume</th><th data-field="prezzo_apertura">Prezzo</th><th data-field="sl">S / L</th><th data-field="tp">T / P</th><th data-field="prezzo">Prezzo</th><th data-field="rischio">Rischio</th><th data-field="profitto">Profitto</th></tr></thead>
+          <tbody data-draw="positions"></tbody>
+        </table>
+      </div>
+      <div class="mt5-scroll">
+        <table class="mt5-table mt5-acc" data-source="conti" data-row-key="allievo" aria-label="I conti">
+          <thead><tr><th data-field="allievo">Conto</th><th data-field="saldo">Saldo</th><th data-field="patrimonio">Patrimonio</th><th data-field="margine">Margine</th><th data-field="margine_libero">Margine libero</th><th data-field="livello_margine_pct">Livello margine</th><th data-field="max_drawdown_pct">Calo massimo</th></tr></thead>
+          <tbody data-draw="accounts"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="storico" role="tabpanel" aria-labelledby="tab-storico" hidden>
+      <div class="mt5-scroll">
+        <table class="mt5-table" data-source="storico" data-row-key="ticket" aria-label="Operazioni chiuse">
+          <thead><tr><th data-field="simbolo">Simbolo</th><th data-field="ticket">Ticket</th><th data-field="allievo">Conto</th><th data-field="aperta">Aperta</th><th data-field="chiusa">Chiusa</th><th data-field="tipo">Tipo</th><th data-field="volume">Volume</th><th data-field="prezzo_apertura">Prezzo</th><th data-field="prezzo_chiusura">Uscita</th><th data-field="uscita">Motivo</th><th data-field="r">R</th><th data-field="profitto">Profitto</th></tr></thead>
+          <tbody data-draw="history"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="diario" role="tabpanel" aria-labelledby="tab-diario" hidden>
+      <div class="mt5-scroll">
+        <table class="mt5-table" data-source="giornate" data-row-key="data" aria-label="Le giornate di scuola">
+          <thead><tr><th data-field="data">Data</th><th data-field="giorno">Giorno</th><th data-field="titolo">Lezione</th><th data-field="macro_ragionamento">Macro rag.</th><th data-field="macro_disciplina">Macro disc.</th><th data-field="tecnico_ragionamento">Tecnico rag.</th><th data-field="tecnico_disciplina">Tecnico disc.</th></tr></thead>
+          <tbody data-draw="days"></tbody>
+        </table>
+      </div>
+      <p class="mt5-note">I voti sono del Preside, da 1 a 10. Le giornate che mancano non si sono tenute.</p>
+    </div>
+  </section>
+
+  <details class="mt5-help" id="legenda">
+    <summary>Come leggere il terminale</summary>
+    <dl>
+      <dt>Volume</dt><dd>In lotti, come su MetaTrader: 1 lotto = 100.000 unità della valuta base; per l'oro 100 once. L'ETF dell'argento (SLV) è in azioni.</dd>
+      <dt>Rischio</dt><dd>Quanti dollari perde l'operazione se tocca lo stop. La regola della scuola: di norma l'1% del conto, al massimo il 2%.</dd>
+      <dt>Margine</dt><dd>Per Macro e Tecnico, il valore delle posizioni diviso 10, perché la leva massima della scuola è 1:10; per Lotto 1, la leva del broker. Il livello margine è il patrimonio diviso il margine.</dd>
+      <dt>Profitto</dt><dd>In dollari, chiudendo adesso al prezzo della lezione meno metà spread, come fa il motore.</dd>
+      <dt>Calo massimo</dt><dd>La discesa più ampia del patrimonio da un suo massimo, in percentuale.</dd>
+      <dt>Lotto 1</dt><dd>Un terzo conto da 10.000 USD finti che copia ogni operazione del Macro e del Tecnico (stesso prezzo, stop e target) a 1 lotto, con le regole di un broker europeo: leva 1:30 sulle valute, 1:20 sull'oro, 1:5 sull'argento; se il margine non basta la copia non si apre, sotto il 50% di livello margine chiude tutto (stop out), e il saldo non va sotto zero. Mostra cosa succederebbe rischiando molto di più.</dd>
+      <dt>Soldi</dt><dd>Finti. I prezzi sono veri; il terminale si aggiorna dopo ogni lezione del mattino.</dd>
+    </dl>
+  </details>
+</div>
+
+<script>
+// Each dataset reads one list out of the terminal's file (terminale.json, made by fx-school/terminale.py).
+dash.loader('conti', { description: 'Prende la lista «conti» dal file del terminale.', fn: ({ answer }) => {
+  if (!answer || !Array.isArray(answer.conti)) throw new Error('Il file del terminale non ha la lista dei conti');
+  return { data: answer.conti, columns: ['allievo', 'saldo', 'patrimonio', 'flottante', 'margine', 'margine_libero', 'livello_margine_pct', 'rischio_aperto', 'posizioni', 'chiuse', 'rendimento_pct', 'max_drawdown_pct'], meta: answer.meta };
+} });
+dash.loader('posizioni', { description: 'Prende la lista «posizioni» dal file del terminale.', fn: ({ answer }) => {
+  if (!answer || !Array.isArray(answer.posizioni)) throw new Error('Il file del terminale non ha la lista delle posizioni');
+  return { data: answer.posizioni, columns: ['ticket', 'allievo', 'simbolo', 'tipo', 'volume', 'unita', 'aperta', 'prezzo_apertura', 'sl', 'tp', 'prezzo', 'profitto', 'rischio', 'motivo'], meta: answer.meta };
+} });
+dash.loader('storico', { description: 'Prende la lista «storico» dal file del terminale.', fn: ({ answer }) => {
+  if (!answer || !Array.isArray(answer.storico)) throw new Error('Il file del terminale non ha la lista dello storico');
+  return { data: answer.storico, columns: ['ticket', 'allievo', 'simbolo', 'tipo', 'volume', 'aperta', 'chiusa', 'prezzo_apertura', 'prezzo_chiusura', 'uscita', 'profitto', 'r'], meta: answer.meta };
+} });
+dash.loader('equity', { description: 'Prende la lista «equity» dal file del terminale.', fn: ({ answer }) => {
+  if (!answer || !Array.isArray(answer.equity)) throw new Error('Il file del terminale non ha le curve del patrimonio');
+  return { data: answer.equity, columns: ['data', 'allievo', 'patrimonio'], meta: answer.meta };
+} });
+dash.loader('quotazioni', { description: 'Prende la lista «quotazioni» dal file del terminale.', fn: ({ answer }) => {
+  if (!answer || !Array.isArray(answer.quotazioni)) throw new Error('Il file del terminale non ha le quotazioni');
+  return { data: answer.quotazioni, columns: ['simbolo', 'bid', 'ask', 'spread', 'var_1g_pct', 'var_5g_pct', 'var_20g_pct', 'atr_pct', 'max_20g', 'min_20g', 'dist_media50_pct', 'ultima_candela'], meta: answer.meta };
+} });
+dash.loader('giornate', { description: 'Prende la lista «giornate» dal file del terminale.', fn: ({ answer }) => {
+  if (!answer || !Array.isArray(answer.giornate)) throw new Error('Il file del terminale non ha le giornate');
+  return { data: answer.giornate, columns: ['data', 'giorno', 'tipo', 'titolo', 'stato', 'macro_ragionamento', 'macro_disciplina', 'macro_capitale', 'tecnico_ragionamento', 'tecnico_disciplina', 'tecnico_capitale'], meta: answer.meta };
+} });
+</script>
+
+<script>
+// Italian numbers, and the digits each market is quoted with.
+window.mt5 = (() => {
+  const it = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['', ''] });
+  const DIGITS = { 'USD/JPY': 3, 'XAU/USD': 2, SLV: 2 };
+  const isNum = (v) => typeof v === 'number' && isFinite(v);
+  return {
+    isNum,
+    money: (v) => (isNum(v) ? it.format(',.2f')(v) : '—'),
+    pct: (v) => (isNum(v) ? it.format('+,.2f')(v) : '—'),
+    price: (sym, v) => (isNum(v) ? it.format(',.' + (DIGITS[sym] ?? 5) + 'f')(v) : '—'),
+    lots: (v) => (isNum(v) ? it.format(',.2f')(v) : 'azioni'),
+    num: (v, d = 0) => (isNum(v) ? it.format(',.' + d + 'f')(v) : '—'),
+    when: (s) => { const d = s ? new Date(String(s).replace(' ', 'T') + 'Z') : null; return d && !isNaN(d) ? d.toLocaleString('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; },
+    day: (s) => { const d = s ? new Date(s + 'T00:00:00Z') : null; return d && !isNaN(d) ? d3.utcFormat('%d/%m')(d) : '—'; },
+    tone: (v) => (isNum(v) && v > 0 ? 'mt5-up' : isNum(v) && v < 0 ? 'mt5-down' : ''),
+    row: (data, key, value) => (data || []).find((r) => r[key] === value),
+  };
+})();
+</script>
+
+<script>
+// The words and numbers of the summary line and the clock.
+(() => {
+  const M = window.mt5;
+  const cell = (field, who, fmt, toned) => (el) => {
+    const s = dash.data('conti');
+    if (s.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    const r = s.status === 'ok' ? M.row(s.data, 'allievo', who) : null;
+    el.textContent = r ? fmt(r[field]) : '—';
+    el.className = toned && r ? M.tone(r[field]) : '';
+  };
+  dash.draw('pat-macro', cell('patrimonio', 'Macro', M.money));
+  dash.draw('rend-macro', cell('rendimento_pct', 'Macro', M.pct, true));
+  dash.draw('pos-macro', cell('posizioni', 'Macro', (v) => M.num(v)));
+  dash.draw('pat-tecnico', cell('patrimonio', 'Tecnico', M.money));
+  dash.draw('rend-tecnico', cell('rendimento_pct', 'Tecnico', M.pct, true));
+  dash.draw('pat-lotto', cell('patrimonio', 'Lotto 1', M.money));
+  dash.draw('rend-lotto', cell('rendimento_pct', 'Lotto 1', M.pct, true));
+  dash.draw('pos-tecnico', cell('posizioni', 'Tecnico', (v) => M.num(v)));
+  dash.draw('ora', (el) => {
+    const s = dash.data('posizioni');
+    if (s.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    const m = (s.meta || []).find((x) => x.label === 'Prezzi');
+    el.textContent = m ? M.when(String(m.value).replace(' UTC', '')) : '—';
+  });
+})();
+</script>
+
+<script>
+// Market watch, positions, accounts, history and school days: the tables.
+(() => {
+  const M = window.mt5;
+  const td = (tr, text, cls) => { const c = tr.appendChild(document.createElement('td')); c.textContent = text; if (cls) c.className = cls; return c; };
+  const failed = (tb, cols, s, empty) => {
+    tb.replaceChildren();
+    if (s.status === 'ok' && s.data.length) return false;
+    if (s.status === 'loading') return true;
+    const tr = tb.appendChild(document.createElement('tr'));
+    const c = td(tr, s.status === 'ok' ? empty : 'Non è stato possibile leggere questi dati.', 'txt');
+    c.colSpan = cols;
+    return true;
+  };
+  dash.draw('watch', (tb) => {
+    const s = dash.data('quotazioni');
+    if (failed(tb, 5, s, 'Nessuna quotazione.')) return;
+    for (const r of s.data) {
+      const tr = tb.appendChild(document.createElement('tr'));
+      const first = td(tr, '', 'txt');
+      const sym = first.appendChild(document.createElement('span'));
+      sym.className = 'mt5-sym ' + (M.isNum(r.var_1g_pct) ? (r.var_1g_pct > 0 ? 'up' : r.var_1g_pct < 0 ? 'down' : 'flat') : 'flat');
+      sym.textContent = r.simbolo;
+      first.style.minWidth = '0';
+      td(tr, M.price(r.simbolo, r.bid), M.tone(r.var_1g_pct));
+      td(tr, M.price(r.simbolo, r.ask), M.tone(r.var_1g_pct));
+      td(tr, M.pct(r.var_1g_pct), M.tone(r.var_1g_pct));
+      td(tr, M.pct(r.var_20g_pct), M.tone(r.var_20g_pct));
+    }
+  });
+  dash.draw('positions', (tb) => {
+    const s = dash.data('posizioni');
+    if (failed(tb, 12, s, 'Nessuna posizione aperta: i conti sono tutti in liquidità.')) return;
+    for (const r of s.data) {
+      const tr = tb.appendChild(document.createElement('tr'));
+      td(tr, r.simbolo, 'txt').style.minWidth = '0';
+      td(tr, r.ticket); td(tr, r.allievo); td(tr, M.when(r.aperta)); td(tr, r.tipo);
+      td(tr, M.lots(r.volume)); td(tr, M.price(r.simbolo, r.prezzo_apertura)); td(tr, M.price(r.simbolo, r.sl));
+      td(tr, M.price(r.simbolo, r.tp)); td(tr, M.price(r.simbolo, r.prezzo)); td(tr, M.money(r.rischio));
+      td(tr, M.money(r.profitto), M.tone(r.profitto));
+      const why = tb.appendChild(document.createElement('tr'));
+      const c = td(why, 'Perché: ' + (r.motivo || '—'), 'txt mt5-why');
+      c.colSpan = 12;
+    }
+  });
+  dash.draw('accounts', (tb) => {
+    const s = dash.data('conti');
+    if (failed(tb, 7, s, 'Nessun conto.')) return;
+    for (const r of s.data) {
+      const tr = tb.appendChild(document.createElement('tr'));
+      td(tr, r.allievo); td(tr, M.money(r.saldo) + ' USD'); td(tr, M.money(r.patrimonio), M.tone(r.patrimonio - r.saldo));
+      td(tr, M.money(r.margine)); td(tr, M.money(r.margine_libero));
+      td(tr, M.isNum(r.livello_margine_pct) ? M.num(r.livello_margine_pct, 1) + '%' : '—');
+      td(tr, M.isNum(r.max_drawdown_pct) ? M.num(r.max_drawdown_pct, 2) + '%' : '—', M.tone(r.max_drawdown_pct));
+    }
+  });
+  dash.draw('history', (tb) => {
+    const s = dash.data('storico');
+    if (failed(tb, 12, s, 'Nessuna operazione chiusa finora.')) return;
+    for (const r of s.data) {
+      const tr = tb.appendChild(document.createElement('tr'));
+      td(tr, r.simbolo, 'txt').style.minWidth = '0';
+      td(tr, r.ticket); td(tr, r.allievo); td(tr, M.when(r.aperta)); td(tr, M.when(r.chiusa)); td(tr, r.tipo);
+      td(tr, M.lots(r.volume)); td(tr, M.price(r.simbolo, r.prezzo_apertura)); td(tr, M.price(r.simbolo, r.prezzo_chiusura));
+      td(tr, r.uscita || '—', 'txt'); td(tr, M.isNum(r.r) ? M.num(r.r, 2) : '—', M.tone(r.r)); td(tr, M.money(r.profitto), M.tone(r.profitto));
+    }
+  });
+  dash.draw('days', (tb) => {
+    const s = dash.data('giornate');
+    if (failed(tb, 7, s, 'Nessuna giornata ancora.')) return;
+    for (const r of s.data) {
+      const tr = tb.appendChild(document.createElement('tr'));
+      td(tr, M.day(r.data)); td(tr, M.num(r.giorno)); td(tr, r.titolo || '—', 'txt');
+      td(tr, M.num(r.macro_ragionamento)); td(tr, M.num(r.macro_disciplina));
+      td(tr, M.num(r.tecnico_ragionamento)); td(tr, M.num(r.tecnico_disciplina));
+    }
+  });
+})();
+</script>
+
+<script>
+// The equity chart, MT5 style: black ground, dotted grid, a line per account, the starting capital dashed.
+(() => {
+  const M = window.mt5;
+  const START = 10000; // the capital each account started with
+  const SERIES = [['Macro', 'var(--t-macro)'], ['Tecnico', 'var(--t-tecnico)'], ['Lotto 1', 'var(--t-lotto)']];
+  dash.draw('curve', (box) => {
+    const s = dash.data('equity');
+    if (s.status === 'loading') return;
+    box.classList.remove('dash-skeleton');
+    box.replaceChildren();
+    if (s.status !== 'ok' || !s.data.length) {
+      const p = box.appendChild(document.createElement('p'));
+      p.className = 'mt5-empty';
+      p.textContent = s.status === 'ok' ? 'Nessun giorno di scuola ancora.' : 'Non è stato possibile leggere il patrimonio.';
+      return;
+    }
+    const rows = s.data.map((r) => ({ ...r, d: new Date(r.data + 'T00:00:00Z') }));
+    const w = Math.max(280, box.clientWidth), h = 270, m = { t: 14, r: 64, b: 24, l: 8 };
+    const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.d)).range([m.l + 6, w - m.r]);
+    const vals = rows.map((r) => r.patrimonio).concat([START]);
+    let lo = d3.min(vals), hi = d3.max(vals);
+    const pad = Math.max(5, (hi - lo) * 0.2);
+    const y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice(5).range([h - m.b, m.t]);
+    const svg = d3.select(box).append('svg').attr('width', w).attr('height', h).attr('role', 'img')
+      .attr('aria-label', 'Patrimonio a fine giornata di Macro, Tecnico e Lotto 1, in USD');
+    svg.append('g').attr('class', 'grid').selectAll('line').data(y.ticks(5)).join('line')
+      .attr('x1', m.l).attr('x2', w - m.r).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
+    const ya = svg.append('g').attr('class', 'axis').attr('transform', `translate(${w - m.r},0)`)
+      .call(d3.axisRight(y).ticks(5).tickFormat((v) => M.num(v, 0)).tickSize(4));
+    const days = Array.from(new Set(rows.map((r) => +r.d))).map((t) => new Date(t));
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${h - m.b})`)
+      .call(d3.axisBottom(x).tickValues(days.length > 8 ? x.ticks(6) : days).tickFormat(d3.utcFormat('%d/%m')).tickSize(4));
+    svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(START)).attr('y2', y(START))
+      .style('stroke', 'var(--t-ref)').attr('stroke-dasharray', '5 4');
+    const line = d3.line().x((r) => x(r.d)).y((r) => y(r.patrimonio));
+    const tags = [];
+    for (const [who, color] of SERIES) {
+      const pts = rows.filter((r) => r.allievo === who);
+      if (!pts.length) continue;
+      svg.append('path').datum(pts).attr('d', line).attr('fill', 'none').style('stroke', color).attr('stroke-width', 1.6);
+      svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (r) => x(r.d)).attr('cy', (r) => y(r.patrimonio))
+        .attr('r', (r, i) => (i === pts.length - 1 ? 3.5 : 2)).style('fill', color);
+      tags.push({ color, value: pts[pts.length - 1].patrimonio, y: y(pts[pts.length - 1].patrimonio) });
+    }
+    // the last-value tags on the price scale, as on MT5: kept 17px apart, and the scale's own numbers hidden under them
+    tags.sort((a, b) => a.y - b.y);
+    tags.forEach((t, i) => { if (i && t.y - tags[i - 1].y < 17) t.y = tags[i - 1].y + 17; });
+    ya.selectAll('.tick').each(function (v) {
+      if (tags.some((t) => Math.abs(y(v) - t.y) < 13)) d3.select(this).select('text').attr('display', 'none');
+    });
+    for (const t of tags) {
+      const tag = svg.append('g').attr('transform', `translate(${w - m.r + 1},${t.y})`);
+      tag.append('rect').attr('x', 0).attr('y', -8).attr('width', m.r - 2).attr('height', 16).style('fill', t.color);
+      tag.append('text').attr('x', 4).attr('y', 4).style('fill', '#0c1117').style('font', '600 11px var(--t-num)').text(M.num(t.value, 2));
+    }
+    // the tooltip: the day's values of both accounts
+    const tip = box.appendChild(document.createElement('div'));
+    tip.className = 'mt5-tip'; tip.hidden = true;
+    const cross = svg.append('line').attr('y1', m.t).attr('y2', h - m.b).style('stroke', 'var(--t-dim)').attr('stroke-dasharray', '2 3').attr('opacity', 0);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', w - m.r - m.l).attr('height', h - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const day = days.reduce((a, b) => (Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a));
+        cross.attr('x1', x(day)).attr('x2', x(day)).attr('opacity', 1);
+        tip.replaceChildren();
+        const head = tip.appendChild(document.createElement('div'));
+        head.textContent = d3.utcFormat('%d/%m/%Y')(day);
+        for (const [who] of SERIES) {
+          const r = rows.find((q) => q.allievo === who && +q.d === +day);
+          const line2 = tip.appendChild(document.createElement('div'));
+          line2.textContent = `${who}: ${r ? M.money(r.patrimonio) + ' USD' : '—'}`;
+        }
+        tip.hidden = false;
+        const left = Math.min(x(day) + 10, w - 170);
+        tip.style.left = left + 'px'; tip.style.top = '12px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; cross.attr('opacity', 0); });
+  });
+})();
+</script>
+
+<script>
+// The toolbox tabs, as on MetaTrader: one panel shows at a time.
+(() => {
+  const tabs = Array.from(document.querySelectorAll('.mt5-tab'));
+  const open = (tab, focus) => {
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    }
+    if (focus) tab.focus();
+    const id = tab.getAttribute('aria-controls');
+    if (id) dash.setLink(id);
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => open(t));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      open(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+    });
+  });
+  const start = tabs.find((t) => '#' + t.getAttribute('aria-controls') === location.hash);
+  if (start) open(start);
+})();
+</script>
