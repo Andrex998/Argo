@@ -10,7 +10,8 @@ The engine holds every order to the same limits:
   optional.
 - **Risk.** At most 5% of the wallet is lost at the stop, costs included, 10% with a
   conviction; 1% when the order names none. The Guardiano's written rule halves the most to
-  2.5% on BTC's panic days and in the FRAGILE state. The Preside can lower an agent's most
+  2.5% on BTC's panic days, in the FRAGILE state and on a day the market was not checked.
+  The Preside can lower an agent's most
   at the monthly scrutiny.
 - **Size.** At most 4 positions, one per coin. All of them together are worth at most 20
   times the wallet.
@@ -216,11 +217,21 @@ def risk_limit(state: dict, wallet: dict, day: str) -> tuple[float, str]:
     top, why, limit = MAX_RISK_PCT, "", preside_limit(wallet)
     if limit is not None and limit < top:
         top, why = limit, " (limite deciso dal Preside allo scrutinio)"
-    market = state.get("market", {})
-    if market.get("day") == day and (market.get("panic") or market.get("fragile")) and top > CAUTIOUS_RISK_PCT:
-        top = CAUTIOUS_RISK_PCT
-        why = " (regola del Guardiano: " + ("giorno di panico di BTC" if market.get("panic") else "stato FRAGILE") + ")"
+    alarm = _guardiano_alarm(state, day)
+    if alarm and top > CAUTIOUS_RISK_PCT:
+        top, why = CAUTIOUS_RISK_PCT, f" (regola del Guardiano: {alarm})"
     return top, why
+
+
+def _guardiano_alarm(state: dict, day: str) -> str:
+    """Why the Guardiano's caution holds today, or an empty string. Until 13/12/2026 a day the
+    market was not checked (the morning run did not start) counted as a calm day."""
+    market = state.get("market") or {}
+    if market.get("day") != day:
+        return "il Guardiano non ha ancora controllato il mercato di oggi"
+    if market.get("panic"):
+        return "giorno di panico di BTC"
+    return "stato FRAGILE" if market.get("fragile") else ""
 
 
 def _conviction_blocked(state: dict, wallet: dict, day: str, prices: dict[str, float]) -> str:
@@ -228,9 +239,9 @@ def _conviction_blocked(state: dict, wallet: dict, day: str, prices: dict[str, f
     limit = preside_limit(wallet)
     if limit is not None and limit < MAX_RISK_PCT:
         return "il Preside ha abbassato il tuo limite allo scrutinio"
-    market = state.get("market", {})
-    if market.get("day") == day and (market.get("panic") or market.get("fragile")):
-        return "oggi è un giorno di allarme del Guardiano"
+    alarm = _guardiano_alarm(state, day)
+    if alarm:
+        return f"oggi è un giorno di allarme del Guardiano ({alarm})"
     if equity(wallet, prices) < CONVICTION_FLOOR * CAPITAL:
         return f"il portafoglio è sotto l'{CONVICTION_FLOOR:.0%} del capitale: torna sopra per riaverla"
     if sum(1 for p in wallet["positions"] if p.get("convinzione")) >= CONVICTION_OPEN_MAX:

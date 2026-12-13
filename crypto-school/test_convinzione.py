@@ -22,6 +22,7 @@ DAY = "2026-12-02"
 
 def state_with() -> dict:
     s = judgment.new_state("2026-11-26")
+    s["market"] = {"day": DAY, "panic": False, "fragile": False, "ogni_giorno": True}  # calm, every day
     s["prices"] = {"BTC": 60_000.0, "ETH": 2_000.0, "SOL": 100.0, "XRP": 1.0, "ADA": 0.5}
     return s
 
@@ -35,6 +36,8 @@ def order(symbol: str = "SOL", stop: float = 98.0, risk: float = 5.0, **extra) -
 
 
 def run(s: dict, *orders: dict, name: str = "falco", now: datetime = NOW) -> list[dict]:
+    if s["market"].get("ogni_giorno"):
+        s["market"]["day"] = now.date().isoformat()
     return judgment.execute(s, {name: list(orders)}, s["prices"], now)
 
 
@@ -160,6 +163,15 @@ def test_nei_giorni_di_allarme_la_convinzione_non_si_usa():
     (event,) = run(s, order(convinzione=conviction()))
 
     assert event["event"] == "respinto" and "allarme" in event["reason"]
+
+
+def test_senza_il_controllo_di_oggi_del_guardiano_la_convinzione_non_si_usa():
+    s = state_with()
+    s["market"] = {"day": "2026-11-25", "panic": False, "fragile": False}
+
+    (event,) = run(s, order(convinzione=conviction()))
+
+    assert event["event"] == "respinto" and "non ha ancora controllato" in event["reason"]
 
 
 def test_se_il_preside_ha_abbassato_il_limite_la_convinzione_non_si_usa():

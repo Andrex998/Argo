@@ -38,6 +38,7 @@ def at(moment: str) -> int:
 
 def state_with(prices: dict[str, float] | None = None) -> dict:
     s = judgment.new_state("2026-11-26")
+    s["market"] = {"day": "2026-11-26", "panic": False, "fragile": False}  # the Guardiano checked today
     s["prices"] = prices or {"BTC": 60_000.0, "ETH": 2_000.0, "SOL": 100.0, "XRP": 1.0, "ADA": 0.5}
     return s
 
@@ -126,11 +127,22 @@ def test_the_guardiano_halves_the_most_on_panic_days_only_today():
     assert e["event"] == "respinto" and "panico" in e["reason"]
     assert open_long(s, risk=2.5)["event"] == "aperta"
     s = state_with()
-    s["market"] = {"day": "2026-11-25", "panic": True, "fragile": None}
-    assert open_long(s, risk=3.0)["event"] == "aperta"
+    s["market"] = {"day": "2026-11-25", "panic": False, "fragile": False}
+    assert open_long(s, risk=3.0)["event"] == "respinto"  # yesterday's check is not today's
     s = state_with()
     s["market"] = {"day": "2026-11-26", "panic": False, "fragile": True}
     assert "FRAGILE" in open_long(s, risk=3.0)["reason"]
+
+
+def test_se_il_guardiano_non_ha_controllato_il_mercato_di_oggi_vale_il_limite_prudente():
+    # 11/12/2026: la corsa del mattino non partì; un ordine dato senza il controllo del
+    # giorno poteva rischiare il 5% anche in pieno panico.
+    for market in ({"day": "2026-11-25", "panic": True, "fragile": None}, {}):
+        s = state_with()
+        s["market"] = market
+        e = open_long(s, risk=3.0)
+        assert e["event"] == "respinto" and "non ha ancora controllato" in e["reason"]
+        assert open_long(s, risk=2.5)["event"] == "aperta"
 
 
 def test_the_preside_can_lower_an_agents_most():
