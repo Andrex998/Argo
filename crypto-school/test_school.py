@@ -808,3 +808,25 @@ def test_il_semaforo_conta_anche_la_perdita_del_primo_giorno():
     falco = out["portafogli"]["falco_regole"]
     assert falco["rendimento_pct"] == pytest.approx(-10.0)
     assert falco["calo_massimo_pct"] == pytest.approx(10.0)
+
+
+def test_un_ribilanciamento_non_perde_l_utile_gia_incassato():
+    # 14/12/2026, segnalato dal Ragioniere: cambiando solo la quantità, l'utile incassato non
+    # finiva tra le operazioni e il prezzo d'entrata restava quello vecchio (circa 140 USDT persi).
+    book = rules.Book()
+    book.trade_to("SOL/USDT", 10, 100.0, "2026-12-01")
+    book.trade_to("SOL/USDT", 20, 110.0, "2026-12-02", "ribilanciamento")  # entrata media 105
+    book.trade_to("SOL/USDT", 5, 120.0, "2026-12-03", "ribilanciamento")  # incassa 15 x 15 = 225
+    book.value_at("SOL/USDT", 126.0)
+
+    (held,) = rules._summary(book, {}, {})["open"]
+
+    assert book.trades == []  # a resize is not a closed trade: the count stays honest
+    assert held["entry"] == pytest.approx(105.0) and held["realizzato"] == pytest.approx(225.0)
+    assert held["realizzato"] + 5 * (126.0 - held["entry"]) == pytest.approx(book.parts["prezzo"])
+
+    book.trade_to("SOL/USDT", 0, 130.0, "2026-12-04", "uscita")
+
+    (trade,) = book.trades
+    assert trade["pnl"] == pytest.approx(350.0) == pytest.approx(book.parts["prezzo"])
+    assert trade["entry"] == pytest.approx(105.0)

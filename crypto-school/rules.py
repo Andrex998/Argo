@@ -196,16 +196,29 @@ class Book:
         flipped = have and (not units or math.copysign(1, units) != math.copysign(1, have))
         if flipped:
             e = self.entry.pop(s)
+            pnl = e["realized"] + have * (price - e["price"])
             self.trades.append({"symbol": s.split("/")[0], "side": "long" if have > 0 else "short",
                                 "entry_day": e["day"], "exit_day": day, "entry": e["price"], "exit": price,
-                                "pnl": round(have * (price - e["price"]), 2), "reason": why})  # fmt: skip
+                                "pnl": round(pnl, 2), "reason": why})  # fmt: skip
+        elif have:
+            self._resize(self.entry[s], have, units, price)
         if units and (not have or flipped):
-            self.entry[s] = {"day": day, "price": price}
+            self.entry[s] = {"day": day, "price": price, "realized": 0.0}
         if units:
             self.units[s] = units
         else:
             self.units.pop(s, None)
             self.last.pop(s, None)
+
+    @staticmethod
+    def _resize(e: dict, have: float, units: float, price: float) -> None:
+        """A position that only changes size: a larger one enters at the average price, a
+        smaller one banks the gain on what it sold. Until 19/12/2026 neither was written, so
+        closed plus open trades did not add up to the book's price result."""
+        if abs(units) > abs(have):
+            e["price"] = (have * e["price"] + (units - have) * price) / units
+        else:
+            e["realized"] += (have - units) * (price - e["price"])
 
     def close_day(self, s: str, bar: dict) -> None:
         q = self.units.get(s, 0.0)
@@ -394,7 +407,8 @@ def ms_of(day: str) -> int:
 
 def _summary(book: Book, curve: dict, signals: dict) -> dict:
     open_ = [{"symbol": s.split("/")[0], "side": "long" if q > 0 else "short", "qty": round(abs(q), 6),
-              "entry": book.entry.get(s, {}).get("price"), "since": book.entry.get(s, {}).get("day")}
+              "entry": book.entry.get(s, {}).get("price"), "since": book.entry.get(s, {}).get("day"),
+              "realizzato": round(book.entry.get(s, {}).get("realized", 0.0), 2)}
              for s, q in book.units.items()]  # fmt: skip
     return {"curve": curve, "trades": book.trades, "open": open_, "segnali": signals,
             "parti": {k: round(v, 2) for k, v in book.parts.items()}}  # fmt: skip
