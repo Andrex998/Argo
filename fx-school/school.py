@@ -446,6 +446,27 @@ def open_position(name: str, wallet: dict, order: dict, prices: dict[str, float]
     return {"wallet": name, "event": "aperta", **position}
 
 
+def refresh_prices(state: dict, orders: dict, now: datetime, fetch=None) -> None:
+    """Read again, just before the orders, the price of every market ordered or held by a
+    student with orders. Until 19/12/2026 orders filled at the prices `mark` had read, up to
+    three hours earlier. A market that gives no price stops everything: no order on a guess."""
+    fetch = fetch or globals()["fetch"]
+    symbols = set()
+    for name, wallet in state["wallets"].items():
+        mine = [o for o in orders.get(name, []) if isinstance(o, dict)]
+        if mine:
+            symbols |= {o.get("symbol") for o in mine} | {p["symbol"] for p in wallet["positions"]}
+    symbols = sorted(s for s in symbols if s in MARKETS)
+    if not symbols:
+        return
+    candles = fetch(symbols, "1h", 2)
+    missing = [s for s in symbols if not candles.get(s)]
+    if missing:
+        raise PriceError(f"nessun prezzo di adesso per {', '.join(missing)}")
+    state["prices"] = {**state.get("prices", {}), **{s: candles[s][-1].close for s in symbols}}
+    state["prices_at"] = _text(now)
+
+
 def execute(state: dict, orders: dict, now: datetime) -> list[dict]:
     """Carry out each student's orders at the prices `mark` read, closes first, in the
     order given. A market that is closed refuses them, except SLV, whose orders wait for
@@ -631,7 +652,12 @@ def main(argv: list[str]) -> None:
                           "prices": state["prices"]}, ensure_ascii=False, indent=1))  # fmt: skip
     elif command == "execute":
         state, orders = _load(argv[2]), _load(argv[3])
-        events = execute(state, orders, now)
+        try:
+            refresh_prices(state, orders, now)
+            events = execute(state, orders, now)
+        except PriceError as e:
+            why = f"prezzi di adesso non letti, nessun ordine eseguito: {e}"
+            events = [{"event": "respinto", "reason": why}]
         values = snapshot(state, state.get("prices", {}), now.date().isoformat())
         shadow = _lotto1(state, now)
         _save(argv[2], state)

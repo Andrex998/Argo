@@ -246,6 +246,10 @@ Solo se oggi `operazioni` è true e i prezzi ci sono:
 3. lancia
    `python3 fx-school/school.py execute LAVORO/stato.json LAVORO/ordini.json > LAVORO/execute.json`.
 
+Prima di eseguire, il motore rilegge da solo i prezzi di adesso dei mercati ordinati (non
+quelli di `mark`, che possono essere vecchi). Se un prezzo non si legge, nessun ordine parte:
+tornano `respinto` con il motivo, e non si riprova a mano.
+
 Il motore fa rispettare le regole da solo. Un ordine fuori regola torna `respinto`, con il
 motivo. Un ordine su SLV resta `in attesa` dell'apertura di New York. Gli `events` sono gli
 `eventi_ordini` del diario.

@@ -413,3 +413,41 @@ def test_calibration_compares_what_was_said_with_what_happened():
         (0.9, 4, 0.5),
     ]
     assert school.calibration([])["n"] == 0
+
+
+def test_prima_degli_ordini_i_prezzi_si_rileggono_adesso():
+    # Fino al 19/12/2026 gli ordini si eseguivano ai prezzi di `mark`, vecchi fino a 3 ore.
+    s = state({"EUR/USD": 1.05, "XAU/USD": 3700.0})
+    s["prices_at"] = "2026-11-24 05:00:00"
+    opened(s, symbol="XAU/USD", side="long", stop=3600.0, prices=s["prices"])
+    orders = {"macro": [{"action": "open", "symbol": "EUR/USD", "side": "long", "stop": 1.04}],
+              "tecnico": ["non un ordine"]}  # fmt: skip
+    asked = []
+
+    def fetch(symbols, interval, size):
+        asked.append(sorted(symbols))
+        return {x: [Candle("2026-11-24 07:00:00", 1, 1, 1, {"EUR/USD": 1.06, "XAU/USD": 3710.0}[x])]
+                for x in symbols}  # fmt: skip
+
+    school.refresh_prices(s, orders, NOW, fetch)
+
+    assert asked == [["EUR/USD", "XAU/USD"]]  # what is ordered and what is held, nothing else
+    assert s["prices"] == {"EUR/USD": 1.06, "XAU/USD": 3710.0} and s["prices_at"] == OPENED
+
+
+def test_se_un_prezzo_non_si_rilegge_gli_ordini_non_partono():
+    s = state({"EUR/USD": 1.05})
+    orders = {"macro": [{"action": "open", "symbol": "EUR/USD", "side": "long", "stop": 1.04}]}
+
+    def fetch(symbols, interval, size):
+        return {"EUR/USD": []}
+
+    with pytest.raises(school.PriceError):
+        school.refresh_prices(s, orders, NOW, fetch)
+    assert s["prices"] == {"EUR/USD": 1.05}
+
+
+def test_senza_ordini_non_si_spende_nessuna_lettura():
+    s = state({"EUR/USD": 1.05})
+    school.refresh_prices(s, {"macro": []}, NOW, fetch=None)
+    assert s["prices_at"] == OPENED
